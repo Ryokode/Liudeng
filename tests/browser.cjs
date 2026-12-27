@@ -103,6 +103,10 @@ async function browser(run) {
    const {targetId}=await call('Target.createTarget',{url:'about:blank'});
    sessionId=(await call('Target.attachToTarget',{targetId,flatten:true})).sessionId;
    await call('Runtime.enable');await call('Page.enable');await call('Log.enable');
+   // Keep test pages offline even for literal IPs. Export tests opt into a private directory.
+   await call('Network.enable');
+   await call('Network.setBlockedURLs',{urls:['http://*','https://*','ws://*','wss://*']});
+   await call('Browser.setDownloadBehavior',{behavior:'deny'},null);
    await resize(1280);
    await run({call,ev,resize,load,shot,fit,wait,errors,waitFor,openCollection});
    assert.deepEqual(errors,[]);

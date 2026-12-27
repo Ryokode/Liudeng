@@ -1,5 +1,7 @@
 # Liudeng development guide
 
+Follow [the branch workflow](docs/WORKFLOW.md). Verify the exact branch requested by the maintainer before editing. Start each named feature from develop. Never develop on main. Use isolated checks, report results and stop. A merge requires a change summary, test results, rollback plan and explicit confirmation. Publishing requires separate approval.
+
 Work from this repository root. Read README.md, CHANGELOG.md and docs/BUILD.md first. Maintain the shared page in src/ and platform code in android/, mac/ and win/. Run python3 -B dev.py to build. Keep generated files under out/ or tests/build/ out of version control.
 
 Use fictional fixtures. Keep Chinese as the first-run language, English first in repository documentation, and preserve existing collections and backup compatibility. Run node tests/replies.cjs and node tests/language.cjs after relevant changes. Before publishing, check docs/RELEASE.md and docs/TESTING.md. Never launch background model tasks, spend paid credits or upload private data. Publish only when authorized.
@@ -7,6 +9,8 @@ Use fictional fixtures. Keep Chinese as the first-run language, English first in
 ---
 
 # 留灯 · Liudeng
+
+遵守[分支规范](docs/WORKFLOW.md)。开发前核对维护者指定的分支，每项功能从 develop 单独切出，禁止在 main 开发。隔离验证后汇报并停止。合并前先说明改动、测试和回滚方案，等人工确认。发布需另行授权。
 
 这是独立的离线情绪支持应用。以本目录为开发根目录，先读 README.md、CHANGELOG.md 和 docs/BUILD.md。当前基线为 1.1.0 本地测试版。
 

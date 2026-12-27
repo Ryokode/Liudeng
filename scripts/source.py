@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "": ".gitattributes .gitignore AGENTS.md dev.py README.md README.zh-CN.md CHANGELOG.md SECURITY.md GUIDE.md 使用说明.md build.py",
     ".github/ISSUE_TEMPLATE": "bug_report.md",
-    "docs": "ARCHITECTURE.md BUILD.md PRIVACY.md RELEASE.md TESTING.md 测试记录.md",
+    "docs": "ARCHITECTURE.md BUILD.md PRIVACY.md RELEASE.md TESTING.md WORKFLOW.md 测试记录.md",
     "docs/images": "night.png dawn.png snow.png dusk.png settings.png en-night.png en-dawn.png en-snow.png en-dusk.png en-settings.png phone.png calendar.png phone-settings.png en-phone.png en-calendar.png en-phone-settings.png",
     "scripts": "source.py",
     "src": "modules.json en.json base.css styles/design.css styles/mood.css styles/settings.css styles/window.css index.html room.py views.py interior.py",

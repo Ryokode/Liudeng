@@ -5,12 +5,14 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true', help='Report tool availability without building')
 parser.add_argument('--android', action='store_true', help='Also build a separate development APK')
 parser.add_argument('--test', action='store_true', help='Run isolated browser tests (Node and Chromium required)')
+parser.add_argument('--isolated', action='store_true', help='Check an allowlisted copy in a temporary workspace')
 args = parser.parse_args()
 
 if args.check:
@@ -19,6 +21,30 @@ if args.check:
         print(tool, shutil.which(tool) or 'not found (optional)')
     print('Android SDK override:', os.environ.get('ANDROID_HOME') or 'auto-detect')
     print('Chromium override:', os.environ.get('LIUDENG_CHROMIUM') or 'auto-detect')
+    sys.exit(0)
+
+if args.isolated:
+    if args.android:
+        parser.error('Use --android separately in a development worktree')
+    from scripts.source import preflight
+    # Keep the existing build and test commands. Pass only tools and OS basics.
+    with tempfile.TemporaryDirectory(prefix='liudeng-check-') as tmp:
+        tree = Path(tmp) / 'source'
+        for rel, data in preflight().items():
+            target = tree / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        names = ('PATH', 'SystemRoot', 'WINDIR', 'COMSPEC', 'PATHEXT', 'ProgramFiles',
+                 'ProgramFiles(x86)', 'LANG', 'LC_ALL', 'LIUDENG_CHROMIUM')
+        env = {name: os.environ[name] for name in names if name in os.environ}
+        env.update(dict.fromkeys(('HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA',
+                                  'TMPDIR', 'TMP', 'TEMP'), tmp))
+        command = [sys.executable, '-B', 'dev.py']
+        if args.test:
+            command.append('--test')
+        subprocess.run(command, cwd=tree, env=env, check=True)
+        if not args.test:
+            subprocess.run(['node', 'tests/language.cjs'], cwd=tree, env=env, check=True)
     sys.exit(0)
 
 def run(*command):
