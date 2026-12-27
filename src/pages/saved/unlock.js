@@ -1,23 +1,3 @@
-// The Mac page uses a file in the app container. WKWebView has an ephemeral
-// data store. Only encrypted envelopes go through this tightly scoped bridge.
-let shelf=null,shelfBusy=false,opening=false;
-async function nativeRequest(action,box=''){
- if(windows||android)return windowsShelf(action,box);
- const host=globalThis.webkit?.messageHandlers?.ldShelf;
- if(!native||!host||!['read','commit','export','draftRead','draftWrite'].includes(action))throw Error('no storage bridge');
- return host.postMessage({action,box});
-}
-async function persistShelf(items){
- if(shelfBusy||!shelf)throw Error('not unlocked');
- shelfBusy=true;
- try{
-   const current=shelf,blob=await sealWithKey(items,current.key,current.salt);
-   if(shelf!==current)throw Error('relocked');
-   const ok=await nativeRequest('commit',blob);
-   if(ok!=='saved')throw Error('not saved');
-   current.items=items;
- }finally{shelfBusy=false}
-}
 function closeShelf(){
  if(!native)return;
  if(shelfBusy){toast(tr('正在保存，请稍后再锁上'));return}
@@ -83,18 +63,3 @@ async function unlockShelf(then){
  password.focus();
 }
 click('lockShelf',()=>{closeShelf();if(!shelf)toast(tr('收藏已锁上。当前对话和草稿仍在。'))});
-if(macHost){
- // The host may hide this view and ask whether closing needs confirmation.
- // Do not expose drafts, keys or transcript text through the lifecycle API.
- const control=Object.freeze({
-  blur(){mute();document.body.classList.add('sleeping');if(autoCover)conceal()},
-  wake(){document.body.classList.remove('sleeping')},
-  curtain(){conceal()},
-  quitState(){
-    if(shelfBusy||draftBusy)return 'busy';
-    return msg.value.trim()||letter.value.trim()||to.value.trim()||log.some(x=>x.type==='user')?'draft':'empty';
-  }
- });
- Object.defineProperty(globalThis,'ldWindow',{value:control});
-}
-

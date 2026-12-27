@@ -2,7 +2,7 @@
 from pathlib import Path
 from hashlib import sha256
 from base64 import b64encode
-import re
+import re, json
 from src.room import draw
 root = Path(__file__).parent
 src = root / "src"
@@ -42,7 +42,9 @@ def icon(match):
     assert key in icons
     return f'<svg class="ico" aria-hidden="true"><use href="#i-{key}"/></svg>'
 html=re.sub('<i data-i="(.*?)"></i>',icon,read('index.html'))
-js="(()=>{\n'use strict';\n"+'\n'.join(read(n+'.js') for n in ('language','writing','words','app','companionship','practice','keeps','window','rest','windows','shelf','options','draft'))+'\n})();'
+modules=json.loads(read('modules.json'))
+assert len(modules)==len(set(modules)) and all(re.fullmatch(r'[a-z_/]+[.]js',m) for m in modules)
+js="(()=>{\n'use strict';\n"+'\n'.join(read(m) for m in modules)+'\n})();'
 js=js.replace('/* ENGLISH_CATALOG */ {}',read('en.json'))
 for key,val in dict(ICONS=symbols,ART=draw(),CSS=read('base.css'),HASH=b64encode(sha256(js.encode()).digest()).decode(),JS=js).items():
     html=html.replace(f'@@{key}@@',val)

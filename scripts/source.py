@@ -1,27 +1,30 @@
 """Prepare a local source archive without relying on the contents of a working tree."""
 from pathlib import Path
-import re
+import re, json
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "": ".gitattributes .gitignore AGENTS.md dev.py README.md README.zh-CN.md CHANGELOG.md SECURITY.md GUIDE.md 使用说明.md build.py",
     ".github/ISSUE_TEMPLATE": "bug_report.md",
-    "docs": "BUILD.md PRIVACY.md RELEASE.md TESTING.md 测试记录.md",
+    "docs": "ARCHITECTURE.md BUILD.md PRIVACY.md RELEASE.md TESTING.md 测试记录.md",
     "docs/images": "night.png dawn.png snow.png en-night.png en-dawn.png en-snow.png",
     "scripts": "source.py",
-    "src": ("language.js en.json app.js options.js draft.js base.css index.html companionship.js keeps.js practice.js rest.js "
-            "room.py shelf.js views.py window.js windows.js words.js writing.js"),
+    "src": "modules.json en.json base.css index.html room.py views.py",
     "android": "AndroidManifest.xml RoomActivity.java build.py",
     "android/res/drawable": "lamp.xml",
     "android/res/values": "themes.xml",
     "mac": "Icon.swift Info.plist Privacy.entitlements ShelfFile.swift Window.swift build.zsh dmg.zsh main.swift",
     "win": "README.txt Start.cmd build.py",
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
-    "tests": ("FileCheck.swift MacCheck.swift android.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
+    "tests": ("FileCheck.swift MacCheck.swift android.cjs architecture.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
               "features.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
               "options.cjs smoke.cjs windows.cjs"),
 }
+for module in json.loads((ROOT/'src/modules.json').read_text(encoding='utf8')):
+    if not re.fullmatch(r'[a-z_/]+[.]js',module):
+        raise ValueError('Invalid module path')
+    FILES['src']+=' '+module
 # A small preflight, not a substitute for human review of code or screenshots.
 MARKERS = (
     rb"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----",

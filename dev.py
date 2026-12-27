@@ -29,6 +29,7 @@ if args.android:
     run(sys.executable, '-B', 'android/build.py', '--dev')
 if shutil.which('node'):
     run('node', 'tests/replies.cjs')
+    run('node', 'tests/architecture.cjs')
 elif args.test:
     sys.exit('Install Node.js to run browser tests')
 else:

@@ -76,4 +76,3 @@ click('restOpen',()=>{
 });
 addEventListener('pageshow',checkRest);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRest()});
-

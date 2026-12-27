@@ -1,0 +1,21 @@
+// Only confirmed selections enter storage. No messages, drafts or searches are saved automatically.
+const keyName='Liudeng.keeps.1',sizeMax=1800000,countMax=400,encoder=new TextEncoder();
+function checked(a){
+ if(!Array.isArray(a)||a.length>countMax)throw Error('length');
+ for(const v of a){
+   if(!v||typeof v!=='object'||typeof v.text!=='string'||!v.text.trim()||v.text.length>9100||
+      typeof v.kind!=='string'||v.kind.length>32||!Number.isSafeInteger(v.time)||v.time<0||v.time>9000000000000)throw Error('invalid');
+ }
+ const clean=a.map(({text,kind,time,tag,addr})=>{
+   const row={text,kind,time};
+   if(tag!==undefined){
+     if(typeof tag!=='string'||tag.length>32)throw Error('tag');
+     if(tag.trim())row.tag=tag.trim();
+   }
+   if(kind==='未寄信'&&Number.isInteger(addr)&&addr>=0&&addr<=64)row.addr=addr;
+   return row;
+ });
+ if(encoder.encode(JSON.stringify(clean)).length>sizeMax)throw Error('capacity');
+ return clean;
+}
+function same(a,b){return a.text===b.text&&a.kind===b.kind}

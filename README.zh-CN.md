@@ -31,7 +31,7 @@
 python3 -B build.py
 ```
 
-打开生成的 `out/留灯.html`。Windows 用户也可以在仓库根目录运行 `py -3 -B win/build.py`，然后打开 `out/Windows/Liudeng.html`。安卓构建请运行 `python3 -B android/build.py`，先安装下文构建说明列出的 SDK。详细步骤见[构建与测试](docs/BUILD.md)。
+打开生成的 `out/留灯.html`。Windows 用户也可以在仓库根目录运行 `py -3 -B win/build.py`，然后打开 `out/Windows/Liudeng.html`。安卓构建请运行 `python3 -B android/build.py`，先安装下文构建说明列出的 SDK。详细步骤见[客户端架构](docs/ARCHITECTURE.md#中文说明) · [构建与测试](docs/BUILD.md)。
 
 ## 换电脑继续开发
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 · Client refactor
+
+- Android version code 3 and Mac build 4 retain the public version 1.1.0.
+
+- Organize the shared client by feature and separate navigation, chat sessions, collection storage and platform adapters.
+- Add offline tests for cancelled requests, session isolation and collection updates.
+
 ## 1.1.0 · Updated build
 
 - Switch between Simplified Chinese and English in Settings. New installations start in Chinese.
@@ -14,6 +21,11 @@ The original offline page included the window illustration, unsent letters, manu
 ---
 
 # 版本变化
+
+## 1.1.0 · 客户端重构
+
+- 按功能拆分页面，独立管理聊天会话、收藏读写与平台适配，新增离线回归测试。
+- Android 内部版本号为 3，Mac 构建号为 4，公开版本仍为 1.1.0。
 
 ## 1.1.0 · 同版本更新
 

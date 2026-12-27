@@ -1,5 +1,7 @@
 # Build and test
 
+See [Client architecture](ARCHITECTURE.md) for module order and responsibilities.
+
 From a clean clone, run `python3 -B dev.py --check` to inspect optional tools, then `python3 -B dev.py`. On Windows substitute `py -3`. Python 3.10+ is recommended. No third-party Python packages are required. Edit src/ and rebuild the page. The English catalog is src/en.json. Use fictional data.
 
 | Target | Command | Prerequisites |
@@ -12,7 +14,7 @@ From a clean clone, run `python3 -B dev.py --check` to inspect optional tools, t
 | Windows launchers | `python3 -B win/build.py --exe` | Go 1.23+ |
 | Source archive | `python3 -B scripts/source.py` | Python |
 
-Build products go to out/. Android dev builds use app.liudeng.room.dev and a separate key. For updates to app.liudeng.room use the original release.p12 and release.pass under ~/.liudeng-signing or LIUDENG_KEYS. An absent signing directory triggers new key generation. Never publish those files. The public version is 1.1.0 with Android version code 2.
+Build products go to out/. Android dev builds use app.liudeng.room.dev and a separate key. For updates to app.liudeng.room use the original release.p12 and release.pass under ~/.liudeng-signing or LIUDENG_KEYS. An absent signing directory triggers new key generation. Never publish those files. The public version is 1.1.0 with Android version code 3.
 
 Run `node tests/android.cjs` after building the release APK. It needs unzip. On Mac, run `mac/build.zsh check`, then `zsh tests/restart.zsh` and `zsh tests/exchange.zsh` after building the Windows page. Detailed commands follow in Chinese.
 
@@ -35,7 +37,7 @@ python3 -B android/build.py
 node tests/android.cjs
 ```
 
-输出 out/Liudeng-Android-v1.1.0.apk。包名 app.liudeng.room，versionCode 为 2，最低 API 29，目标 API 35。使用系统 WebView，无原生 ABI 依赖。页面测试需要 unzip、Node 和 Chromium；测试以模拟宿主加载 APK 内页面，真机仍需另测。
+输出 out/Liudeng-Android-v1.1.0.apk。包名 app.liudeng.room，versionCode 为 3，最低 API 29，目标 API 35。使用系统 WebView，无原生 ABI 依赖。页面测试需要 unzip、Node 和 Chromium；测试以模拟宿主加载 APK 内页面，真机仍需另测。
 
 首次构建在 ~/.liudeng-signing 新建独立签名材料。可用 LIUDENG_KEYS 指向其他未创建的私有目录，或含原签名文件的已有目录。加密离线保管 release.p12 与 release.pass，勿上传或打入源码包。重新生成的证书不能覆盖原签名安装。升级时沿用证书并递增 versionCode。正式发布前核对证书指纹和清单。
 

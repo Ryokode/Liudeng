@@ -72,7 +72,7 @@ On Windows, run `py -3 -B win/build.py` and open `out/Windows/Liudeng.html`. For
 
 ## Documentation
 
-[User guide](GUIDE.md) · [Privacy](docs/PRIVACY.md) · [Build and test](docs/BUILD.md) · [Test coverage](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Release checklist](docs/RELEASE.md)
+[User guide](GUIDE.md) · [Privacy](docs/PRIVACY.md) · [Client architecture](docs/ARCHITECTURE.md) · [Build and test](docs/BUILD.md) · [Test coverage](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Release checklist](docs/RELEASE.md)
 
 ## License
 
