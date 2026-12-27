@@ -41,6 +41,21 @@ Conversations and unsaved letters normally disappear when you close or reload th
 
 Collections do not sync automatically. Before changing devices, browsers, file locations, or versions, export an encrypted backup and check that you can restore it. Keep the old copy until you finish checking.
 
+## Start developing
+
+Clone the repository and run the following commands with Python 3.10+ (on Windows use `py -3` in place of `python3`). No package installation is required for the web build.
+
+```sh
+git clone https://github.com/Ryokode/Liudeng.git
+cd Liudeng
+python3 -B dev.py --check
+python3 -B dev.py
+```
+
+Open `out/留灯.html`. Edit the UI and local replies in `src/`, then rerun the build and refresh. The script also builds the Windows portable page and runs reply tests if Node.js is installed. Add `--test` for browser tests with Node.js 22+ and Chrome or Chromium. Set `LIUDENG_CHROMIUM` to the browser executable if needed.
+
+For Android, install a JDK, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Run `python3 -B dev.py --android` to build `out/Liudeng-Android-dev.apk`. This uses a separate app ID, storage and local development key. No release key is needed. Native sources live in `android/`, `mac/` and `win/`. Build the Mac app on Apple silicon with Xcode Command Line Tools and `zsh mac/build.zsh release`. For Windows EXEs, use Go 1.23+ and `python3 -B win/build.py --exe`. Never commit signing material or personal data.
+
 ## Build from source
 
 The web build uses only the Python 3 standard library. Run this from the repository root and open `out/留灯.html`.

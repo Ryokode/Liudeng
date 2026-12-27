@@ -29,6 +29,19 @@ python3 -B build.py
 
 打开生成的 `out/留灯.html`。Windows 用户也可以在仓库根目录运行 `py -3 -B win/build.py`，然后打开 `out/Windows/Liudeng.html`。安卓构建请运行 `python3 -B android/build.py`，先安装下文构建说明列出的 SDK。详细步骤见[构建与测试](docs/BUILD.md)。
 
+## 换电脑继续开发
+
+安装 Git 和 Python 3.10 以上版本。Windows 可把下面的 `python3` 换成 `py -3`。
+
+```sh
+git clone https://github.com/Ryokode/Liudeng.git
+cd Liudeng
+python3 -B dev.py --check
+python3 -B dev.py
+```
+
+打开 `out/留灯.html`。修改 `src/` 后重新运行构建并刷新页面。装有 Node.js 时会自动运行短句测试。安装 Node.js 22+ 和 Chromium 后可加 `--test` 跑浏览器测试。安卓开发使用 `python3 -B dev.py --android`，独立包名和测试密钥可与发行版共存。各平台工具链见[构建说明](docs/BUILD.md)。
+
 ## 一小段时间怎么用
 
 - **此刻**可以切换「只写」和「短句」。按回车换行，用 ⌘ / Ctrl 加回车放下这段文字。设置里可选六种短句风格。点「没说到点上」可以换一句、移除这一句或暂停回应。

@@ -2,6 +2,10 @@
 
 从项目根目录执行命令。留灯没有应用服务器、数据库服务、在线模型、npm 包或第三方 Go 模块。运行时无需开发工具。构建目录为 `out/`，临时测试输出在 `tests/build/`。请不要把这两个目录提交到仓库。
 
+## 从新克隆的仓库开始
+
+在仓库根目录运行 `python3 -B dev.py --check` 查看工具路径，再运行 `python3 -B dev.py`。只开发网页时只需要 Python 3.10+。开发版 APK 可用 `python3 -B dev.py --android` 构建，工具链要求同下。输出 out/Liudeng-Android-dev.apk，独立包名 app.liudeng.room.dev，首次构建自动在用户目录的 .liudeng-dev-signing 生成开发密钥。系统会将其视为独立应用，不会读取正式版数据。不要将开发包当作更新包发布。
+
 ## Android 通用 APK
 
 在 macOS 上准备 JDK（本轮用 25，编译目标 Java 11）、Python 3、Android SDK Platform 35、Build Tools 35.0.0 和 Platform Tools。使用 Android Studio SDK Manager 或已有的 sdkmanager 安装这些 SDK 包即可。设置 ANDROID_HOME 指向 SDK 根目录，默认路径为 ~/Library/Android/LiudengSDK。脚本直接运行 aapt2、javac、d8、zipalign 和 apksigner，无需 Gradle 或第三方库。
