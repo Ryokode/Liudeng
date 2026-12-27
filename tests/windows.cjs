@@ -1,0 +1,24 @@
+const run=require('./browser.cjs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+run(async({load,ev,wait,shot})=>{
+ await load('out/Windows/Liudeng.html');
+ const hit=q=>ev('document.querySelector('+JSON.stringify(q)+').click()');
+ const ok=()=>hit('#modalActions .primary');
+ const until=async code=>{for(let i=0;i<120;i++){if(await ev(code))return;await wait(30)}throw Error('timeout '+code)};
+ const pass=crypto.randomBytes(18).toString('hex');
+ const enter=()=>ev('document.querySelectorAll("input[type=password]").forEach(e=>e.value="'+pass+'")');
+ assert.ok(await ev('document.documentElement.dataset.host==="windows"&&document.getElementById("sendHelp").textContent.includes("Ctrl")'));
+ await shot('windows',.56);
+ await ev('(()=>{const t=document.getElementById("message");t.value="Windows 便签 🐈";t.oninput();t.dispatchEvent(new KeyboardEvent("keydown",{ctrlKey:true,key:"Enter"}))})()');
+ await hit('.user button');await until('document.querySelectorAll("#content input[type=password]").length===2');
+ await enter();await ok();await until('document.querySelector("#dialogTitle").textContent.includes("加入加密")');
+ await ok();await until('document.querySelector(".user button").disabled');
+ const raw=await ev('JSON.stringify(localStorage)');
+ assert.ok(!raw.includes('Windows 便签')&&!raw.includes(pass)&&raw.includes('liudeng-1'));
+ await hit('#end');await ok();
+ await load('out/Windows/Liudeng.html');
+ await hit('[data-page=keeps]');await hit('#list .primary');await until('!!document.querySelector("#content input[type=password]")');
+ await enter();await ok();await until('!!document.querySelector(".kept .body")');
+ assert.equal(await ev('document.querySelector(".kept .body").textContent'),'Windows 便签 🐈');
+ await hit('#lockShelf');await until('!document.querySelector(".kept")');
+ console.log("OK Windows HTML in isolated macOS Chromium: Ctrl Enter, encrypted storage, reload, password, lock");
+}).catch(e=>{console.error(e.message.slice(0,300));process.exitCode=1});

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN" data-host="browser">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; img-src data:; connect-src https:; media-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>留灯 · 一扇安静的窗</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+@@ICONS@@
+<div id="home">
+ <aside id="scene" data-view="night" aria-label="窗边的灯和猫">
+  @@ART@@
+  <div class="edge"></div>
+  <div class="brand"><i data-i="lamp"></i>留灯</div>
+  <div class="sceneMenu">
+  <button id="changeView" class="sceneButton" title="切换窗外风景" aria-label="切换窗景"><i data-i="sun"></i><span>换景</span></button>
+  <button id="restOpen" class="sceneButton" title="安静地休息片刻"><i data-i="clock"></i><span>小歇</span></button>
+  <button class="plain icon sceneButton" id="focus" title="只看窗景" aria-label="只看窗景" aria-pressed="false"><i data-i="expand"></i></button>
+  </div>
+  <div class="sceneBottom">
+   <div class="caption" id="caption" aria-live="polite">今晚的风，把云吹得很远。</div>
+   <div class="controls">
+    <button id="light" aria-pressed="true" title="切换台灯"><i data-i="lamp"></i><span>灯光</span></button>
+    <button id="rain" aria-pressed="true" title="切换窗外的雨"><i data-i="rain"></i><span>细雨</span></button>
+    <button id="sound" aria-pressed="false" title="开启或关闭本地合成雨声"><i data-i="sound"></i><span>雨声</span></button>
+    <input type="range" id="volume" min="0" max="100" value="24" aria-label="雨声音量" hidden>
+   </div>
+  </div>
+  <button id="cat" class="cat" aria-label="摸摸窗边的小猫" title="摸摸小猫"></button>
+  <span aria-hidden="true" class="heart" id="heart">♡</span>
+ </aside>
+ <section class="paper">
+  <header>
+   <nav aria-label="房间">
+    <button data-page="now" aria-current="page">此刻</button>
+    <button data-page="write">未寄信</button>
+    <button data-page="keeps">收藏夹</button>
+   </nav>
+   <div class="utilities">
+   <button class="plain icon" id="cover" aria-label="暂时遮住文字" title="暂时遮住文字（Esc）"><i data-i="eyeoff"></i></button>
+   <button class="plain icon" id="settings" aria-label="声音、隐私与说明" title="声音、隐私与说明"><i data-i="tune"></i></button>
+   </div>
+  </header>
+  <main>
+   <section id="now" class="page">
+    <div class="intro">
+     <p class="eyebrow" id="timeTag"></p>
+     <h1 id="welcome">先在这儿坐一会儿。</h1>
+     <p class="muted" id="welcomeText">有话可以慢慢说，只想安静也好。</p>
+    </div>
+    <div class="choices" role="group" aria-label="选择写作提示或本地回应">
+     <button class="choice" data-mode="share" aria-pressed="true"><i data-i="star"></i><span>分享小事</span></button>
+     <button class="choice" data-mode="listen" aria-pressed="false"><i data-i="heart"></i><span>想被听见</span></button>
+     <button class="choice" data-mode="story" aria-pressed="false"><i data-i="moon"></i><span>听点轻松的</span></button>
+     <button class="choice" data-mode="sort" aria-pressed="false"><i data-i="string"></i><span>理理思绪</span></button>
+    </div>
+    <section class="conversation" aria-label="眼前的文字">
+     <div id="entries" role="log" aria-live="polite" aria-relevant="additions"></div>
+     <article id="empty">
+      <p class="tiny"><i data-i="quote"></i><span id="promptTitle">一件小事就够了</span></p>
+      <p id="promptLine">今天有没有哪个瞬间，让你下意识想拍张照发给谁？</p>
+      <div class="between"><button class="textBtn" id="refresh"><i data-i="shuffle"></i>换一句</button><button class="textBtn" id="noWords">今天不想打字 <i data-i="arrow"></i></button></div>
+     </article>
+    </section>
+    <div class="actions" id="extras" hidden>
+     <button class="textBtn" id="end"><i data-i="leaf"></i>放下这段</button>
+     <button class="textBtn" id="turnLetter"><i data-i="pen"></i>写成信</button>
+     <button class="textBtn" id="lessTyping">少打点字</button>
+     <button class="textBtn" id="handoff"><i data-i="copy"></i>接着聊</button>
+    </div>
+    <div id="compose" class="compose">
+     <div class="between ioStrip">
+      <div class="ioModes" role="group" aria-label="写下文字后">
+       <button type="button" id="onlyWrite" aria-pressed="false">只写</button>
+       <button type="button" id="shortWords" aria-pressed="true">短句</button>
+      </div>
+      <span id="ioNote" role="status">本地短句 · 随话题</span>
+     </div>
+     <textarea rows="2" maxlength="1600" id="message" aria-describedby="sendHelp ioNote" placeholder="我刚刚突然想到…" aria-label="写下想说的话"></textarea>
+     <div class="between">
+      <span class="kbd" id="sendHelp">⌘ ↵ 放下 · 回车换行</span>
+      <button id="say" class="primary" disabled title="先写几个字">放在这里 <i data-i="send"></i></button>
+     </div>
+    </div>
+    <div class="foot"><i data-i="lock"></i><span id="infoText">仅在此窗口 · 确认收藏才会保存</span></div>
+   </section>
+   <section id="write" hidden class="page">
+    <p class="eyebrow">没有收件地址</p>
+    <h1>写在这里，就够了。</h1>
+    <p class="muted">留给自己，或写给心里那个没能好好说再见的人。</p>
+    <div class="pills" id="letterChoices">
+      <button data-letter="self" aria-pressed="true">给自己</button>
+      <button data-letter="them">未说出口</button>
+      <button data-letter="reach">想打个招呼</button>
+    </div>
+    <div id="practiceStrip" class="between" hidden><span>担心不知道怎么接下去？</span><button class="textBtn" id="practice">先练一句 <i data-i="arrow"></i></button></div>
+    <div class="letter">
+     <label for="to">给</label><input id="to" maxlength="64" placeholder="今晚的自己" autocomplete="off">
+     <textarea id="letter" maxlength="9000" rows="8" placeholder="有一件事，我想先和你说…" aria-label="信的正文"></textarea>
+     <div class="between"><div><button class="textBtn" id="draft">加密草稿</button><button class="textBtn" id="lead"><i data-i="pen"></i>找一句开头</button></div><div class="tiny letterState"><span id="draftState" role="status">空白信纸</span><span id="length"></span></div></div>
+    </div>
+    <div id="starter" hidden></div>
+    <div class="letterActions">
+     <button class="primary" id="storeLetter"><i data-i="bookmark"></i>收藏这封信</button>
+     <button class="secondary" id="copyLetter">复制</button>
+     <button class="textBtn" id="shred">放下这封信</button>
+    </div>
+    <p class="foot"><i data-i="lock"></i>退出仅保留收藏和已加密暂存的副本</p>
+   </section>
+   <section id="keeps" class="page" hidden>
+    <p class="eyebrow">保留一小段</p>
+    <div class="between"><h1>自己选的收藏。</h1><button class="secondary" id="lockShelf" hidden><i data-i="lock"></i>锁上</button></div>
+    <p class="muted">这里仅显示你主动留下的东西。</p>
+    <div class="searchFilters" id="filters">
+      <select id="kindFilter" aria-label="按收藏类型查看"><option value="">全部类型</option><option>你</option><option>外部 API</option><option>未寄信</option><option>小故事 · 虚构</option><option>选中的字条</option><option>留灯 · 本地短句</option></select>
+      <input type="date" id="dayFilter" aria-label="按本地日期查看收藏" title="按本地日期查看收藏">
+      <button class="textBtn" id="clearFilters">重置</button>
+    </div>
+    <div class="between search" id="searchBox"><i data-i="search"></i><input id="query" type="search" maxlength="80" placeholder="搜索内容或标签" aria-label="搜索收藏"></div>
+    <div id="list"></div>
+    <div class="between archiveActions" id="archiveActions"><button class="textBtn" id="undo" hidden>撤销移除</button><button class="secondary" id="backup"><i data-i="down"></i>加密备份</button><button class="textBtn" id="import">导入备份</button></div>
+    <p class="foot" id="archiveHint"></p>
+   </section>
+  </main>
+ </section>
+</div>
+<dialog id="modal" aria-labelledby="dialogTitle">
+ <form method="dialog" id="dialogForm">
+ <div class="between"><h2 id="dialogTitle"></h2><button class="icon plain" type="button" id="x" aria-label="关闭"><i data-i="x"></i></button></div>
+ <section id="content"></section>
+ <div class="modalActions" id="modalActions"></div>
+ </form>
+</dialog>
+<dialog id="curtain" aria-labelledby="curtainTitle">
+ <section>
+   <i data-i="lamp"></i>
+   <h2 id="curtainTitle">先歇一会儿。</h2>
+   <p>文字暂时遮住了，当前草稿还在。</p>
+   <button type="button" class="secondary" id="returnRoom" autofocus>回到窗边 <i data-i="arrow"></i></button>
+   <p class="curtainNote">仅遮挡画面，任何人都可以点开</p>
+ </section>
+</dialog>
+<div id="toast" hidden role="status"></div>
+<script>@@JS@@</script>
+</body></html>

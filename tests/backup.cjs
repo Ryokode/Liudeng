@@ -1,0 +1,49 @@
+// Use only a private temporary profile, generated keys and disposable test notes.
+const browser=require('./browser.cjs'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+browser(async({call,ev,load,wait,errors})=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ld-backup-test-'));
+ const pwd=crypto.randomBytes(24).toString('base64');
+ const testText='收藏临时测试 A != <svg onload=...> ☔️';
+ const check=async(fn)=>{for(let i=0;i<120;i++){if(await fn())return;await wait(45)}throw Error('Timeout: '+fn.toString().slice(0,160))};
+ const hit=q=>ev('document.querySelector('+JSON.stringify(q)+').click()');
+ const ok=()=>hit('#modalActions .primary');
+ const count=()=>ev('document.querySelectorAll(".kept").length');
+ const enter=s=>ev('document.querySelectorAll("#content input[type=password]").forEach(f=>f.value='+JSON.stringify(s)+')');
+ const upload=async file=>{
+    const {root}=await call('DOM.getDocument');
+    const {nodeId}=await call('DOM.querySelector',{nodeId:root.nodeId,selector:'#content input[type=file]'});
+    await call('DOM.setFileInputFiles',{nodeId,files:[file]});
+ };
+ try{
+   await call('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir},null);
+   await load('out/留灯.html');await hit('[data-page=write]');
+   await ev('(()=>{const t=document.querySelector("#letter");t.value='+JSON.stringify(testText)+';t.oninput()})()');
+   await hit('#storeLetter');await ok();await hit('[data-page=keeps]');
+   assert.equal(await count(),1);
+   const backup=async n=>{
+     await hit('#backup');await enter(pwd);await ok();
+     await check(()=>fs.readdirSync(dir).filter(s=>s.endsWith('.liudeng')).length>=n);
+     const source=fs.readdirSync(dir).find(s=>s.endsWith('.liudeng') && !s.startsWith('saved'));
+     const out=path.join(dir,'saved'+n+'.liudeng');fs.renameSync(path.join(dir,source),out);
+     return out;
+   };
+   const f=await backup(1),g=await backup(2);
+   const data=fs.readFileSync(f,'utf8'),other=fs.readFileSync(g,'utf8');
+   assert.ok(!data.includes('收藏临时测试'));assert.notEqual(data,other);
+   assert.notEqual(JSON.parse(data).iv,JSON.parse(other).iv);assert.notEqual(JSON.parse(data).salt,JSON.parse(other).salt);
+   await hit('.kept button:last-child');await ok();assert.equal(await count(),0);
+   await hit('#import');await upload(f);await enter(pwd+'?');await ok();
+   const failed=()=>ev('document.querySelector("#content p[role=alert]")?.textContent?.includes("未导入")');
+   await check(failed);assert.equal(await count(),0);await hit('#x');
+   const broken=path.join(dir,'not-usable.liudeng');fs.writeFileSync(broken,'{}');
+   await hit('#import');await upload(broken);await enter(pwd);await ok();await check(failed);assert.equal(await count(),0);await hit('#x');
+   await hit('#import');await upload(f);await enter(pwd);await ok();
+   await check(()=>ev('document.querySelector("#dialogTitle").textContent.includes("合并")'));assert.equal(await count(),0);await ok();assert.equal(await count(),1);
+   assert.equal(await ev('document.querySelector(".kept .body").textContent'),testText);
+   await hit('#import');await upload(g);await enter(pwd);await ok();
+   await check(()=>ev('!document.querySelector("#modal").open'));assert.equal(await count(),1);
+   assert.deepEqual(errors,[]);
+   console.log('OK two exports, local browser download, different files, incorrect password, invalid backup, confirmed merge, exact Unicode, deduplication');
+ }finally{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})}
+}).catch(e=>{console.error(e.message.slice(0,420));process.exitCode=1});
