@@ -2,7 +2,7 @@
 
 1. Review the source tree, rights, license status, security contact and the exact public scope. Keep secrets, signing files, backups and test profiles outside the repository.
 2. Build from a fresh checkout. Run the [test suite](TESTING.md), including language persistence, mock API isolation, backup compatibility and upgrade checks.
-3. Verify signing identity, package names, version codes and file hashes. Keep a verified rollback copy. Publish binaries only as release assets.
+3. Verify signing identity, package names, version codes and file hashes. Keep a verified rollback copy. Publish only the APK, Mac ZIP and DMG, two Windows ZIPs, source archive and SHA256SUMS.txt. Publish binaries only as release assets.
 4. Check anonymous downloads and compare SHA-256 digests. Document outstanding device tests and signing limitations. Do not advise users to bypass OS protections.
 
 ---
@@ -28,15 +28,14 @@
 | 环境 | 已有 | 待确认 |
 | --- | --- | --- |
 | Mac | arm64 应用、临时签名、ZIP 与 DMG | Apple Developer ID 签名、公证、放行检查、最低系统和其他设备的安装升级、卸载重装 |
-| Windows | 便携 HTML、x64 和 ARM64 启动器 | 实机启动、应用窗口及默认浏览器回退、签名、受限用户运行、文件路径、更新和清理数据 |
-| 通用网页 | 自包含页面、加密备份 | 浏览器兼容性、无痕模式、文件位置变化、移动设备触控 |
+| Windows | 便携 HTML、x64 和 ARM64 启动器 | 实机启动、Edge 应用窗口与资源校验、签名、受限用户运行、文件路径、更新和清理数据 |
 | Android | 签名通用 APK，Android 15 ARM64 模拟器验证 | Android 10 与主流机型、不同 WebView、指纹与系统锁变更、输入法、系统文件提供商、深色对比度、后台回收、升级与恢复 |
 | iOS | 尚无应用包 | 独立运行容器、系统存储和文件选择、签名、真实设备试用与渠道准备 |
 
 ### Windows 人工验证
 
 1. 在干净的标准用户账户上，选用对应的 CPU 版本。把 ZIP 全部解压到包含中文和空格的本地路径。
-2. 双击启动器，核对打开的是包内页面。单独验证只打开 HTML 的方式。系统拦截时不要关闭安全防护，记录表现。
+2. 双击启动器，核对打开的是包内页面。单独验证缺少或混用其他版本资源时拒绝启动。系统拦截时不要关闭安全防护，记录表现。
 3. 断开网络，尝试只写、短句、音量、字号、遮挡、未寄信、收藏和锁定。关闭再打开，确认未保存输入没有恢复。
 4. 导出一份只含虚构示例的 .liudeng 备份。确认错误口令不改变现有内容，正确口令会先显示新增数量。
 5. 在同一路径升级和在新位置重装各测试一次。确认原收藏可读取，或可用备份恢复。最后验证移除便携文件夹不影响其他程序。

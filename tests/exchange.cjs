@@ -3,8 +3,8 @@ const run=require('./browser.cjs'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const password='本地互通样例-☕-only-test',sample='互通测试 · 这是一份虚构便签。☕\n下一行保留换行和标点。';
 const folder=path.join(__dirname,'build');fs.mkdirSync(folder,{recursive:true});
-const reading=process.argv.includes('receive'),windows=process.argv.includes('--windows');
-run(async({ev,load,call,wait})=>{
+const reading=process.argv.includes('receive');
+run(async({openCollection,waitFor,ev,load,call,wait})=>{
  const q=x=>'document.querySelector('+JSON.stringify(x)+')';
  const hit=x=>ev(q(x)+'.click()');
  const enter=()=>ev('document.querySelectorAll("#content input[type=password]").forEach(t=>t.value='+JSON.stringify(password)+')');
@@ -12,23 +12,19 @@ run(async({ev,load,call,wait})=>{
  const ok=()=>hit('#modalActions .primary');
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ld-cross-'));
  try{
-   await load(windows?'out/Windows/Liudeng.html':'out/留灯.html');
-   if(windows){
-     await hit('[data-page=keeps]');await hit('#list .primary');
-     await until(()=>ev('document.querySelectorAll("#content input[type=password]").length===2'));
-     await enter();await ok();await until(()=>ev('!document.querySelector("#modal").open'));
-   }
+   await load('out/Windows/Liudeng.html');
+   await openCollection(password);
    if(!reading){
      await call('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:tmp},null);
      await hit('[data-page=write]');
      await ev('(()=>{const t='+q('#letter')+';t.value='+JSON.stringify(sample)+';t.oninput()})()');
-     await hit('#storeLetter');await ok();await hit('[data-page=keeps]');
+     await hit('#storeLetter');await ok();await waitFor('draftState.textContent.includes("已收藏")');await hit('[data-page=keeps]');
      await hit('#backup');await enter();await ok();
      await until(()=>fs.readdirSync(tmp).some(x=>x.endsWith('.liudeng')));
      const name=fs.readdirSync(tmp).find(x=>x.endsWith('.liudeng'));
      const source=fs.readFileSync(path.join(tmp,name),'utf8');assert.ok(!source.includes('虚构便签'));assert.ok(source.length<2000);
-     fs.writeFileSync(path.join(folder,'web-fixture.liudeng'),source,{mode:0o600});
-     console.log('OK '+(windows?'Windows portable':'browser')+' export created');
+     fs.writeFileSync(path.join(folder,'windows-fixture.liudeng'),source,{mode:0o600});
+     console.log('OK Windows export created');
    }else{
      const report=fs.readFileSync(path.join(folder,'exchange-test.log'),'utf8');
      assert.ok(report.includes('OK file load'));
@@ -44,9 +40,10 @@ run(async({ev,load,call,wait})=>{
      await until(()=>ev(q('#dialogTitle')+'.textContent.includes("合并")'));
      assert.equal(await ev('document.querySelectorAll(".kept").length'),0);
      await ok();
+     await waitFor('document.querySelectorAll(".kept").length===2');
      const contents=await ev('Array.from(document.querySelectorAll(".kept .body")).map(el=>el.textContent)');
      assert.deepEqual(contents.sort(),[sample,'自测用字句 · 雨停了🌙'].sort());
-     console.log('OK Mac import into '+(windows?'Windows portable':'Web')+', exact Unicode, explicit preview and merge');
+     console.log('OK Mac import into Windows, exact Unicode, explicit preview and merge');
    }
  }finally{fs.rmSync(tmp,{recursive:true,force:true,maxRetries:3})}
 }).catch(e=>{console.error(e.message.slice(0,300));process.exitCode=1});

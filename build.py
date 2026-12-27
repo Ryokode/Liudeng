@@ -1,15 +1,29 @@
-"""Build a single offline page, with images, icons, style and JS all embedded."""
+"""Compile one self-contained client resource. Only the three app hosts are supported."""
 from pathlib import Path
 from hashlib import sha256
 from base64 import b64encode
-import re, json
+import argparse, re, json
 from src.room import draw
 root = Path(__file__).parent
 src = root / "src"
-out = root / "out"
-out.mkdir(exist_ok=True)
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--host', choices=['windows','mac','android'], default='windows')
+host=parser.parse_args().host
+target=root/'out'/('Windows/Liudeng.html' if host=='windows' else f'client/{host}.html')
+target.parent.mkdir(exist_ok=True,parents=True)
 read = lambda f:(src/f).read_text(encoding="utf8")
 icons = {
+'calendar':'M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 14H9M12 14H13M16 14H17M8 17H9M12 17H13',
+'palette':'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h2a4 4 0 0 0 4-4c0-4-4-8-9-8ZM7 11h.3M10 7h.3M15 8h.3M17 11h.3',
+'left':'M15 5L8 12L15 19','right':'M9 5L16 12L9 19','plus':'M5 12H19M12 5V19',
+'window':'M4 4H20V19H4ZM11 4V19M4 11H20M2 21H22',
+'check':'M5 12l4 4 10-10',
+'info':'M21 12A9 9 0 1 1 3 12a9 9 0 0 1 18 0ZM12 11V17M12 7V7.4',
+'cloud':'M6 18a4 4 0 1 1 0-8 6 6 0 0 1 11.8.4A3.8 3.8 0 1 1 18 18Z',
+'text':'M4 8V5H20V8M12 5V19M9 19H15',
+'panel':'M3 4H21V20H3ZM9 4V20M13 9L16 12L13 15',
+'mail':'M3 5H21V19H3ZM3 6L12 13L21 6',
+
 'sun':'M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 1V3M12 21V23M1 12H3M21 12H23M4 4L5.5 5.5M18.5 18.5L20 20M20 4L18.5 5.5M5.5 18.5L4 20',
 'clock':'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 15',
 'lamp':'M7 3H17L21 14H3ZM12 14V21M8 21H16M18 14V18',
@@ -42,14 +56,16 @@ def icon(match):
     assert key in icons
     return f'<svg class="ico" aria-hidden="true"><use href="#i-{key}"/></svg>'
 html=re.sub('<i data-i="(.*?)"></i>',icon,read('index.html'))
+if host=='windows':html=html.replace('⌘','Ctrl')
 modules=json.loads(read('modules.json'))
 assert len(modules)==len(set(modules)) and all(re.fullmatch(r'[a-z_/]+[.]js',m) for m in modules)
 js="(()=>{\n'use strict';\n"+'\n'.join(read(m) for m in modules)+'\n})();'
 js=js.replace('/* ENGLISH_CATALOG */ {}',read('en.json'))
-for key,val in dict(ICONS=symbols,ART=draw(),CSS=read('base.css'),HASH=b64encode(sha256(js.encode()).digest()).decode(),JS=js).items():
+for key,val in dict(HOST=host,ICONS=symbols,ART=draw(),CSS='\n'.join(read(f) for f in ['base.css','styles/design.css','styles/mood.css','styles/settings.css','styles/window.css']),HASH=b64encode(sha256(js.encode()).digest()).decode(),JS=js).items():
     html=html.replace(f'@@{key}@@',val)
 assert '@@' not in html and '</script' not in js
 ids = re.findall(r'\sid="([^"]+)"',html.split('<script>')[0])
 assert len(ids)==len(set(ids)), "Repeated id attribute in the page or embedded scene"
-(out/'留灯.html').write_bytes(html.encode('utf-8'))
-print('留灯.html',len(html.encode('utf-8')),'bytes')
+assert f'data-host="{host}"' in html
+target.write_bytes(html.encode('utf-8'))
+print(host,'client resource',target.stat().st_size,'bytes')

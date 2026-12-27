@@ -6,7 +6,7 @@ browser(async({ev,load,resize,wait,fit,shot})=>{
  const value=s=>ev(key(s)+'.value');
  const content=s=>ev(key(s)+'.textContent');
  const within=async()=>assert.ok(await ev(key('#modal')+'.scrollWidth<='+key('#modal')+'.clientWidth+1'));
- await load('out/留灯.html');await hit('[data-page=write]');await hit('[data-letter=reach]');
+ await load('out/Windows/Liudeng.html');await hit('[data-page=write]');await hit('[data-letter=reach]');
  await hit('#practice');await shot('choose',.65);
  for(let n=1;n<=6;n++){
    await hit('.quickGrid button:nth-child('+n+')');

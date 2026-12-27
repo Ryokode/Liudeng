@@ -48,12 +48,12 @@ def sign(apk, signed):
     run(tools/'zipalign','-c','4',signed)
 
 os.umask(0o077)
-run(sys.executable,'-B',root/'build.py')
+run(sys.executable,'-B',root/'build.py','--host','android')
 with tempfile.TemporaryDirectory() as directory:
     tmp=Path(directory)
     for folder in ('assets','classes','dex'):
         (tmp/folder).mkdir()
-    page=(root/'out/留灯.html').read_text(encoding='utf8').replace('data-host="browser"','data-host="android"',1)
+    page=(root/'out/client/android.html').read_text(encoding='utf8')
     assert 'data-host="android"' in page
     (tmp/'assets/index.html').write_bytes(page.encode())
     manifest = here/'AndroidManifest.xml'

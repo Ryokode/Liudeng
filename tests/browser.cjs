@@ -35,6 +35,10 @@ async function browser(run) {
    buffer+=s;
    for(let i;(i=buffer.indexOf('\0'))>=0;){
     const m=JSON.parse(buffer.slice(0,i));buffer=buffer.slice(i+1);
+    // Reload cases intentionally discard synthetic unsaved text in this isolated profile.
+    if(m.method==='Page.javascriptDialogOpening'&&m.params.type==='beforeunload'){
+      call('Page.handleJavaScriptDialog',{accept:true},m.sessionId).catch(e=>errors.push(e.message));
+    }
     if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);
     if(m.method==='Log.entryAdded'&&m.params.entry.level==='error')errors.push(m.params.entry.text);
     const target=pending.get(m.id);
@@ -78,13 +82,29 @@ async function browser(run) {
    const x=await ev('[document.documentElement.scrollWidth,innerWidth]');
    assert.ok(x[0]<=x[1]+1,'page overflow '+x);
  }
+ // Exercise the same encrypted collection flow as the packaged desktop client.
+ const waitFor=async expression=>{
+   for(let i=0;i<160;i++){
+     if(await ev(expression))return;
+     await wait(35);
+   }
+   throw Error('Timed out waiting for '+expression);
+ };
+ const openCollection=async(password='fixture-only-passphrase')=>{
+   const previous=await ev('home.dataset.section');
+   await ev('document.querySelector("[data-page=keeps]").click();document.querySelector("#list .primary").click()');
+   await waitFor('!!document.querySelector("#content input[type=password]")');
+   await ev('document.querySelectorAll("#content input[type=password]").forEach(x=>x.value='+JSON.stringify(password)+');document.querySelector("#modalActions .primary").click()');
+   await waitFor('!modal.open&&!lockShelf.hidden');
+   await ev('document.querySelector("[data-page='+previous+']").click()');
+ };
  const timeout=setTimeout(()=>p.kill(),105000);
  try {
    const {targetId}=await call('Target.createTarget',{url:'about:blank'});
    sessionId=(await call('Target.attachToTarget',{targetId,flatten:true})).sessionId;
    await call('Runtime.enable');await call('Page.enable');await call('Log.enable');
    await resize(1280);
-   await run({call,ev,resize,load,shot,fit,wait,errors});
+   await run({call,ev,resize,load,shot,fit,wait,errors,waitFor,openCollection});
    assert.deepEqual(errors,[]);
  }finally{
    if(p.exitCode===null&&!p.signalCode)await call('Browser.close',{},null).catch(()=>p.kill());

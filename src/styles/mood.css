@@ -1,0 +1,86 @@
+/* Optional check-in row. No past emotions appear on the home screen. */
+.moodStrip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px 7px 18px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shade)}
+.hasText .moodStrip{display:none}
+.stripTitle{color:var(--blue2);font-size:14px;gap:3px;font-weight:600}
+.stripTitle .ico{width:15px}
+.faces{display:flex;gap:6px;justify-content:space-around}
+#homeFaces{width:69%}
+.face{width:33px;height:33px;flex:none;transition:transform .22s ease}
+.faceButton{flex:1;min-width:0;min-height:44px;flex-direction:column;gap:4px;color:var(--muted);font-size:13px;line-height:1.35;border-radius:16px}
+@media(hover:hover){
+ .faceButton:hover .face{transform:translateY(-3px) rotate(-5deg)}
+ .faceButton:hover,.day:not(:disabled,[aria-pressed=true]):hover{background:var(--wash)}
+}
+.faceButton[aria-pressed=true]{background:var(--tint);outline:1px solid var(--blue);color:var(--blue2);font-weight:650}
+.moodEditor{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.moodEditor .faceButton{padding:9px 0}
+#content .moodEditor textarea{height:7em;font-size:var(--reading)}
+.moodEditor small{line-height:1.65}
+.moodError{color:var(--danger)}
+.moodError:empty{display:none}
+.tagSuggestions{display:flex;flex-wrap:wrap;gap:6px}
+.tagSuggestions button{font-size:13px;color:var(--muted);background:var(--paper);padding:5px 11px;border:1px solid var(--line);border-radius:15px}
+.tagSuggestions button[aria-pressed=true]{background:var(--tint);color:var(--blue2);border-color:var(--blue)}
+.monthBar{display:flex;gap:4px;align-items:center}
+.monthBar .icon{color:var(--blue);background:var(--paper)}
+.jumpMonth{font-size:17px;min-height:40px;font-weight:650;padding:2px 8px;gap:1px}
+.jumpMonth .ico{width:15px;transform:rotate(90deg);color:var(--blue)}
+.todayButton{margin-left:auto;padding:6px 14px;border-radius:14px;background:var(--tint);color:var(--blue2);font-weight:620}
+.monthDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekday{text-align:center;color:var(--muted);font-size:12px;font-weight:600;padding-block:1px 4px}
+.day{position:relative;display:grid;grid-template-rows:1fr 7px;justify-items:center;align-items:center;gap:2px;line-height:1.25;font-size:15px;min-height:47px;min-width:0;padding:8px 0 5px;font-variant-numeric:tabular-nums;border-radius:15px}
+.day[aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--blue);color:var(--blue2);font-weight:700}
+.day.logged{background:var(--paper)}
+.day[aria-pressed=true]{background:var(--blue);color:var(--onAccent);font-weight:650}
+.day.hasSaved:before{content:"";position:absolute;width:4px;height:4px;right:16%;top:17%;background:currentColor;border-radius:50%}
+.marks{display:flex;gap:2px;justify-content:center}
+.marks i{width:7px;height:7px;box-shadow:inset 0 0 0 .5px #24305233;border-radius:50%}
+.calendarKey{font-size:12px;text-align:center}
+.dayCard .muted{font-size:14px}
+.dayTitle{font-size:20px}
+.moodRow{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding-top:14px;border-top:1px solid var(--line)}
+.moodSummary{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.moodInfo{display:grid;line-height:1.5;overflow-wrap:anywhere;flex:1;min-width:98px}
+.moodInfo small{font-size:12px}
+.moodNote{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--reading)}
+.moodActions{display:flex;gap:12px;justify-content:end}
+.removeMood{color:var(--danger)}
+.periodCard .segmented button{min-width:62px}
+.periodDates{margin-top:-10px}
+.totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.totalItem{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.totalItem b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.countBar{width:88%;height:6px;overflow:hidden;border-radius:6px;background:var(--paper)}
+.countBar span{display:block;height:100%;border-radius:6px}
+body[data-size^=large] .day{font-size:calc(var(--reading) - 2px)}
+@media(max-height:810px),(max-width:820px){
+ .moodStrip{padding:2px 8px 2px 13px;border-radius:17px}
+ #homeFaces{width:70%;gap:1px}
+ #homeFaces .face{width:28px;height:28px}
+ .stripTitle{font-size:13px}
+}
+@media(max-width:520px){
+ .monthDays{gap:3px}
+ .day{min-height:43px;border-radius:13px;font-size:14px}
+ .jumpMonth{font-size:15px;padding-inline:4px}
+ .monthBar .icon{width:33px;height:35px}
+ .todayButton{padding-inline:11px;font-size:13px}
+ .moodEditor .faces{gap:4px}
+ .moodEditor .faceButton,.totalItem{font-size:12px}
+ .calendarKey{font-size:11px}
+ .tagSuggestions button{padding-inline:8px;font-size:12px}
+}
+@media(max-width:365px){
+ .monthCard{padding:11px}
+ .monthBar{gap:1px}
+ .jumpMonth{font-size:14px;padding-inline:2px}
+ .day{min-height:39px}
+ .dayTitle{font-size:18px}
+ .stripTitle{font-size:12px;gap:0}
+ .moodStrip{padding-inline:9px 5px;gap:4px}
+ #homeFaces .face{width:26px;height:26px}
+ .totals{gap:4px}
+}
+.day.logged:not([aria-pressed=true]){background:color-mix(in srgb,var(--dayMood) 30%,var(--surface))}
+.roomNight .day.logged:not([aria-pressed=true]){background:color-mix(in srgb,var(--dayMood) 18%,var(--surface))}
+.marks i{box-shadow:inset 0 0 0 1px #14263b40}

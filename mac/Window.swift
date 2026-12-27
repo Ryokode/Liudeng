@@ -9,6 +9,11 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     private var page: URL!
     var shelf: ShelfFile!
     private lazy var draftFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("Draft"))
+    // Only fixed identifiers and small numeric options cross the appearance bridge.
+    private func validLook(_ value:String) -> Bool {
+        let pattern = #"^(system|clock|device|sea|night|spring|amber|moss|snow|oled)\|(night|dawn|dusk|snow|auto)\|([1-9]0|100)\|(full|gentle|off)\|(regular|large|larger)(\|[01]){4}\z"#
+        return value.utf8.count < 80 && value.range(of:pattern,options:.regularExpression) != nil
+    }
     private var english: Bool { UserDefaults.standard.bool(forKey:"RoomEnglish") }
     private func tr(_ zh:String,_ en:String)->String { english ? en : zh }
     private var ready=false
@@ -41,12 +46,15 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         #endif
         let config=WKWebViewConfiguration()
         config.userContentController.addUserScript(WKUserScript(source:"window.ldEnglish="+(english ? "true":"false"),injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        if let look=UserDefaults.standard.string(forKey:"RoomLook1"), validLook(look){
+            config.userContentController.addUserScript(WKUserScript(source:"window.ldLook='\(look)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        }
         config.websiteDataStore=WKWebsiteDataStore.nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically=false
         config.mediaTypesRequiringUserActionForPlayback = .all
         config.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"ldShelf")
         let usable=NSScreen.main?.visibleFrame.size ?? NSSize(width:1300,height:920)
-        let w=min(1152,max(820,usable.width-90)), h=min(790,max(550,usable.height-85))
+        let w=min(1320,max(820,usable.width-90)), h=min(850,max(550,usable.height-85))
         let rect=NSRect(x:0,y:0,width:w,height:h)
         window=NSWindow(contentRect:rect,styleMask:[.titled,.resizable,.closable,.miniaturizable],backing:.buffered,defer:false)
         window.title=tr("留灯","Liudeng")
@@ -135,6 +143,10 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         }
         do {
             switch action {
+            case "look":
+                guard validLook(box) else {throw ShelfFailure.malformed}
+                UserDefaults.standard.set(box,forKey:"RoomLook1")
+                replyHandler("saved",nil)
             case "language":
                 guard box=="en" || box=="zh" else {throw ShelfFailure.malformed}
                 UserDefaults.standard.set(box=="en",forKey:"RoomEnglish")

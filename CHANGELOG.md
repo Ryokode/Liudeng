@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 · The room and mood calendar
+
+- Navigate five pages using a bottom bar on phones or a collapsible rail on wide displays. Settings has its own page. Scrollbars use the current palette, and the phone indicator fades after scrolling.
+- Pick one of seven palettes, follow the system or use a daily schedule. Choose a scene independently, including the new evening train. Adjust the lamp, weather and motion.
+- Record a mood, revisit a date and see a weekly or monthly summary. Check-ins use the existing saved collection and encrypted backup format.
+- Ship Android, Mac and Windows clients only. The standalone web and launcher-free downloads have been retired. Existing encrypted exports remain importable.
+- Android version code 4 and Mac build 5 keep the public version at 1.1.0.
+
 ## 1.1.0 · Client refactor
 
 - Android version code 3 and Mac build 4 retain the public version 1.1.0.
@@ -21,6 +29,14 @@ The original offline page included the window illustration, unsent letters, manu
 ---
 
 # 版本变化
+
+## 1.1.0 · 房间与心情日历
+
+- 重绘双端圆角界面。手机底栏、宽屏可收起的侧栏与独立设置页提供五个入口。滚动条随配色变化，手机滑动结束后淡出。
+- 新增七套配色、跟随系统和分时模式。窗景独立切换，加入黄昏列车、季节点缀、台灯亮度和动效控制。
+- 心情支持一天多记、补记、编辑、撤销移除和周月回顾。沿用收藏夹及原有的加密备份格式。
+- 只发布安卓、Mac 和 Windows 客户端。停止提供独立网页和无启动器下载，旧版加密备份仍可导入。
+- Android 内部版本号为 4，Mac 构建号为 5。显示版本仍为 1.1.0。
 
 ## 1.1.0 · 客户端重构
 

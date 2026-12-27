@@ -17,7 +17,7 @@ function modal(title,...items){
  $('content').replaceChildren(...items.map(x=>typeof x==='string'?el('p','',x):x));
  $('modalActions').replaceChildren();
  if(!$('modal').open)$('modal').showModal();
- $('content').scrollTop=0;
+ $('content').scrollTop=0;$('modal').scrollTop=0;
 }
 function bottom(...actions){$('modalActions').replaceChildren(...actions)}
 function confirmAction(title,body,label,fn,destructive=false){
@@ -38,4 +38,16 @@ function field(name,type='text'){
  const input=el('input');input.type=type;input.placeholder=name;input.setAttribute('aria-label',name);
  input.autocomplete=type==='password'?'new-password':'off';input.spellcheck=false;
  input.autocapitalize='off';input.maxLength=1024;return input;
+}
+
+// Reuse the inline sprite without parsing HTML or treating user text as markup.
+function glyph(name){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('class','ico');svg.setAttribute('aria-hidden','true');
+ const use=document.createElementNS(svg.namespaceURI,'use');
+ use.setAttribute('href','#i-'+name);svg.append(use);return svg;
+}
+function iconAction(name,label,fn,cls='icon'){
+ const b=button('',fn,cls);
+ b.title=label;b.setAttribute('aria-label',label);b.append(glyph(name));return b;
 }

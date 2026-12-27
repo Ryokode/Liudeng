@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -8,6 +10,10 @@ import (
 	"syscall"
 	"unsafe"
 )
+
+// Set by win/build.py. Keep the resource at the existing path so upgrades use
+// the same local collection in the user's Edge profile.
+var pageDigest string
 
 func str(s string) *uint16  { v, _ := syscall.UTF16PtrFromString(s); return v }
 func ptr(s *uint16) uintptr { return uintptr(unsafe.Pointer(s)) }
@@ -21,15 +27,20 @@ func fail(message string) {
 func main() {
 	origin, err := os.Executable()
 	if err != nil {
-		fail("Extract the full archive and open Liudeng.html.\n找不到启动器所在的文件夹。请解压整个压缩包，再双击 Liudeng.html。")
+		fail("Extract the archive and open Liudeng.exe.\n找不到启动器所在的文件夹。请先解压整个压缩包，再双击 Liudeng.exe。")
 	}
 	file := filepath.Join(filepath.Dir(origin), "Liudeng.html")
 	page, err := localPage(file)
 	if err != nil {
 		fail("Extract the complete folder to a local disk.\n请先将整个文件夹解压到本地磁盘。")
 	}
-	if info, e := os.Stat(file); e != nil || !info.Mode().IsRegular() {
-		fail("Liudeng.html is missing. Extract the entire archive.\n未找到同目录的 Liudeng.html。请先解压完整压缩包。")
+	if info, e := os.Lstat(file); e != nil || !info.Mode().IsRegular() || info.Size() > 8<<20 {
+		fail("Missing client resource. Extract the complete archive.\n缺少客户端资源，请解压完整压缩包。")
+	}
+	data, err := os.ReadFile(file)
+	sum := sha256.Sum256(data)
+	if err != nil || hex.EncodeToString(sum[:]) != pageDigest {
+		fail("The client files do not match. Extract them from the same ZIP.\n客户端资源不匹配，请使用同一压缩包中的全部文件。")
 	}
 	// A single argument goes to the browser directly, never through a shell.
 	for _, key := range []string{"ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"} {
@@ -50,11 +61,5 @@ func main() {
 			return
 		}
 	}
-	action, document := str("open"), str(file)
-	ok, _, _ := syscall.NewLazyDLL("shell32.dll").NewProc("ShellExecuteW").Call(0, ptr(action), ptr(document), 0, 0, 1)
-	runtime.KeepAlive(action)
-	runtime.KeepAlive(document)
-	if ok <= 32 {
-		fail("Open Liudeng.html in Edge or Chrome.\n未能打开浏览器，请直接用 Microsoft Edge 或 Chrome 打开 Liudeng.html。")
-	}
+	fail("Microsoft Edge is required to open the app window.\n无法打开应用窗口，请检查本机的 Microsoft Edge 是否可用。")
 }

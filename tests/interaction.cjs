@@ -8,7 +8,7 @@ browser(async({ev,load,resize,wait,fit,shot,call,errors})=>{
   const key=(s,name,opts={})=>ev(q(s)+'.dispatchEvent(new KeyboardEvent("keydown",'+JSON.stringify({bubbles:true,key:name,...opts})+'))');
   const press=async t=>{await type('#message',t);await hit('#say')};
   const content='#content',yes='#modalActions .primary';
-  await load('out/留灯.html');
+  await load('out/Windows/Liudeng.html');
   // Intercept only the test page's clipboard. Never read/write the Mac clipboard.
   await ev('Object.defineProperty(navigator,"clipboard",{value:{writeText:async s=>{globalThis.clip=s}},configurable:true});void 0');
   await type('#message','临时输入🔵');
@@ -43,11 +43,11 @@ browser(async({ev,load,resize,wait,fit,shot,call,errors})=>{
   await key('#message','Escape');assert.equal(await ev(q('#curtain')+'.open'),true);
   await hit('#returnRoom');assert.equal(await value('#message'),'额外草稿 • 不能带走');
   await hit('#end');await hit(yes);
-  await hit('#settings');await hit('#content input');await hit(yes);
+  await hit('#settings');await hit('#localReplies');await hit('[data-page=now]');
   await press('只是写下，不想收到回复。');
   assert.equal(await ev('document.querySelectorAll(".entry").length'),1);
   assert.equal(await ev('localStorage.length'),0);
-  await hit('#settings');await hit('#content input');await hit(yes);await hit('#end');await hit(yes);
+  await hit('#settings');await hit('#localReplies');await hit('[data-page=now]');await hit('#end');await hit(yes);
   await hit('[data-mode=story]');await press('今晚不想活了');
   assert.match(await get('.safety'),/当地急救/);assert.equal(await ev('document.querySelectorAll(".adjust").length'),0);
   await hit('#end');await hit(yes);

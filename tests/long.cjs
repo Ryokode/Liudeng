@@ -1,7 +1,7 @@
 const run=require('./browser.cjs');
 const assert=require('node:assert/strict');
 run(async({ev,load,resize,wait,shot,fit})=>{
-  await resize(1080,720);await load('out/留灯.html');
+  await resize(1080,720);await load('out/Windows/Liudeng.html');
   const stats=()=>ev(`(()=>{
    const list=document.getElementById('entries'), last=list.lastElementChild;
    return [list.scrollHeight,list.clientHeight,list.scrollTop,Math.ceil(last.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom)]

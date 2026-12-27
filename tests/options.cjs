@@ -1,10 +1,10 @@
 const run=require('./browser.cjs'),assert=require('node:assert/strict');
-run(async({load,ev,wait})=>{
+run(async({openCollection,waitFor,load,ev,wait})=>{
  const tap=q=>ev('document.querySelector('+JSON.stringify(q)+').click()');
  const ok=()=>tap('#modalActions .primary');
  const until=async expr=>{for(let i=0;i<100;i++){if(await ev(expr))return;await wait(40)}throw Error(expr)};
  const pass=()=>ev('document.querySelectorAll("#content input").forEach(e=>e.value="fictional-secret")');
- const path='out/留灯.html';
+ const path='out/Windows/Liudeng.html';
  await load(path);
  await ev(`window.sent=[];window.fetch=async(url,options)=>{
    sent.push([url,JSON.parse(options.body),options.redirect]);
@@ -12,8 +12,8 @@ run(async({load,ev,wait})=>{
  };message.value="虚构内容";message.oninput();say.click()`);
  assert.equal(await ev('document.querySelector(".askApi")===null'),true);
  await tap('#settings');
- await ev('stylePicker.value="quiet";stylePicker.onchange();document.querySelector("#content label:last-of-type input").click()');
- await ok();
+ await ev('stylePicker.value="quiet";stylePicker.onchange();document.querySelector("#allowAsk").click()');
+ await tap('[data-page=now]');
  await ev('message.value="今天好累";message.oninput();say.click()');
  assert.equal(await ev('document.querySelectorAll(".reply .bubble")[1].textContent'),'嗯，你接着说');
  await tap('.askApi');
@@ -39,8 +39,9 @@ run(async({load,ev,wait})=>{
  await ev('finish({ok:true,json:async()=>({choices:[{message:{content:"late-reply"}}]})})');
  await post('offline');assert.equal(await ev('entries.textContent.includes("late-reply")'),false);
  await tap('#online');assert.equal(await ev('document.querySelector("#content input[type=password]").value'),'');await tap('#x');
- await tap('.user button');await ok();await tap('[data-page=keeps]');await tap('.deleteNote');await ok();
- await tap('#undo');assert.equal(await ev('document.querySelectorAll(".kept").length'),1);
+ await openCollection();await tap('.user button');await ok();await waitFor('document.querySelector(".user button").disabled');
+ await tap('[data-page=keeps]');await tap('.deleteNote');await ok();await waitFor('!undo.hidden');
+ await tap('#undo');await waitFor('!!document.querySelector(".kept")');assert.equal(await ev('document.querySelectorAll(".kept").length'),1);
  await tap('[data-page=write]');await tap('#draft');await pass();await ok();
  await until('draft.textContent==="已加密暂存"');
  await ev('letter.value="虚构信件🐈";letter.oninput()');await until('draft.textContent==="已加密暂存"');

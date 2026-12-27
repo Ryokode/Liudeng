@@ -3,17 +3,21 @@ run(async({ev,load,resize,fit})=>{
  const tap=selector=>ev('document.querySelector('+JSON.stringify(selector)+').click()');
  const ok=()=>tap('#modalActions .primary');
  const clean=async()=>assert.deepEqual(await ev(`[...document.querySelectorAll('body *')].filter(e=>e.id!=='language'&&e.offsetWidth&&e.offsetHeight).flatMap(e=>[e.placeholder,e.title,e.getAttribute('aria-label'),...Array.from(e.childNodes,n=>n.nodeType===3?n.data:'')]).filter(t=>t&&/[一-龥]/.test(t))`),[]);
- const page='out/留灯.html';
+ const page='out/Windows/Liudeng.html';
  await load(page);
  assert.equal(await ev('document.documentElement.lang'),'zh-CN');
- await tap('#settings');await tap('#language');await clean();await ok();
- for(const w of [320,390,1100]){
+ await tap('#settings');await tap('#language');await clean();await tap('[data-page=now]');
+ for(const w of [320,390,1100,1320]){
    await resize(w,800);
-   for(const name of ['write','keeps','now']){
+   const direction=w>=1180?'ArrowDown':'ArrowRight';
+   await ev(`document.querySelector('[data-page=now]').dispatchEvent(new KeyboardEvent('keydown',{key:'${direction}'}))`);
+   assert.equal(await ev("document.querySelector('nav [aria-current]').dataset.page"),'write');
+   assert.equal(await ev("document.activeElement.dataset.page"),'write');
+   for(const name of ['write','keeps','calendar','preferences','now']){
      await tap('[data-page='+name+']');await clean();await fit();
    }
  }
- for(const id of ['restOpen','changeView','noWords','online','settings']){
+ for(const id of ['restOpen','changeView','noWords','online']){
    await tap('#'+id);await clean();await tap('#x');
  }
  await load(page);
@@ -21,7 +25,7 @@ run(async({ev,load,resize,fit})=>{
  await ev('message.value="Hello";message.oninput();say.click()');
  await clean();
  await ev('message.value="保存原文";message.oninput();letter.value="收藏";letter.oninput()');
- await tap('#settings');await tap('#language');await ok();
+ await tap('#settings');await tap('#language');await tap('[data-page=now]');
  assert.deepEqual(await ev('[message.value,letter.value,document.documentElement.lang]'),['保存原文','收藏','zh-CN']);
  await tap('#online');
  await ev(`window.calls=0;window.fetch=async (url,o)=>{

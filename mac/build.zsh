@@ -4,7 +4,7 @@ set -eu
 umask 077
 if (( $# == 0 )); then set -- release; fi
 cd "$(dirname "$0")/.."
-python3 -B build.py
+python3 -B build.py --host mac
 dest=out/留灯.app
 flags=()
 if [[ "$1" == "check" ]]; then
@@ -12,6 +12,7 @@ if [[ "$1" == "check" ]]; then
     flags=(-D LD_CHECK tests/MacCheck.swift)
 fi
 stage="$(mktemp -d "$TMPDIR/LiudengBuild.XXXXXXXX")"
+trap 'command rm -rf -- "$stage"' EXIT
 app="$stage/${dest:t}"
 contents="$app/Contents"
 mkdir -p "${dest:h}"
@@ -28,7 +29,7 @@ if [[ "$1" == "check" ]]; then
     /usr/bin/plutil -replace CFBundleIdentifier -string local.liudeng.roomcheck "$contents/Info.plist"
     /usr/bin/plutil -replace CFBundleDisplayName -string RoomCheck "$contents/Info.plist"
 fi
-sed 's/data-host="browser"/data-host="mac"/' out/留灯.html > "$contents/Resources/Room.html"
+cp out/client/mac.html "$contents/Resources/Room.html"
 grep -q 'data-host="mac"' "$contents/Resources/Room.html"
 xcrun swiftc -O -target arm64-apple-macos13 -parse-as-library -module-cache-path "$TMPDIR/LiuDengSwiftCache" \
    mac/main.swift mac/Window.swift mac/ShelfFile.swift "$flags[@]" -o "$contents/MacOS/Liudeng"

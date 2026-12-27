@@ -1,6 +1,6 @@
 # Privacy and data
 
-The app starts in Chinese and offline. A local preference remembers the language. A conversation normally lasts until the window closes or reloads. A screen cover hides text without locking the collection. Operating systems, extensions, keyboards and clipboards may retain their own data.
+The app starts in Chinese and offline. Local preferences remember language, palette, scene, lamp, motion, navigation and reading options. They are stored separately from writing and excluded from collection backups. The clock and seasonal details use the local date and time without location access. A conversation normally lasts until the window closes or reloads. A screen cover hides text without locking the collection. Operating systems, extensions, keyboards and clipboards may retain their own data.
 
 ## External requests
 
@@ -11,7 +11,9 @@ The app starts in Chinese and offline. A local preference remembers the language
 
 ## Local data
 
-Mac uses an app container. Android uses private WebView storage. Windows uses browser storage. Collections on these three platforms are encrypted with a passphrase. **Standalone HTML collections are plaintext.** All platforms support encrypted exports. One optional draft uses its own passphrase and stays outside collection exports. Back up before uninstalling, moving files or clearing data. Passphrases cannot be recovered.
+Mac uses an app container. Android uses private WebView storage. Windows uses the Edge profile associated with its app window. Collections on these three platforms are encrypted with a passphrase. All platforms support encrypted exports. One optional draft uses its own passphrase and stays outside collection exports. Back up before uninstalling, moving files or clearing data. Passphrases cannot be recovered.
+
+A check-in is saved only after you press Save. Its date, selected feeling, optional label, note and tags are part of your collection. Check-ins share its 400-item limit and are included in encrypted backups. No mood is inferred from a conversation. Neither API mode includes calendar entries automatically.
 
 The liudeng-1 envelope uses PBKDF2-SHA-256 with 600,000 iterations, a random 16-byte salt and AES-GCM with a fresh 12-byte IV. Restore previews new entries before merging. Removal can be undone for the latest item for 30 seconds, until locking or quitting. Other copies, filesystem snapshots and cloud folders are outside the app’s control.
 
@@ -25,7 +27,7 @@ Android uses system authentication for optional app lock and the system file pic
 
 留灯在本机展示文字和矢量插画，雨声在本机合成。程序没有账号、埋点、广告、云同步。不会后台读取聊天记录、扫描联系人、调用麦克风或自动发送内容。所有练习都使用虚构的例子。
 
-默认情况下，本次对话、未收藏的信、草稿和偏好只放在当前窗口。启用加密收藏时会建立空的加密容器。此后只有确认收藏、添加或调整标签、确认移除和确认导入等操作会修改收藏。开启加密暂存后，信纸编辑会更新独立副本。操作系统和浏览器仍可能管理自己的缓存、窗口快照和故障日志。
+默认情况下，本次对话、未收藏的信、声音和回应偏好只放在当前窗口。语言、主题、窗景、灯光、动效、侧栏和阅读选项单独保存在本机，不进入收藏备份。自动窗景只用设备日期和时间，不请求定位。启用加密收藏时会建立空的加密容器。手动保存或编辑心情也会更新收藏。日期、心情、可选描述、备注和标签与其他收藏共用 400 条容量，一起进入加密备份。独立 HTML 以明文存储，使用同一浏览器配置的人可能读到。留灯不会自动推断心情，两种 API 模式均不会自动附加日历记录。开启加密暂存后，信纸编辑会更新独立副本。操作系统和浏览器仍可能管理自己的缓存、窗口快照和故障日志。
 
 ## 可选的外部请求
 
@@ -39,18 +41,17 @@ Android uses system authentication for optional app lock and the system file pic
 | --- | --- | --- |
 | Android 应用 | 应用私有 WebView 存储中的 liudeng.android.shelf.1 和 liudeng.draft.1.android | 清除应用数据或卸载会移除本机内容。先导出收藏，另行处理草稿。 |
 | Mac 应用 | 应用沙盒的 Application Support/Liudeng/collection.liudeng | 只允许网页桥接读取、提交加密集合，以及用户选择的导出。正式版与测试版容器独立。 |
-| Windows 便携页及其启动器 | 浏览器本机存储中的 liudeng.win.shelf.1，保存加密集合 | 固定使用同一个浏览器和文件位置。移动目录、切换用户资料、无痕浏览或清理浏览数据会影响读取。 |
-| 普通留灯.html | 浏览器本机存储中的 Liudeng.keeps.1，保存明文 | 同一个系统账号或浏览器资料的其他使用者可能看到收藏。不要放入不适合明文保存的内容。 |
+| Windows 客户端 | 浏览器本机存储中的 liudeng.win.shelf.1，保存加密集合 | 固定使用同一个 Edge 用户资料和文件位置。移动目录、切换用户资料、无痕浏览或清理浏览数据会影响读取。 |
 
-加密草稿采用独立口令和同一加密格式。Mac 使用收藏目录下的 Draft/collection.liudeng，浏览器使用 liudeng.draft.1.browser 或 liudeng.draft.1.windows。清除加密副本会写入空的加密集合，原口令仍有效。草稿不进入收藏备份。锁上收藏不影响信纸和已经开启的暂存。
+加密草稿采用独立口令和同一加密格式。Mac 使用收藏目录下的 Draft/collection.liudeng，Android 和 Windows 分别使用 liudeng.draft.1.android 和 liudeng.draft.1.windows。清除加密副本会写入空的加密集合，原口令仍有效。草稿不进入收藏备份。锁上收藏不影响信纸和已经开启的暂存。
 
-不同入口的本机存储互相独立。Windows 版启动器会尝试用 Edge 打开同目录的本地页面，找不到时使用系统关联的浏览器。浏览器自身的联网、同步、插件和扩展权限由该浏览器管理。
+不同入口的本机存储互相独立。Windows 客户端校验界面资源后，通过 Edge 应用窗口打开。浏览器自身的联网、同步、插件和扩展权限由该浏览器管理。
 
 ## 口令和备份
 
-Mac 和 Windows 便携版使用设备内的 Web Crypto 接口。格式 liudeng-1 使用 PBKDF2-SHA-256、600000 次迭代、16 字节随机盐和 AES-GCM。每次写入生成新的 12 字节随机初始向量。导出会另外生成随机盐和备份密钥。本机口令与备份口令互相独立，留灯没有托管恢复密钥。未经过独立安全审计。
+三个客户端使用设备内的 Web Crypto 接口。格式 liudeng-1 使用 PBKDF2-SHA-256、600000 次迭代、16 字节随机盐和 AES-GCM。每次写入生成新的 12 字节随机初始向量。导出会另外生成随机盐和备份密钥。本机口令与备份口令互相独立，留灯没有托管恢复密钥。未经过独立安全审计。
 
-导出仅包含收藏正文、类别、收藏时间、可选标签和信件称呼长度。恢复时先检查结构、数量和大小，确认后才合并。错误口令、错误格式或超过容量会中止导入。旧版软件可能忽略较新版本加入的可选字段。请保留原备份到确认迁移完成。
+导出仅包含收藏正文（含已保存的心情）、类别、收藏时间、可选标签和信件称呼长度。恢复时先检查结构、数量和大小，确认后才合并。错误口令、错误格式或超过容量会中止导入。旧版软件可能忽略较新版本加入的可选字段。请保留原备份到确认迁移完成。
 
 移除收藏会改写当前集合。最近移除的一条在内存中保留最多 30 秒供撤销，退出、锁上收藏或再次移除会提前结束。已导出文件、操作系统备份、同步目录中的旧副本、系统剪贴板和其他设备上的副本需要分别管理。程序不承诺从硬盘物理抹除历史数据。
 

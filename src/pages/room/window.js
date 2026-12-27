@@ -1,4 +1,4 @@
-// Window controls. There is no audio context, timer or audio file on initial load.
+// Window controls. The room remains silent until a user enables sound.
 let watching=false;
 function watch(on){
  watching=on;
@@ -6,10 +6,10 @@ function watch(on){
  document.body.classList.toggle('watch',on);press($('focus'),on);
  $('focus').title=on?tr('回到房间（Esc）'):tr('只看窗景');
  $('focus').setAttribute('aria-label',$('focus').title);
- $('focus').focus({preventScroll:true});fitArt();
+ $('focus').focus({preventScroll:true});fitArt();refreshClock();
 }
 click('focus',()=>watch(!watching));
-let autoCover=native,coveredFocus=null;
+let autoCover=true,coveredFocus=null;
 const veil=$('curtain');
 function conceal(){
  mute();
@@ -39,8 +39,13 @@ function fitArt(){
  const ratio=r.width/r.height;
  // Keep the sill and sleeping cat reachable when the window becomes very wide.
  const compact=ratio>1.05,shift=compact?Math.max(0,Math.min(495,Math.round(636-395/ratio))):0;
- art.setAttribute('viewBox',compact?'0 '+shift+' 720 '+720/ratio:'0 0 720 900');
- const a=scene.querySelector('.sleepcat').getBoundingClientRect();
+ if(watching){
+   // The continuing walls and desk leave space for controls without losing the sky.
+   const height=Math.max(850,Math.min(1360,560/ratio));
+   const width=height*ratio;
+   art.setAttribute('viewBox',[(720-width)/2,Math.min(30,(900-height)*.42),width,height].join(' '));
+ }else art.setAttribute('viewBox',compact?'0 '+shift+' 720 '+720/ratio:'0 0 720 900');
+ const a=scene.querySelector('.catBody').getBoundingClientRect();
  const l=Math.max(0,a.left-r.left),t=Math.max(0,a.top-r.top);
  const w=Math.min(r.width-l,a.width),h=Math.min(r.height-t,a.height);
  Object.assign($('cat').style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'});
@@ -48,13 +53,21 @@ function fitArt(){
  $('cat').hidden=w<22||h<22;
 }
 new ResizeObserver(fitArt).observe($('scene'));fitArt();
-const cats=['耳朵动了一下，又睡着了。','尾巴往爪子底下收了收。','它翻了个身，露出一小截白肚皮。','小猫打了个哈欠，把脸藏了起来。'];
+const cats=['耳朵动了一下，又睡着了。','尾巴往爪子底下收了收。','它抬起头，看了你一眼。','小猫打了个哈欠，伸了伸爪子。'];
 click('cat',()=>{
- $('caption').textContent=tr(next(cats));
+ const phrase=next(cats);
+ $('caption').textContent=tr(phrase);
+ const scene=$('scene');
+ scene.removeAttribute('data-pet');void scene.offsetWidth;
+ scene.dataset.pet=String(cats.indexOf(phrase));
+ if(getComputedStyle($('caption')).display==='none')toast(tr(phrase));
  $('heart').classList.remove('rise');void $('heart').offsetWidth;$('heart').classList.add('rise');
 });
+$('scene').addEventListener('animationend',event=>{
+ if(['earFlick','tuck','headLift','littleYawn'].includes(event.animationName))delete $('scene').dataset.pet;
+});
 for(const [id,cls] of [['light','lampOff'],['rain','dry']]){
- click(id,()=>{const off=isOn($(id));press($(id),!off);$('scene').classList.toggle(cls,off)});
+ click(id,()=>{setAppearance(cls,isOn($(id)));if(current==='preferences')syncRoomSwitches()});
 }
 let audio=null,volume=null,source=null,soundEpoch=0;
 function mute(){
@@ -65,6 +78,7 @@ function mute(){
 }
 function updateVolume(){
  const level=Number($('volume').value)/100;
+ $('volume').style.setProperty('--level',$('volume').value+'%');
  if(!volume||!audio)return;
  const now=audio.currentTime,gain=volume.gain,amplitude=.15*level*level;
  gain.cancelScheduledValues(now);
@@ -109,6 +123,6 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){mute();if(autoCover)conceal()}
 });
 window.addEventListener('pagehide',()=>{
- stopDraft();toggleApi(false);forgetRemoval();if(rest)finishRest(false);mute();if(native)closeShelf();emptyLog();to.value='';letter.value='';$('query').value='';letterChanged();
+ stopDraft();toggleApi(false);forgetRemoval();if(rest)finishRest(false);mute();closeShelf();emptyLog();to.value='';letter.value='';$('query').value='';letterChanged();
  if($('modal').open)dismiss();
 });

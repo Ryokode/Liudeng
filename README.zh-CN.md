@@ -8,11 +8,21 @@
 
 **留灯默认离线，使用本地短句无需账号或 API。** 默认回应来自本地预写文本，按你选择的模式和少量关键词匹配。它可能接错话，不判断心理状态，也无法监测安全或呼叫援助。只想写几句时，直接选「只写」。
 
-首次打开默认简体中文。点右上角设置中的「语言 · English」切换到英文，点「Language · 简体中文」切回。选择保存在本机。
+首次打开默认简体中文。点导航栏「设置」里的「语言 · English」切换到英文，点「Language · 简体中文」切回。选择保存在本机。
 
 **联网模型** 接替本地短句。确认启用后每次提交直接发送新消息及本次联网最近 6 轮成功对话，切回本地模式即清除会话密钥和联网上下文。服务商可能留存内容或收费。
 
 也可以在设置里打开「问 API」，为单条文字请求外部回复。需自备可信的 HTTPS Chat Completions 接口、模型名和密钥。每次发送前都能预览，服务商可能保存内容或收费。详见[使用手册](使用说明.md)。
+
+## 把房间调成喜欢的样子
+
+点首页的小表情，选一下此刻的心情，想写几句也可以。只有点「保存记录」才会记下来。打开「心情」就能翻看日历，补记过去某一天，或看看这一周和这个月的心情。心情和收藏共用 400 条空间，程序不会从聊天里推测心情。
+
+手机底部有五个入口，宽屏电脑可以收起侧栏文字。独立的「设置」页提供七套配色，也能跟随系统或时间自动换色。窗景可以单独选，看看列车从海湾穿过，摸摸小猫，调暗一点台灯。四处风景都能离线使用。
+
+| 黄昏列车 | 设置 |
+| --- | --- |
+| ![海湾上的黄昏列车](docs/images/dusk.png) | ![设置页中的主题与动效选项](docs/images/settings.png) |
 
 ## 选择入口
 
@@ -20,18 +30,13 @@
 | --- | --- | --- |
 | Android 10 及以上 | 安装 Liudeng-Android-v1.1.0.apk，需较新的系统 WebView | 口令加密，保存在应用私有 WebView 存储 |
 | Apple 芯片 Mac | 打开留灯应用。可用 ZIP 或只读 DMG 分发 | 口令加密，保存在应用容器 |
-| Windows x64 / ARM64 | 解压对应的便携包，双击 Liudeng.exe，也可直接打开同目录的 Liudeng.html | 口令加密，保存在所用浏览器的本机存储 |
-| 独立 HTML | 用现代浏览器打开留灯.html | 仅在确认后以**明文**写入当前浏览器的本机存储 |
+| Windows x64 / ARM64 | 完整解压对应的 ZIP，运行 Liudeng.exe。使用 Microsoft Edge 打开应用窗口 | 口令加密，保存在本机 Edge 用户资料中 |
 
-当前版本为 **1.1.0 本地测试版**。Android 通用 APK 已在 Android 15 ARM64 模拟器验证，仍待真机测试。Mac 包使用临时签名，未经 Apple 公证。Windows 启动器未经发布者签名，已交叉编译，尚未在真实 Windows 系统上验收。遇到系统安全提示时，可以使用独立 HTML，无需降低系统防护。
+| 安卓首页 | 心情日历 | 手机设置 |
+| --- | --- | --- |
+| ![在此刻记录心情](docs/images/phone.png) | ![在日历选择某一天](docs/images/calendar.png) | ![选择主题和窗景](docs/images/phone-settings.png) |
 
-如果下载的是源码，运行下方命令即可生成网页。使用 Python 3 标准库即可完成构建。
-
-```sh
-python3 -B build.py
-```
-
-打开生成的 `out/留灯.html`。Windows 用户也可以在仓库根目录运行 `py -3 -B win/build.py`，然后打开 `out/Windows/Liudeng.html`。安卓构建请运行 `python3 -B android/build.py`，先安装下文构建说明列出的 SDK。详细步骤见[客户端架构](docs/ARCHITECTURE.md#中文说明) · [构建与测试](docs/BUILD.md)。
+当前版本为 **1.1.0 本地测试版**。Android 通用 APK 已在 Android 15 ARM64 模拟器验证，仍待真机测试。Mac 包使用临时签名，未经 Apple 公证。Windows 启动器未经发布者签名，已交叉编译，尚未在真实 Windows 系统上验收。请保持系统安全防护开启。即使版本号相同，升级前也请导出加密备份。
 
 ## 换电脑继续开发
 
@@ -44,7 +49,7 @@ python3 -B dev.py --check
 python3 -B dev.py
 ```
 
-打开 `out/留灯.html`。修改 `src/` 后重新运行构建并刷新页面。装有 Node.js 时会自动运行短句测试。安装 Node.js 22+ 和 Chromium 后可加 `--test` 跑浏览器测试。安卓开发使用 `python3 -B dev.py --android`，独立包名和测试密钥可与发行版共存。各平台工具链见[构建说明](docs/BUILD.md)。
+默认命令生成 Windows 客户端界面资源。修改 `src/` 后重新构建，使用 Node.js 22+ 和 Chromium 运行 `python3 -B dev.py --test`。安卓开发包使用 `python3 -B dev.py --android`，使用独立包名、密钥和本地数据。Windows 打包用 Go 1.23+ 和 `python3 -B win/build.py --exe`。Apple 芯片 Mac 安装 Xcode 命令行工具后用 `zsh mac/build.zsh release` 构建。各端环境与命令见[构建说明](docs/BUILD.md)。
 
 ## 一小段时间怎么用
 

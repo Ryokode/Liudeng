@@ -7,7 +7,7 @@ if(macHost){
   curtain(){conceal()},
   quitState(){
     if(shelfBusy||draftBusy)return 'busy';
-    return msg.value.trim()||letter.value.trim()||to.value.trim()||log.some(x=>x.type==='user')?'draft':'empty';
+    return $('moodNote')||msg.value.trim()||letter.value.trim()||to.value.trim()||log.some(x=>x.type==='user')?'draft':'empty';
   }
  });
  Object.defineProperty(globalThis,'ldWindow',{value:control});

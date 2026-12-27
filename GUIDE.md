@@ -4,7 +4,23 @@
 
 ## Choose a language
 
-The first launch uses Simplified Chinese, regardless of your device language. Open the settings icon in the top-right corner. Tap **语言 · English**. To switch back, choose **Language · 简体中文**. The setting stays on this device while app storage is available. Your existing messages, letters, tags and saved text keep their original wording.
+The first launch uses Simplified Chinese, regardless of your device language. Open **设置** in the navigation bar. Tap **语言 · English**. To switch back, choose **Language · 简体中文**. The setting stays on this device while app storage is available. Your existing messages, letters, tags and saved text keep their original wording.
+
+## Find your way around
+
+Phones keep the navigation bar below the scrolling page. Wide windows put it beside the writing area. Use the bottom button on the side rail to hide or show the labels. With a navigation button focused, press an arrow key to move between pages. The eye button covers your writing. Use Lock to protect an open collection.
+
+## Set up the room
+
+In **Settings → Appearance**, choose a palette or let the device or time of day choose one. The daily schedule starts with Woodland at 06:00, After rain at 11:00, Autumn at 17:00 and Midnight at 20:00. Compatible Android 12+ devices can supply their own accent colors.
+
+**Window & motion** has a separate clock. It shows the sea from 06:00, the train from 16:00 and the rainy window from 20:00 with seasonal details. Select a fixed view to keep it all day. The room uses your local clock and month without requesting location or weather data. Adjust lamp brightness, turn off weather effects or pick a lower-motion setting. The system setting for reduced motion takes priority. Reading size, contrast, appearance and language stay on this device. Sound and reply preferences last for this window.
+
+## Check in
+
+Choose a face on the first page or open **Mood** and select today or a past day. Add a word, tags or a note of up to 600 characters if you like, then save. You can record more than one feeling a day. Tap the month heading to jump to a date. Review weekly or monthly counts, edit a check-in, or open saved items for the selected day.
+
+Each check-in is a saved item. The 400-item limit, passphrase, backups, removal and undo are shared with **Saved**. Older exports keep their original contents. The app never sends calendar entries to a model on its own.
 
 ## Write or chat
 
@@ -16,12 +32,12 @@ The first launch uses Simplified Chinese, regardless of your device language. Op
 
 ## Take a break
 
-Select Scene for the rainy window, morning sea or snowy cabin. Sound stays off until you turn it on. Rest offers 1–60 minutes with a quiet fade. You can end early or use the view-only button. Esc or Android Back leaves view-only mode.
+Select Scene for the rainy window, morning sea, evening train or snowy cabin. Sound stays off until you turn it on. Rest offers 1–60 minutes with a quiet fade. You can end early or use the view-only button. Esc or Android Back leaves view-only mode.
 
 ## Keep your writing
 
 Use Letters to start a draft, try fictional conversation practice or save a letter. Private draft protects one rolling copy under a separate passphrase. Wait until the encrypted status appears before closing. Clear the encrypted copy separately from the page.
 
-Open Saved to search, tag or continue a letter. Undo applies to the most recent removal for 30 seconds. Use Back up to export an encrypted .liudeng file and Import to review and merge entries. Drafts stay separate. Verify a restore before uninstalling or moving your files. Standalone HTML stores saved entries in plaintext.
+Open Saved to search, tag or continue a letter. Undo applies to the most recent removal for 30 seconds. Use Back up to export an encrypted .liudeng file and Import to review and merge entries. Drafts stay separate. Verify a restore before uninstalling or moving your files. To migrate from a retired build, export an encrypted backup there first. The new clients do not read or delete old browser data.
 
 On Android, optional app lock accepts system authentication. Collection and draft passphrases remain separate. On Mac and Windows, use Lock before leaving a shared device. The screen cover alone can be dismissed by anyone.

@@ -18,6 +18,7 @@ public final class RoomActivity extends Activity {
     private static final String PAGE="https://appassets.androidplatform.net/room/index.html";
     private static final int SAVE=10, OPEN=11;
     private WebView web;
+    private FrameLayout frame;
     private Button cover;
     private SharedPreferences prefs;
     private CancellationSignal challenge;
@@ -31,7 +32,7 @@ public final class RoomActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         prefs=getSharedPreferences("room",MODE_PRIVATE);
         locked=prefs.getBoolean("lock",false);
-        FrameLayout frame=new FrameLayout(this);
+        frame=new FrameLayout(this);
         frame.setBackgroundColor(Color.rgb(20,38,68));
         frame.setOnApplyWindowInsetsListener((v,i)->{
             if(Build.VERSION.SDK_INT>=30){
@@ -139,6 +140,26 @@ public final class RoomActivity extends Activity {
         @JavascriptInterface public void setEnglish(boolean value){
             prefs.edit().putBoolean("english",value).apply();
             runOnUiThread(()->cover.setText(tr("留灯  ·  轻触解锁","Liudeng · Tap to unlock")));
+        }
+        @JavascriptInterface public void paper(String value,boolean dark){
+            if(value==null||!value.matches("#[0-9a-fA-F]{6}"))return;
+            final int color=Color.parseColor(value);
+            runOnUiThread(()->{
+                if(isDestroyed())return;
+                frame.setBackgroundColor(color);
+                web.setBackgroundColor(color);
+                if(Build.VERSION.SDK_INT>=30){
+                    WindowInsetsController c=getWindow().getInsetsController();
+                    int flags=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                             |WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    if(c!=null)c.setSystemBarsAppearance(dark?0:flags,flags);
+                }
+            });
+        }
+        @JavascriptInterface public String accent(boolean dark){
+            if(android.os.Build.VERSION.SDK_INT<31)return "";
+            int id=dark ? android.R.color.system_accent1_200 : android.R.color.system_accent1_700;
+            return String.format(java.util.Locale.ROOT,"#%06x",getColor(id)&0xffffff);
         }
         @JavascriptInterface public boolean night(){
             return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)

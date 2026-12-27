@@ -1,7 +1,7 @@
 function keep(item){
- if(native&&!shelf)return unlockShelf(()=>keep(item));
- const details=native?tr('只把选中的这段文字放进本机的加密收藏。其他内容不保存。'):tr('只收藏选中的这一段。它会以明文保存在此浏览器的本机存储中，其他能打开这个用户资料的人也可能看到。清理浏览数据或移动文件可能使它无法读取。');
- confirmAction(native?tr('加入加密收藏？'):tr('留在这台设备的收藏夹？'),details,tr('确认收藏'),async()=>{
+ if(!shelf)return unlockShelf(()=>keep(item));
+ const details=tr('只把选中的这段文字放进本机的加密收藏。其他内容不保存。');
+ confirmAction(tr('加入加密收藏？'),details,tr('确认收藏'),async()=>{
    try{
      const items=collection.read();
      if(items.some(x=>same(x,item))){renderKeeps();return toast(tr('已经收藏了这一段'))}
@@ -11,12 +11,12 @@ function keep(item){
 }
 function renderKeeps(){
  const list=$('list');list.replaceChildren();
- const locked=native&&!shelf;
+ const locked=!shelf;
  $('filters').hidden=$('searchBox').hidden=$('archiveActions').hidden=locked;
- $('lockShelf').hidden=!native||locked;
+ $('lockShelf').hidden=locked;
  if(locked){
    const card=el('div','blank');
-   card.append(el('h3','',tr('本机加密收藏')),el('p','muted',tr('用口令打开，退出应用后会自动锁上。')),button(tr('打开收藏夹'),()=>unlockShelf(),'primary'));
+   card.append(glyph('lock'),el('h3','',tr('本机加密收藏')),el('p','muted',tr('用口令打开，退出应用后会自动锁上。')),button(tr('打开收藏夹'),()=>unlockShelf(),'primary'));
    list.append(card);
    $('archiveHint').textContent=windows?tr('保存在当前浏览器 · 移动文件前请备份'):android?tr('本机加密 · 卸载前请导出备份'):tr('收藏保存在这台 Mac 上 · 不自动同步');
    for(const {save} of log){
@@ -37,18 +37,21 @@ function renderKeeps(){
  }
  draftStatus(items.some(r=>r.kind==='未寄信'&&r.text===letterText()));
  $('backup').disabled=!items.length;
- $('archiveHint').textContent=items.length+(native?tr(' 条 · 本机加密存放，退出后锁上'):tr(' 条 · 仅本机明文存放，备份文件单独加密'));
+ $('archiveHint').textContent=items.length+tr(' 条 · 本机加密存放，退出后锁上');
  const query=$('query').value.trim().toLowerCase();
  const category=$('kindFilter').value,daySelected=$('dayFilter').value;
  const filtered=items.filter(r=>
-    (r.text+' '+tr(r.kind)+' '+(r.tag||'')).toLowerCase().includes(query)
-    &&(!category||category===r.kind)&&(!daySelected||localDay(r.time)===daySelected));
+    (entryText(r)+' '+tr(r.kind)+' '+(r.tag||'')).toLowerCase().includes(query)
+    &&(!category||category===r.kind)&&(!daySelected||entryDay(r)===daySelected));
  for(const record of filtered){
    const row=el('article','kept'),meta=el('div','between'),tools=el('div','tools');
-   const day=new Date(record.time).toLocaleDateString(english?'en':'zh-CN');
-   meta.append(el('span','tiny',tr(record.kind)+' · '+day));
+   const mood=moodDetails(record);
+   const day=(mood?noon(mood.day):new Date(record.time)).toLocaleDateString(english?'en':'zh-CN');
+   const info=el('span','tiny',tr(record.kind)+' · '+day);
+   info.prepend(mood?face(mood.index):glyph(record.kind==='未寄信'?'mail':'bookmark'));meta.append(info);
    if(record.tag)meta.append(el('span','tag',record.tag));
-   tools.append(button(tr('复制'),()=>copyText(record.text)),button(record.tag?tr('改标签'):tr('加标签'),()=>tagKept(record),'textBtn tagNote'));
+   if(mood)tools.append(button(english?'Calendar':'看这一天',()=>openDay(mood.day)));
+   tools.append(button(tr('复制'),()=>copyText(entryText(record))),button(record.tag?tr('改标签'):tr('加标签'),()=>tagKept(record),'textBtn tagNote'));
    if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
    tools.append(button(tr('移除'),()=>{
      confirmAction(tr('从收藏中移除？'),tr('只移除这一条。30 秒内可撤销最近一次移除，锁定或退出后失效，已经导出的备份不受影响。'),tr('移除这条'),async()=>{
@@ -56,13 +59,15 @@ function renderKeeps(){
         catch{toast(tr('未能移除。原记录保留'))}
      },true);
    },'textBtn deleteNote'));
-   row.append(meta,el('div','body',record.text),tools);list.append(row);
+   row.append(meta,el('div','body',entryText(record)),tools);list.append(row);
  }
- if(!list.children.length)list.append(el('p','blank',(query||category||daySelected)?tr('没有符合条件的收藏。'):tr('遇到想留下的文字，点旁边的「收藏」就好。')));
-}
-function localDay(epoch){
- const d=new Date(epoch);
- return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ if(!list.children.length){
+   const filtering=!!(query||category||daySelected);
+   const card=el('div','blank');
+   card.append(glyph(filtering?'search':'bookmark'),el('p','',filtering?tr('没有符合条件的收藏。'):tr('遇到想留下的文字，点旁边的「收藏」就好。')));
+   if(!filtering)card.append(button(english?'Start a letter':'去写一封信',()=>page('write'),'secondary'));
+   list.append(card);
+ }
 }
 function tagKept(r){
  const field=el('input');field.type='text';field.maxLength=32;field.autocomplete='off';field.spellcheck=false;
@@ -97,13 +102,12 @@ function continueLetter(r){
 $('query').oninput=renderKeeps;
 $('kindFilter').onchange=$('dayFilter').onchange=renderKeeps;
 click('clearFilters',()=>{$('query').value=$('kindFilter').value=$('dayFilter').value='';renderKeeps()});
-addEventListener('storage',e=>{if(e.key===keyName||!e.key)renderKeeps()});
 let removed=null,undoTimer;
 function forgetRemoval(){
- clearTimeout(undoTimer);removed=null;$('undo').hidden=true;
+ clearTimeout(undoTimer);removed=null;$('undo').hidden=true;if($('undoMood'))$('undoMood').hidden=true;
 }
 function offerUndo(record){
- forgetRemoval();removed=record;$('undo').hidden=false;
+ forgetRemoval();removed=record;$('undo').hidden=false;if($('undoMood'))$('undoMood').hidden=!moodDetails(record);
  undoTimer=setTimeout(forgetRemoval,30000);
 }
 click('undo',async()=>{

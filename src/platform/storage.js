@@ -4,7 +4,7 @@ let shelf=null,shelfBusy=false,opening=false;
 async function nativeRequest(action,box=''){
  if(windows||android)return browserShelf(action,box);
  const host=globalThis.webkit?.messageHandlers?.ldShelf;
- if(!native||!host||!['read','commit','export','draftRead','draftWrite'].includes(action))throw Error('no storage bridge');
+ if(!macHost||!host||!['read','commit','export','draftRead','draftWrite'].includes(action))throw Error('no storage bridge');
  return host.postMessage({action,box});
 }
 async function persistShelf(items){

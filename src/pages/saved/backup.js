@@ -8,7 +8,7 @@ function backupDialog(importing){
  const file=el('input');file.type='file';file.accept='.liudeng,application/octet-stream';file.setAttribute('aria-label',tr('选择留灯备份'));
  const hint=el('p','muted');hint.setAttribute('role','alert');
  if(importing)modal(tr('导入留灯备份'),tr('选择由留灯导出的文件。解密后先显示数量，经你确认才合并。'),file,password,hint);
- else modal(tr('加密备份收藏'),tr('只导出收藏，草稿和对话不在其中。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。'),password,again,hint);
+ else modal(tr('加密备份收藏'),tr('导出全部收藏，包含心情记录，不含草稿和未收藏的对话。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。'),password,again,hint);
  const go=button(importing?tr('读取备份'):tr('导出加密文件'),async()=>{
    if(!password.value||(!importing&&password.value.length<10))return hint.textContent=tr('请输入完整的备份口令。');
    if(!importing&&password.value!==again.value)return hint.textContent=tr('两次输入的口令不同。');
@@ -22,7 +22,7 @@ function backupDialog(importing){
        const join=()=>collection.merge(records);
        const count=join().count;
        if(!count){dismiss();toast(tr('没有新的收藏需要导入'));return}
-       confirmAction(tr('合并 ')+count+tr(' 条新收藏？'),tr('相同的收藏会跳过，现有内容会保留。')+(native?tr('导入后加入本机加密收藏。'):tr('导入后以明文存放在本机。')),tr('合并收藏'),async()=>{
+       confirmAction(tr('合并 ')+count+tr(' 条新收藏？'),tr('相同的收藏会跳过，现有内容会保留。')+tr('导入后加入本机加密收藏。'),tr('合并收藏'),async()=>{
          try{await collection.save(join().items);toast(tr('已合并收藏'))}
          catch{toast(tr('未导入，原收藏保持不变'))}
        });

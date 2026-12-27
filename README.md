@@ -6,7 +6,7 @@ A quiet room you can open offline. Write down something you wanted to share, lea
 
 ![A sleeping cat and a warm lamp by a rainy window, beside a writing space.](docs/images/en-night.png)
 
-**The app starts in Simplified Chinese.** Open the settings icon at the top right and choose **语言 · English**. Your language preference stays on this device. Changing languages leaves your writing intact. You can use Liudeng offline without an account or an API key. Local replies come from a collection of handwritten lines selected by topic and a few keywords. They can miss the point. Choose **Write (只写)** to write without a reply. Liudeng cannot assess your mental health, monitor your safety, or call for help.
+**The app starts in Simplified Chinese.** Open **设置** in the navigation bar and choose **语言 · English**. Your language preference stays on this device. Changing languages leaves your writing intact. You can use Liudeng offline without an account or an API key. Local replies come from a collection of handwritten lines selected by topic and a few keywords. They can miss the point. Choose **Write (只写)** to write without a reply. Liudeng cannot assess your mental health, monitor your safety, or call for help.
 
 **Online chat (联网模型)** replaces local replies after setup. Enter a trusted HTTPS Chat Completions base URL, model ID and key. Each submission sends your new text and up to six completed online exchanges without further prompts. Switching to either offline mode clears the session key and context. Providers may log requests or charge for usage.
 
@@ -14,18 +14,31 @@ Use a short-lived, limited credential or a gateway you control. Never put a shar
 
 For an optional external reply, enable **Ask API (问 API)** in Settings. Supply a trusted HTTPS Chat Completions endpoint, model name, and key. You can preview the selected message before each request. The provider may retain content or charge for usage.
 
+## A room of your own
+
+Open **Mood** to check in, revisit a day or see how a week or month felt. A tap on a face starts an entry. You choose whether to save it. Your notes and check-ins share one collection, with room for 400 entries. The calendar never infers feelings from what you write.
+
+In **Settings**, try seven palettes, follow system colors or let the room change with the time of day. Pick a view separately. The evening train crosses the bay, the cat stirs when touched, and the lamp dims to your liking. All four scenes work offline. On a phone the five pages sit along the bottom. On a wide display you can collapse the side navigation.
+
+| Evening train | Settings |
+| --- | --- |
+| ![A train crossing a bay at dusk](docs/images/en-dusk.png) | ![Appearance and motion controls in Settings](docs/images/en-settings.png) |
+
 ## Choose a download
 
-Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0) and expand **Assets**. The standalone HTML file is the quickest way to try the room.
+Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0) and expand **Assets**. Choose the Android, Mac or Windows package that matches your device. If you installed a previous build under the same version number, export an encrypted backup before updating.
+
+| Home on Android | Mood calendar | Phone settings |
+| --- | --- | --- |
+| ![Check in from the home screen](docs/images/en-phone.png) | ![Choose a date in Mood](docs/images/en-calendar.png) | ![Choose a theme or view on Android](docs/images/en-phone-settings.png) |
 
 | Platform | How to start | Saved entries |
 | --- | --- | --- |
 | Android 10+ | Install the universal APK. Use an up-to-date Android System WebView. | Passphrase-encrypted in the app’s private WebView storage |
 | Apple silicon Mac | Open the DMG or extract the Mac ZIP, then open 留灯.app. | Passphrase-encrypted in the app container |
-| Windows x64 / ARM64 | Extract the matching ZIP and open Liudeng.exe. The portable ZIP without an EXE opens via Liudeng.html. | Passphrase-encrypted in the browser’s local storage |
-| Standalone HTML | Download the HTML file and open it in a modern browser. | **Plaintext** in local browser storage after confirmation |
+| Windows x64 / ARM64 | Extract the complete matching ZIP and open Liudeng.exe. Microsoft Edge is required for the app window. | Passphrase-encrypted in the local Edge profile |
 
-**v1.1.0 is a test build.** Android was tested on an Android 15 ARM64 emulator. Physical phones and the Windows launchers still need device testing. The Windows launchers are unsigned. The Mac build is ad hoc signed and has not been notarized by Apple. If your system blocks an app, try the standalone HTML file and keep your security settings enabled.
+**v1.1.0 is a test build.** Android was tested on an Android 15 ARM64 emulator. Physical phones and the Windows launchers still need device testing. The Windows launchers are unsigned. The Mac build is ad hoc signed and has not been notarized by Apple. Keep operating system protections enabled.
 
 ## Spend a few minutes in the room
 
@@ -47,7 +60,7 @@ Collections do not sync automatically. Before changing devices, browsers, file l
 
 ## Start developing
 
-Clone the repository and run the following commands with Python 3.10+ (on Windows use `py -3` in place of `python3`). No package installation is required for the web build.
+Clone the repository and run the following commands with Python 3.10+ (on Windows use `py -3` in place of `python3`). The shared interface builds with the Python standard library.
 
 ```sh
 git clone https://github.com/Ryokode/Liudeng.git
@@ -56,19 +69,9 @@ python3 -B dev.py --check
 python3 -B dev.py
 ```
 
-Open `out/留灯.html`. Edit the UI and local replies in `src/`, then rerun the build and refresh. The script also builds the Windows portable page and runs reply tests if Node.js is installed. Add `--test` for browser tests with Node.js 22+ and Chrome or Chromium. Set `LIUDENG_CHROMIUM` to the browser executable if needed.
+Edit the interface and local replies in `src/`, then rerun the build. The default command compiles the Windows client resource and runs reply and architecture tests when Node is installed. Use `python3 -B dev.py --test` with Node.js 22+ and Chromium to test the shared client. Set `LIUDENG_CHROMIUM` to the browser executable if needed.
 
 For Android, install a JDK, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Run `python3 -B dev.py --android` to build `out/Liudeng-Android-dev.apk`. This uses a separate app ID, storage and local development key. No release key is needed. Native sources live in `android/`, `mac/` and `win/`. Build the Mac app on Apple silicon with Xcode Command Line Tools and `zsh mac/build.zsh release`. For Windows EXEs, use Go 1.23+ and `python3 -B win/build.py --exe`. Never commit signing material or personal data.
-
-## Build from source
-
-The web build uses only the Python 3 standard library. Run this from the repository root and open `out/留灯.html`.
-
-```sh
-python3 -B build.py
-```
-
-On Windows, run `py -3 -B win/build.py` and open `out/Windows/Liudeng.html`. For Android, install the SDK packages listed in the build guide, then run `python3 -B android/build.py`. Keep signing files outside the repository.
 
 ## Documentation
 

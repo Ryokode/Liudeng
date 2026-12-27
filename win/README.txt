@@ -1,17 +1,15 @@
 Liudeng for Windows · v1.1.0
 
-Extract the complete folder. Open Liudeng.exe or Liudeng.html. The launcher is unsigned and still awaits Windows device testing. Keep system protections enabled.
-The app starts in Chinese. Select Settings (top right), then 语言 · English. Local replies need no network. Online mode sends new submissions and up to six recent exchanges to your chosen provider. Use only trusted services and short-lived credentials. Charges may apply.
-Saved entries and the optional encrypted letter draft use separate passphrases and browser storage. Export saved entries before moving the folder, changing browsers or clearing browser data. Drafts are excluded. Lost passphrases cannot be recovered.
+Extract the entire matching ZIP to a local drive. Open Liudeng.exe. Leave the client resource Liudeng.html beside the launcher. Both files must come from the same ZIP. The window requires Microsoft Edge. The launcher is unsigned and still awaits Windows device testing. Keep system protections enabled.
 
-留灯 · Windows 便携版
+Choose 设置 in the navigation bar, then 语言 · English. Local replies and the mood calendar work offline. Online chat sends new submissions and up to six recent exchanges to the provider you configure. Ask API lets you preview a single message. Use only trusted providers and short-lived credentials. Charges may apply.
 
-如果压缩包内有 Liudeng.exe，它是 Windows 便携启动器。先把整个文件夹解压到本地磁盘，让 EXE 与 Liudeng.html 保持在同一目录，双击 EXE 即可尝试用 Edge 独立窗口打开。没有安装程序，不会主动请求管理员权限。启动器未做商业代码签名。如果系统不信任此文件，请使用下方的 HTML 方式，无需关闭安全防护。
+Saved items and check-ins share one passphrase. A private draft uses a separate passphrase. Local storage belongs to your Edge profile. Export an encrypted backup before an update, move or profile change. Drafts are excluded. Lost passphrases cannot be recovered.
 
-先把整个 ZIP 解压到打算长期保留的文件夹，再双击 Liudeng.html，使用新版 Edge 或 Chrome 打开。如果有 Start.cmd，也可以运行 Start.cmd，尝试用 Edge 的独立窗口模式打开。找不到 Edge 时会调用默认浏览器。电脑上若不允许批处理，请直接打开 HTML，无需修改安全设置。
+留灯 · Windows 客户端 1.1.0
 
-这是用浏览器运行的本地版本，没有安装程序，不依赖服务器，不启动后台服务。Ctrl + Enter 放下文字，回车换行。Esc 暂时遮挡内容，任何人都能点开。不会自动向任何人发送消息。预写短句有时会答偏，可以按「没说到点上」选择处理方式。
+把对应架构的 ZIP 完整解压到本地磁盘，双击 Liudeng.exe。请保留同一压缩包中的界面资源 Liudeng.html，勿单独移动或混用文件。窗口需要 Microsoft Edge。启动器尚未签名，待 Windows 实机验收。请保持系统防护开启。
 
-手动收藏和可选的加密草稿分别使用口令在当前浏览器保存。默认关闭后未收藏的内容会消失。草稿不随备份导出。联网模型启用后会直接发送新消息和最近六轮联网问答，可能收费。设置中也可启用「问 API」，仅确认发送时将选中消息和密钥发送给指定服务，可能收费。请固定浏览器和文件夹，避免在无痕窗口使用收藏功能。移动文件、清理浏览数据、升级或换电脑之前，先在收藏夹导出加密备份并保管好口令。需要迁移时用另一端的「导入备份」，确认新增条数再合并。忘记口令无法代为恢复。
+首次启动默认简体中文。回车换行，Ctrl + Enter 提交。Esc 暂时遮挡文字，离开前请锁上收藏。短句和心情日历可以离线使用。「联网模型」启用后会向所选服务发送新消息和最近六轮联网对话。「问 API」可预览并确认单条消息。请只使用可信的服务和短期密钥，服务商可能收费。
 
-本版本与 Mac 版共用 .liudeng 加密备份格式。
+收藏和心情共用口令，加密草稿使用独立口令。数据保存在当前 Edge 用户资料中。升级、移动目录或清理浏览器数据前，请导出并验证加密备份。草稿不随收藏导出。口令无法找回。

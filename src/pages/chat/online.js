@@ -25,7 +25,7 @@ function configureChat(){
  const hint=el('p','muted');hint.role='alert';
  modal(tr('联网聊天模型'),tr('使用支持跨域的 Chat Completions 接口。可填基础地址或完整路径。'),url,model,key,
    tr('启用后每次提交直接发送给服务商，可能收费。仅携带本次联网最近 6 轮成功对话，不发送此前的本地记录。切换到只写或短句会清除密钥和联网上下文。'),hint);
- const exit=button(tr('断开并只写'),()=>{dismiss();replySwitch(false)});
+ const exit=button(tr('断开并只写'),()=>{dismiss();replySwitch(false);if(current==="preferences")renderSettings()});
  bottom(button(tr('取消'),dismiss),...(onlineChat?[exit]:[]),button(tr('核对接口'),()=>{
    let target;
    try{
@@ -45,7 +45,7 @@ function configureChat(){
      $('sendHelp').textContent=tr('回车换行');
      $('ioNote').textContent=tr('联网 · ')+config.model;
      $('infoText').textContent=tr('发送至 ')+config.host+tr(' · 最近 6 轮');
-     msg.oninput();
+     msg.oninput();if(current==="preferences")page("now");
    },'primary'));
  },'primary'));
 }

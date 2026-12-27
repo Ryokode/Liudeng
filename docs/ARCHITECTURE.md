@@ -1,6 +1,6 @@
 # Client architecture
 
-Liudeng adapts three ideas from Kazumi's [core registration](https://github.com/Predidit/Kazumi/blob/7f32341/lib/core_module.dart), [page modules](https://github.com/Predidit/Kazumi/blob/7f32341/lib/pages/index_module.dart) and [collection repository](https://github.com/Predidit/Kazumi/blob/7f32341/lib/repositories/collect_crud_repository.dart). The client still runs as one offline HTML document. There is no Flutter runtime or JavaScript package installation.
+Liudeng adapts three ideas from Kazumi's [core registration](https://github.com/Predidit/Kazumi/blob/7f32341/lib/core_module.dart), [page modules](https://github.com/Predidit/Kazumi/blob/7f32341/lib/pages/index_module.dart) and [collection repository](https://github.com/Predidit/Kazumi/blob/7f32341/lib/repositories/collect_crud_repository.dart). The build compiles a self-contained interface for Android WebView, Mac WKWebView or the Windows Edge app window. Each host uses encrypted collection storage. There is no Flutter runtime or JavaScript package installation.
 
 ## Where to make changes
 
@@ -8,13 +8,21 @@ Liudeng adapts three ideas from Kazumi's [core registration](https://github.com/
 | --- | --- | --- |
 | Startup | src/core.js, src/main.js | Inject storage and transport, then bind collection updates and initial mode |
 | Navigation | src/navigation.js | Resolve page IDs and run page entry actions |
-| Interaction | src/pages/ | Chat, letters, saved items, room and settings own their controls |
+| Interaction | src/pages/ | Chat, letters, mood calendar, saved items, room and settings own their controls |
 | Shared UI | src/components/dialog.js | Modal controls and fields |
-| Data | src/models/collection.js, src/repositories/collection.js | Validate, copy, merge and publish successful writes |
-| Services | src/services/ | Backup encryption and chat sessions |
+| Data | src/models/mood.js, src/models/collection.js, src/repositories/collection.js | Validate, copy, merge and publish successful writes |
+| Services | src/services/ | Allowlisted appearance values, backup encryption and chat sessions |
 | Hosts | src/platform/ | Detect the shell and adapt storage and lifecycle events |
 
 The build and source archive both read src/modules.json. Files share one function scope in manifest order. Register new files before their first use and keep startup in main.js. These boundaries are conventions, not a security sandbox.
+
+## UI and local dates
+
+The five routes share one navigation state. Narrow screens scroll the room above a fixed dock. Larger displays scroll the paper pane. The touch indicator has no hit target, and in high contrast the native scrollbar stays available. Base rules live in src/base.css and the responsive, settings, mood and scene styles in src/styles/. The Python drawing files under src/ build the layered SVG locally.
+
+Appearance and window schedules run independently. src/pages/room/cycle.js refreshes the hour on resume. The Mac host validates the compact preference string before saving it. Other clients keep it under a host-specific local storage key. Never add free text, tokens or provider configuration to these preferences.
+
+A mood uses an ordinary collection entry with a date in its first line. Its timestamp preserves creation order. The stored civil date determines calendar placement even after a timezone change. The collection and backup validators, size cap and commit notifications are shared. The calendar never queries a model.
 
 ## Two paths to preserve
 
@@ -25,6 +33,8 @@ Run `python3 -B dev.py` for a rebuild and Node checks when available. Run `pytho
 
 ## 中文说明
 
-客户端仍由单个离线 HTML 文件运行。页面交互按功能放在 src/pages，导航集中在 navigation.js，平台差异放在 platform。新增文件先登记到 src/modules.json，构建与源码打包共用这份清单。各文件共享作用域，目录划分不提供安全隔离。
+三个客户端分别使用 Android WebView、Mac WKWebView 和 Windows Edge 应用窗口，内部界面资源按平台生成，收藏统一加密保存。页面交互按功能放在 src/pages，导航集中在 navigation.js，平台差异放在 platform。新增文件先登记到 src/modules.json，构建与源码打包共用这份清单。各文件共享作用域，目录划分不提供安全隔离。
+
+外观与窗景分别按本机时间更新，偏好仅接受预设值。心情记录沿用收藏结构，首行的本地日期决定日历归属，独立的时间戳用于排序。切换时区不会重排记录所属日期。
 
 收藏通过仓库读写，写入成功后再通知页面。联网聊天由独立服务管理请求和最近六轮对话，断开时取消请求并清空会话。测试使用虚构数据和模拟接口。

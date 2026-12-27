@@ -20,9 +20,9 @@ run(async({ev,call,load,fit,resize,wait,shot,errors})=>{
    return [obj.g.gain.value,Math.sqrt(signal.reduce((a,b)=>a+b*b,0)/signal.length),obj.g.context.state]
  };
 })()`});
- await load('out/留灯.html');await fit();
+ await load('out/Windows/Liudeng.html');await fit();
  await hit('#changeView');await shot('views',.55);await hit('#x');
- for(const v of ['dawn','snow','night']){
+ for(const v of ['dawn','dusk','snow','night']){
   await clickView(v);await wait(70);await shot('room-'+v,.7);
   assert.equal(await ev('gains.length'),0);
   assert.equal(await ev('Array.from(document.querySelectorAll(".view")).filter(el=>getComputedStyle(el).display!=="none").length'),1);
@@ -52,6 +52,7 @@ run(async({ev,call,load,fit,resize,wait,shot,errors})=>{
  }else{
    await hit('#restOpen');await hit('#restStop');assert.equal(await ev('measure()[2]'),'closed');
  }
- assert.deepEqual(errors,[]);assert.equal(await ev('localStorage.length'),0);
- console.log('OK 3 scenes, gesture only, no audio on scene change, interval bounds, rest stop, no storage');
+ assert.deepEqual(errors,[]);assert.deepEqual(await ev('Object.keys(localStorage)'),['Liudeng.look.1.windows']);
+ assert.equal(await ev("localStorage.getItem('Liudeng.look.1.windows')"),'system|night|90|full|regular|0|0|0|0');
+ console.log('OK 4 scenes, gesture only, no audio on scene change, interval bounds, rest stop, appearance preferences only');
 }).catch(e=>{console.error(e.message.slice(0,310));process.exitCode=1});

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-host="browser">
+<html lang="zh-CN" data-host="@@HOST@@">
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
@@ -10,9 +10,10 @@
 </head>
 <body>
 @@ICONS@@
-<div id="home">
+<div id="home" data-section="now">
+ <span id="scrollHint" aria-hidden="true"></span>
  <aside id="scene" data-view="night" aria-label="窗边的灯和猫">
-  @@ART@@
+  <div class="artViewport" role="img" aria-labelledby="roomTitle">@@ART@@</div>
   <div class="edge"></div>
   <div class="brand"><i data-i="lamp"></i>留灯</div>
   <div class="sceneMenu">
@@ -35,19 +36,24 @@
  <section class="paper">
   <header>
    <nav aria-label="房间">
-    <button data-page="now" aria-current="page">此刻</button>
-    <button data-page="write">未寄信</button>
-    <button data-page="keeps">收藏夹</button>
+    <button data-page="now" aria-current="page"><i data-i="lamp"></i>此刻</button>
+    <button data-page="write"><i data-i="pen"></i>未寄信</button>
+    <button data-page="calendar"><i data-i="calendar"></i>心情</button>
+    <button data-page="keeps"><i data-i="bookmark"></i>收藏夹</button>
+   <button data-page="preferences" id="settings"><i data-i="tune"></i>设置</button>
    </nav>
    <div class="utilities">
    <button class="plain icon" id="cover" aria-label="暂时遮住文字" title="暂时遮住文字（Esc）"><i data-i="eyeoff"></i></button>
-   <button class="plain icon" id="settings" aria-label="声音、隐私与说明" title="声音、隐私与说明"><i data-i="tune"></i></button>
+   <button class="plain icon" id="collapse" aria-label="收起导航文字" title="收起导航文字" aria-pressed="false"><i data-i="panel"></i></button>
    </div>
   </header>
   <main>
    <section id="now" class="page">
     <div class="intro">
-     <p class="eyebrow" id="timeTag"></p>
+     <div class="between"><div class="greetingDate"><span class="sunDot"></span><time id="roomDate"></time></div>
+      <button class="textBtn" id="todayMood"><i data-i="calendar"></i>心情日历</button>
+     </div>
+     <span id="timeTag" hidden></span>
      <h1 id="welcome">先在这儿坐一会儿。</h1>
      <p class="muted" id="welcomeText">有话可以慢慢说，只想安静也好。</p>
     </div>
@@ -56,6 +62,10 @@
      <button class="choice" data-mode="listen" aria-pressed="false"><i data-i="heart"></i><span>想被听见</span></button>
      <button class="choice" data-mode="story" aria-pressed="false"><i data-i="moon"></i><span>听点轻松的</span></button>
      <button class="choice" data-mode="sort" aria-pressed="false"><i data-i="string"></i><span>理理思绪</span></button>
+    </div>
+    <div class="moodStrip">
+     <button class="stripTitle" id="checkIn">此刻心情<i data-i="right"></i></button>
+     <div class="faces" id="homeFaces" role="group" aria-label="记录此刻的心情"></div>
     </div>
     <section class="conversation" aria-label="眼前的文字">
      <div id="entries" role="log" aria-live="polite" aria-relevant="additions"></div>
@@ -99,7 +109,9 @@
     </div>
     <div id="practiceStrip" class="between" hidden><span>担心不知道怎么接下去？</span><button class="textBtn" id="practice">先练一句 <i data-i="arrow"></i></button></div>
     <div class="letter">
-     <label for="to">给</label><input id="to" maxlength="64" placeholder="今晚的自己" autocomplete="off">
+     <div class="address"><label for="to">给</label><input id="to" maxlength="64" placeholder="今晚的自己" autocomplete="off">
+      <div class="postage" aria-hidden="true"><i data-i="lamp"></i></div>
+     </div>
      <textarea id="letter" maxlength="9000" rows="8" placeholder="有一件事，我想先和你说…" aria-label="信的正文"></textarea>
      <div class="between"><div><button class="textBtn" id="draft">加密草稿</button><button class="textBtn" id="lead"><i data-i="pen"></i>找一句开头</button></div><div class="tiny letterState"><span id="draftState" role="status">空白信纸</span><span id="length"></span></div></div>
     </div>
@@ -116,7 +128,7 @@
     <div class="between"><h1>自己选的收藏。</h1><button class="secondary" id="lockShelf" hidden><i data-i="lock"></i>锁上</button></div>
     <p class="muted">这里仅显示你主动留下的东西。</p>
     <div class="searchFilters" id="filters">
-      <select id="kindFilter" aria-label="按收藏类型查看"><option value="">全部类型</option><option>你</option><option>外部 API</option><option>未寄信</option><option>小故事 · 虚构</option><option>选中的字条</option><option>留灯 · 本地短句</option></select>
+      <select id="kindFilter" aria-label="按收藏类型查看"><option value="">全部类型</option><option>你</option><option>外部 API</option><option>未寄信</option><option>心情</option><option>小故事 · 虚构</option><option>选中的字条</option><option>留灯 · 本地短句</option></select>
       <input type="date" id="dayFilter" aria-label="按本地日期查看收藏" title="按本地日期查看收藏">
       <button class="textBtn" id="clearFilters">重置</button>
     </div>
@@ -124,6 +136,20 @@
     <div id="list"></div>
     <div class="between archiveActions" id="archiveActions"><button class="textBtn" id="undo" hidden>撤销移除</button><button class="secondary" id="backup"><i data-i="down"></i>加密备份</button><button class="textBtn" id="import">导入备份</button></div>
     <p class="foot" id="archiveHint"></p>
+   </section>
+   <section id="calendar" class="page" hidden>
+    <div class="between pageHeading">
+     <h1>心情日历</h1>
+     <button class="secondary" id="moodLock" hidden><i data-i="lock"></i>锁上</button>
+    </div>
+    <div id="calendarBody"></div>
+   </section>
+   <section id="preferences" class="page" hidden>
+    <div class="between pageHeading">
+     <h1>设置</h1>
+     <span class="version">留灯 · 1.1.0</span>
+    </div>
+    <div id="settingsBody"></div>
    </section>
   </main>
  </section>

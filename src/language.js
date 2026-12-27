@@ -64,7 +64,8 @@ function languageButton(){
    }
    $('sendHelp').textContent=android||onlineChat?tr('回车换行'):(windows?'Ctrl':'⌘')+tr(' ↵ 放下 · 回车换行');
    msg.oninput();if(current==='keeps')renderKeeps();
-   $('settings').click();
+   renderSettings();renderHomeFaces();refreshClock();updateRail();
+   if(current==='preferences')$('language').focus({preventScroll:true});
  },'secondary');
  b.id='language';return b;
 }

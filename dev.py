@@ -24,7 +24,7 @@ if args.check:
 def run(*command):
     subprocess.run(command, cwd=root, check=True)
 
-run(sys.executable, '-B', 'win/build.py')
+run(sys.executable, '-B', 'build.py', '--host', 'windows')
 if args.android:
     run(sys.executable, '-B', 'android/build.py', '--dev')
 if shutil.which('node'):
@@ -35,6 +35,6 @@ elif args.test:
 else:
     print('Node.js not found. Skipping optional reply tests.')
 if args.test:
-    for suite in ['smoke', 'features', 'options', 'language', 'backup', 'windows']:
+    for suite in ['smoke', 'features', 'options', 'language', 'appearance', 'scroll', 'mood', 'backup', 'windows']:
         run('node', 'tests/'+suite+'.cjs')
-print('Open', root/'out/留灯.html')
+print('Client resources built. See docs/BUILD.md to package Windows, Android or Mac.')

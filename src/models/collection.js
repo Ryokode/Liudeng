@@ -1,5 +1,5 @@
 // Only confirmed selections enter storage. No messages, drafts or searches are saved automatically.
-const keyName='Liudeng.keeps.1',sizeMax=1800000,countMax=400,encoder=new TextEncoder();
+const sizeMax=1800000,countMax=400,encoder=new TextEncoder();
 function checked(a){
  if(!Array.isArray(a)||a.length>countMax)throw Error('length');
  for(const v of a){
@@ -18,4 +18,4 @@ function checked(a){
  if(encoder.encode(JSON.stringify(clean)).length>sizeMax)throw Error('capacity');
  return clean;
 }
-function same(a,b){return a.text===b.text&&a.kind===b.kind}
+function same(a,b){return a.text===b.text&&a.kind===b.kind&&(a.kind!==moodKind||a.time===b.time)}

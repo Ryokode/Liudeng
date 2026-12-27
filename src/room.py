@@ -1,6 +1,7 @@
 """Render the vector room at build time. Deterministic geometry; no remote assets."""
 import random, math
-from .views import weather_defs, morning, winter
+from .interior import extension
+from .views import weather_defs, morning, winter, dusk, glass_drops, seasons
 rng = random.Random(1318)
 pick=rng.choice
 def draw():
@@ -35,7 +36,7 @@ def draw():
     leaves=[]
     for x,y,rot,s in [(5,5,-30,.7),(20,18,18,.8),(52,22,-48,1.12),(76,40,27,.8),(106,50,6,.76),(153,58,-42,1),(196,61,45,.8),(241,61,-44,.7),(302,54,19,.7),(337,49,-14,.78),(381,37,36,.68),(421,26,45,.71),(468,13,-27,.82)]:
         leaves.append(f'<g transform="translate({x} {y}) rotate({rot}) scale({s})"><use href="#leaf"/></g>')
-    return '''<svg class="room" viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="roomTitle">
+    return '''<svg class="room" viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <title id="roomTitle">月光洒在窗台和蜷着的白猫身上，桌上有一盏橘色的小灯</title>
 <defs>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#182b5a"/><stop offset=".38" stop-color="#355897"/><stop offset=".7" stop-color="#888acd"/><stop offset=".9" stop-color="#f1adc1"/><stop offset="1" stop-color="#fcb087"/></linearGradient>
@@ -48,14 +49,14 @@ def draw():
 <linearGradient id="roomFabric" x2="1" y2=".1"><stop stop-color="#233357"/><stop offset=".4" stop-color="#4e6193"/><stop offset=".52" stop-color="#293e64"/><stop offset="1" stop-color="#132646"/></linearGradient>
 <linearGradient id="steam" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
 <path id="leaf" d="M0 0Q22 8 8 41Q-14 31 0 0" fill="#1b3b55"/><clipPath id="window"><path d="M0 0H720V631H0Z"/></clipPath>
-''' + weather_defs() + '''</defs>
+''' + weather_defs() + '''</defs>''' + extension() + '''
 <rect width="720" height="680" fill="url(#sky)"/>
 <g clip-path="url(#window)">
 <g class="view viewNight">
-<g>''' + ''.join(sky)+'''</g>
+<g class="twinkle">''' + ''.join(sky)+'''</g>
 <circle cx="454" cy="180" r="164" fill="url(#moonFog)"/>
 <path d="M495 158A47 47 0 1 1 441 115A46 46 0 0 0 495 158Z" fill="#fff7dc"/>
-<g fill="#cfd3ff" opacity=".13">
+<g class="eveningClouds" fill="#cfd3ff" opacity=".13">
 <path d="M-10 321C84 295 164 339 206 322C254 290 271 327 288 329C324 320 365 351 408 345L-10 343Z"/>
 <path d="M738 260C669 254 656 270 623 260C601 239 560 261 544 263C529 255 495 287 418 280L738 280Z"/>
 <path d="M759 374C680 371 620 352 571 363C506 335 478 375 393 391L742 387Z"/></g>
@@ -64,8 +65,9 @@ def draw():
 <g opacity=".97">''' + ''.join(buildings)+'''</g>
 <g fill="none" stroke="#172f50" stroke-width="2.2" opacity=".77"><path d="M-5 318Q206 485 740 360M-5 328Q259 492 740 373M-20 359Q259 495 740 393"/><path d="M506 449l2-99m-34 10h68m-54 13h40" stroke-width="5"/><path d="M484 365v-16m52 15v-13m-41 25v-11m24 12v-12" stroke-width="3"/></g>
 <g class="rain">'''+''.join(rain)+'''</g>
+'''+glass_drops()+'''
 </g>
-''' + morning() + winter() + '''
+''' + morning() + winter() + dusk() + seasons() + '''
 <rect width="720" height="633" fill="url(#glass)"/>
 </g>
 <path d="M0 0h93v641H0zm640 0h80v641h-80z" fill="#172845"/>
@@ -103,19 +105,24 @@ def draw():
 <path d="M28 27q9 8 19 1" fill="none" stroke="#ac6e60" stroke-width="3" stroke-linecap="round"/>
 <path class="steam" d="M42 -4C12-44 71-44 32-85M57-7c17-25-17-30-4-51" fill="none" stroke="url(#steam)" stroke-width="3" stroke-linecap="round"/>
 </g>
-<g transform="translate(332 533)">
+<g class="catBody" transform="translate(332 533)">
 <ellipse cx="160" cy="151" rx="156" ry="20" fill="#151b37" opacity=".65"/>
 <g class="sleepcat">
 <path d="M42 117q1-59 53-77C146-25 262 6 280 74Q322 147 216 151L76 142Z" fill="url(#catFur)"/>
 <path d="M157 15q19 31 12 53q35-28 22-55M218 17q8 21-10 42q40-14 37-28" fill="#b1afd1"/>
-<path d="M245 76q36 36-18 44q-55 0-103-13q-32-3-45 6q-27 17 36 36l96 5c104 1 116-76 61-102" fill="url(#catFur)" stroke="#9193b8" stroke-width="3"/>
-<path d="M145 85Q134 72 128 60L111 17Q86 19 72 48L39 52L9 29Q-1 54 10 90Q-12 152 81 151Q127 144 146 111" fill="url(#catFur)"/>
-<path d="M17 74q-6-11-5-31l19 18M89 49l18-19q10 14 9 32" fill="#f3afac"/>
-<path d="M58 48l9 24l6-24M44 51l7 14l2-16" fill="#b7b8d9"/>
+<path class="catTail" d="M245 76q36 36-18 44q-55 0-103-13q-32-3-45 6q-27 17 36 36l96 5c104 1 116-76 61-102" fill="url(#catFur)" stroke="#9193b8" stroke-width="3"/>
 </g>
-<g fill="none" stroke-linecap="round" stroke="#433c53" stroke-width="3.6"><path d="M29 100q8 6 16-2M83 98q10 6 18-3"/><path d="M61 109l6 1-3 3Z" fill="#bf757c" stroke="#bf757c"/><path d="M64 114q-4 8-10 4m10-4q4 7 10 4" stroke-width="2"/></g>
+<g class="catHead">
+<path d="M145 85Q134 72 128 60L111 17Q86 19 72 48L39 52L9 29Q-1 54 10 90Q-12 152 81 151Q127 144 146 111" fill="url(#catFur)"/>
+<path d="M17 74q-6-11-5-31l19 18" fill="#f3afac"/>
+<g class="catEar"><path d="M71 51Q92 18 111 17L128 63Z" fill="#efeffb"/><path d="M89 49l18-19q10 14 9 32" fill="#f3afac"/></g>
+<path d="M58 48l9 24l6-24M44 51l7 14l2-16" fill="#b7b8d9"/>
+<g fill="none" stroke-linecap="round" stroke="#433c53" stroke-width="3.6"><path class="closedEyes" d="M29 100q8 6 16-2M83 98q10 6 18-3"/><path d="M61 109l6 1-3 3Z" fill="#bf757c" stroke="#bf757c"/><path d="M64 114q-4 8-10 4m10-4q4 7 10 4" stroke-width="2"/></g>
 <g stroke="#f6e3e5" stroke-width="1.5"><path d="M38 109L-7 105m44 10-40 4M93 109l42-6m-41 12 43 6"/></g>
-<path d="M16 135q5-12 25-8t9 21H27q-14-2-11-13M70 138q3-14 21-11q16 1 13 20H80q-14 1-10-9" fill="#e3dfed"/>
+<ellipse class="yawn" cx="64" cy="120" rx="7" ry="8" fill="#aa697b"/>
+<g class="curious" fill="#433c53"><ellipse cx="37" cy="98" rx="5" ry="6"/><ellipse cx="92" cy="96" rx="5" ry="6"/><circle cx="39" cy="96" r="1.8" fill="#fff"/><circle cx="94" cy="94" r="1.8" fill="#fff"/></g>
+</g>
+<path class="paws" d="M16 135q5-12 25-8t9 21H27q-14-2-11-13M70 138q3-14 21-11q16 1 13 20H80q-14 1-10-9" fill="#e3dfed"/>
 </g>
 <g transform="translate(99 737) rotate(-6)"><path d="M2 9H188v67H0Z" fill="#15263e"/><path d="M4 14h173v53H4Z" fill="#ebd6b6"/><path d="M8 20h170M1 57h171m-46-20h50" stroke="#b19486" stroke-width="2"/><rect width="179" height="17" rx="4" fill="#395877"/><path d="M124 14v38l9-6 8 6V14Z" fill="#c56358"/></g>
 <g transform="translate(376 726) rotate(8)"><path fill="#182740" opacity=".5" d="M0 6h210l48 79H33Z"/><path d="M0 0q55-6 101 12q37-21 107-10l44 70q-58-10-108 3q-41-16-111-1Z" fill="#d1c6c4"/>

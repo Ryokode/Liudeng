@@ -8,17 +8,17 @@ FILES = {
     "": ".gitattributes .gitignore AGENTS.md dev.py README.md README.zh-CN.md CHANGELOG.md SECURITY.md GUIDE.md 使用说明.md build.py",
     ".github/ISSUE_TEMPLATE": "bug_report.md",
     "docs": "ARCHITECTURE.md BUILD.md PRIVACY.md RELEASE.md TESTING.md 测试记录.md",
-    "docs/images": "night.png dawn.png snow.png en-night.png en-dawn.png en-snow.png",
+    "docs/images": "night.png dawn.png snow.png dusk.png settings.png en-night.png en-dawn.png en-snow.png en-dusk.png en-settings.png phone.png calendar.png phone-settings.png en-phone.png en-calendar.png en-phone-settings.png",
     "scripts": "source.py",
-    "src": "modules.json en.json base.css index.html room.py views.py",
+    "src": "modules.json en.json base.css styles/design.css styles/mood.css styles/settings.css styles/window.css index.html room.py views.py interior.py",
     "android": "AndroidManifest.xml RoomActivity.java build.py",
     "android/res/drawable": "lamp.xml",
     "android/res/values": "themes.xml",
     "mac": "Icon.swift Info.plist Privacy.entitlements ShelfFile.swift Window.swift build.zsh dmg.zsh main.swift",
-    "win": "README.txt Start.cmd build.py",
+    "win": "README.txt build.py",
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
-    "tests": ("FileCheck.swift MacCheck.swift android.cjs architecture.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
-              "features.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
+    "tests": ("FileCheck.swift MacCheck.swift android.cjs architecture.cjs appearance.cjs scroll.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
+              "features.cjs gallery.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
               "options.cjs smoke.cjs windows.cjs"),
 }
 for module in json.loads((ROOT/'src/modules.json').read_text(encoding='utf8')):

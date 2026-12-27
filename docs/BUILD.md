@@ -6,7 +6,7 @@ From a clean clone, run `python3 -B dev.py --check` to inspect optional tools, t
 
 | Target | Command | Prerequisites |
 | --- | --- | --- |
-| Web and portable Windows page | `python3 -B dev.py` | Python |
+| Client interface and local checks | `python3 -B dev.py` | Python |
 | Browser regression suite | `python3 -B dev.py --test` | Node.js 22+ and Chromium. Set LIUDENG_CHROMIUM if needed |
 | Android development | `python3 -B dev.py --android` | JDK, Android SDK Platform 35 and Build Tools 35.0.0. Set ANDROID_HOME |
 | Android release | `python3 -B android/build.py` | Same SDK and original signing files for updates |
@@ -14,9 +14,13 @@ From a clean clone, run `python3 -B dev.py --check` to inspect optional tools, t
 | Windows launchers | `python3 -B win/build.py --exe` | Go 1.23+ |
 | Source archive | `python3 -B scripts/source.py` | Python |
 
-Build products go to out/. Android dev builds use app.liudeng.room.dev and a separate key. For updates to app.liudeng.room use the original release.p12 and release.pass under ~/.liudeng-signing or LIUDENG_KEYS. An absent signing directory triggers new key generation. Never publish those files. The public version is 1.1.0 with Android version code 3.
+Build products go to out/. Android dev builds use app.liudeng.room.dev and a separate key. For updates to app.liudeng.room use the original release.p12 and release.pass under ~/.liudeng-signing or LIUDENG_KEYS. An absent signing directory triggers new key generation. Never publish those files. The public version is 1.1.0 with Android version code 4 and Mac build 5.
 
-Run `node tests/android.cjs` after building the release APK. It needs unzip. On Mac, run `mac/build.zsh check`, then `zsh tests/restart.zsh` and `zsh tests/exchange.zsh` after building the Windows page. Detailed commands follow in Chinese.
+Run `node tests/android.cjs` after building the Windows client resource and release APK, or `node tests/android.cjs --dev` for the development APK. This needs unzip. The browser suite includes appearance, scrolling and mood tests. Test Mac storage using `mac/build.zsh check`, `zsh tests/restart.zsh` and `zsh tests/exchange.zsh` after `python3 -B dev.py`.
+
+To regenerate the 16 empty-state images, run `python3 -B dev.py`, `python3 -B build.py --host android` and `node tests/gallery.cjs`. The phone captures use a simulated host. Review tests/build/gallery/ before copying the PNG files to docs/images/.
+
+Android and Mac embed their own resources. The Windows ZIP contains Liudeng.exe and its verified local UI resource, kept at the original path for existing Edge profiles. Extract the entire folder. Start the app with Liudeng.exe. No standalone web package is produced.
 
 ---
 
@@ -26,7 +30,7 @@ Run `node tests/android.cjs` after building the release APK. It needs unzip. On 
 
 ## 从新克隆的仓库开始
 
-在仓库根目录运行 `python3 -B dev.py --check` 查看工具路径，再运行 `python3 -B dev.py`。只开发网页时只需要 Python 3.10+。开发版 APK 可用 `python3 -B dev.py --android` 构建，工具链要求同下。输出 out/Liudeng-Android-dev.apk，独立包名 app.liudeng.room.dev，首次构建自动在用户目录的 .liudeng-dev-signing 生成开发密钥。系统会将其视为独立应用，不会读取正式版数据。不要将开发包当作更新包发布。
+在仓库根目录运行 `python3 -B dev.py --check` 查看工具路径，再运行 `python3 -B dev.py`。构建共享界面只需要 Python 3.10+。开发版 APK 可用 `python3 -B dev.py --android` 构建，工具链要求同下。输出 out/Liudeng-Android-dev.apk，独立包名 app.liudeng.room.dev，首次构建自动在用户目录的 .liudeng-dev-signing 生成开发密钥。系统会将其视为独立应用，不会读取正式版数据。不要将开发包当作更新包发布。
 
 ## Android 通用 APK
 
@@ -37,22 +41,13 @@ python3 -B android/build.py
 node tests/android.cjs
 ```
 
-输出 out/Liudeng-Android-v1.1.0.apk。包名 app.liudeng.room，versionCode 为 3，最低 API 29，目标 API 35。使用系统 WebView，无原生 ABI 依赖。页面测试需要 unzip、Node 和 Chromium；测试以模拟宿主加载 APK 内页面，真机仍需另测。
+输出 out/Liudeng-Android-v1.1.0.apk。包名 app.liudeng.room，versionCode 为 4，最低 API 29，目标 API 35。使用系统 WebView，无原生 ABI 依赖。页面测试需要 unzip、Node 和 Chromium；测试以模拟宿主加载 APK 内页面，真机仍需另测。
 
 首次构建在 ~/.liudeng-signing 新建独立签名材料。可用 LIUDENG_KEYS 指向其他未创建的私有目录，或含原签名文件的已有目录。加密离线保管 release.p12 与 release.pass，勿上传或打入源码包。重新生成的证书不能覆盖原签名安装。升级时沿用证书并递增 versionCode。正式发布前核对证书指纹和清单。
 
-## Web 和 Windows
+## Windows 客户端
 
-独立 HTML 通过 Python 3 标准库生成。构建脚本把页面、样式、插画和脚本合在一起，并为内嵌脚本计算内容安全策略所需的摘要。
-
-```sh
-python3 -B build.py
-python3 -B win/build.py
-```
-
-第一个命令生成普通网页版，第二个命令另外生成 Windows 便携页和无需 EXE 的 ZIP。Windows 下可以用 `py -3` 代替 `python3`。
-
-如需 x64 和 ARM64 启动器，使用本地 Go 工具链。验证环境为 [Go 1.27.5 的官方发行包](https://go.dev/dl/)。构建会关闭第三方模块获取和 cgo。
+在根目录使用本地 Go 1.23+ 工具链生成 x64 和 ARM64 两个客户端。Windows 下可以用 `py -3` 代替 `python3`。构建过程会关闭第三方模块获取和 cgo。
 
 ```sh
 python3 -B win/build.py --exe
@@ -60,7 +55,7 @@ cd win/launcher
 go test ./...
 ```
 
-生成的启动器仅打开同一目录的 Liudeng.html。ZIP 同时包含自述文件和 Go 许可文本，适合解压运行。没有写注册表的安装器或卸载服务。不要只复制 EXE。移动、替换或删除文件夹前，请先导出并验证备份。收藏由浏览器管理，删除便携目录不会主动清除浏览器数据。
+请完整解压 ZIP 后运行 Liudeng.exe，系统需要安装 Microsoft Edge。启动器校验同一目录下的界面资源与 EXE 匹配，再打开独立应用窗口。为了延续现有用户资料，保留原界面文件名和路径。收藏在 Edge 用户资料中加密保存，移动或替换文件夹前请导出并验证备份。构建不会生成单独的网页下载包。
 
 ## macOS
 
@@ -73,12 +68,12 @@ mac/dmg.zsh
 
 第一个命令构建 Mac 应用和 ZIP，第二个命令从该 ZIP 生成只读 DMG。图标可以由 mac/Icon.swift 在临时目录从矢量绘制代码生成。脚本采用本机临时签名，不读取私有签名凭据，不会进行公证或发布。打包步骤可能需要在常规终端里执行。
 
-## 验证网页
+## 验证共享界面
 
 需要 Node 和已安装的 Chrome、Chromium 或 Edge。自动检测不到时，可设置 LIUDENG_CHROMIUM 指向本机浏览器的绝对路径。测试使用独立临时浏览器资料，不连接正在使用的浏览器，不使用个人收藏。以下命令均为手动执行。
 
 ```sh
-python3 -B win/build.py
+python3 -B dev.py --test
 node tests/replies.cjs
 node tests/smoke.cjs
 node tests/long.cjs --check
@@ -106,7 +101,7 @@ zsh tests/restart.zsh
 zsh tests/exchange.zsh
 ```
 
-重启检查会启动两次同一测试应用，先写入虚构收藏，再验证重开后锁定、草稿默认不显示、输入独立口令并确认后可恢复。互通检查会用 Windows 便携页生成一份虚构备份，在 Mac 测试窗口合并，随后回到两种网页验证文字。
+重启检查会启动两次同一测试应用，先写入虚构收藏，再验证重开后锁定、草稿默认不显示、输入独立口令并确认后可恢复。互通检查会用 Windows 客户端生成一份虚构备份，在 Mac 测试窗口合并，随后导回 Windows 客户端验证文字。
 
 ## 准备源码包
 

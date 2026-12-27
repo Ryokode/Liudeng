@@ -29,9 +29,13 @@ extension RoomController {
                       $('#letter').value='临时草稿不随收藏恢复';$('#letter').oninput();
                       tap('[data-page=write]');tap('#draft');await wait(()=>!!$('[type=password]'));
                       enter();ok();await wait(()=>$('#draft').textContent==='已加密暂存');
+                      tap('#settings');tap('[data-theme=moss]');tap('[data-landscape=dusk]');
+                      await wait(()=>document.documentElement.dataset.palette==='moss');
+                      await webkit.messageHandlers.ldShelf.postMessage({action:'look',box:'moss|dusk|90|full|regular|0|0|0|0'});
                       return 'write';
                     }
                     if(stage!=='read'||$('#message').value||$('#letter').value||$('#entries').textContent)throw Error('Unexpected restored draft');
+                    if(document.documentElement.dataset.palette!=='moss'||$('#scene').dataset.view!=='dusk')throw Error('Missing appearance');
                     tap('[data-page=keeps]');
                     if($('.kept')||document.body.textContent.includes(phrase))throw Error('Not locked');
                     tap('#list .primary');await wait(()=>!!document.querySelector('[type=password]'));
@@ -42,6 +46,13 @@ extension RoomController {
                     enter();ok();await wait(()=>$('#dialogTitle').textContent.includes('恢复'));ok();
                     await wait(()=>$('#draft').textContent==='已加密暂存');
                     if($('#letter').value!=='临时草稿不随收藏恢复')throw Error('Wrong draft');
+                    tap('[data-page=calendar]');tap('#newMood');tap('#content [data-feeling="2"]');
+                    $('#moodNote').value='MacMoodFixture';tap('#saveMood');await wait(()=>!!$('.moodNote'));
+                    tap('#moodLock');
+                    if(document.body.textContent.includes('MacMoodFixture'))throw Error('Mood not locked');
+                    tap('#openCalendar');await wait(()=>!!$('[type=password]'));enter();ok();
+                    await wait(()=>$('.moodNote')?.textContent==='MacMoodFixture');
+                    await webkit.messageHandlers.ldShelf.postMessage({action:'look',box:'system|night|90|full|regular|0|0|0|0'});
                     return 'read';
                     """#,arguments:["stage":stage],in:nil,contentWorld:.page)
                     guard let actual=passed as? String,actual==stage else{throw ShelfFailure.unavailable}
@@ -127,10 +138,10 @@ extension RoomController {
                 check(ldWindow.quitState()==='empty','cleared second draft');
                 tap('#rain');check(getComputedStyle($('.rain')).opacity==='0','rain is off');tap('#rain');
                 let blocked=0;
-                for(const o of [{action:'note',box:''},{action:'commit',box:phrase},{action:'read',box:'file'}]){
+                for(const o of [{action:'look',box:phrase},{action:'note',box:''},{action:'commit',box:phrase},{action:'read',box:'file'}]){
                     try{await webkit.messageHandlers.ldShelf.postMessage(o)}catch{blocked++}
                 }
-                check(blocked===3,'bridge accepted invalid input');
+                check(blocked===4,'bridge accepted invalid input');
                 return 'OK file load, Unicode, local snippets, drafts, curtain, lock, wrong password, unlock, export, import, consent, practice, weather, bridge';
                 """#,arguments:["otherArchive":input],in:nil,contentWorld:.page)
                 let live=try Data(contentsOf:shelf.file)

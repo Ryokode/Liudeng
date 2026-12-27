@@ -1,13 +1,13 @@
 const browser=require('./browser.cjs');
 const assert=require('node:assert/strict');
-browser(async({ev,resize,load,shot,fit,errors,wait})=>{
+browser(async({openCollection,waitFor,ev,resize,load,shot,fit,errors,wait})=>{
  const pick=q=>'document.querySelector('+JSON.stringify(q)+')';
  const hit=q=>ev(pick(q)+'.click()');
  const read=q=>ev(pick(q)+'.textContent');
  const fill=(q,str)=>ev('(()=>{const t='+pick(q)+';t.value='+JSON.stringify(str)+';t.dispatchEvent(new Event("input"))})()');
  const submit=async s=>{await fill('#message',s);await hit('#say')};
  const pos='#modalActions .primary';
- await load('out/留灯.html');
+ await load('out/Windows/Liudeng.html');
  assert.deepEqual(errors,[]);
  await fit();await shot('start',.75);
  assert.equal(await ev('localStorage.length'),0);
@@ -19,12 +19,13 @@ browser(async({ev,resize,load,shot,fit,errors,wait})=>{
  await submit('想要个抱抱');await shot('listen',.65);
  assert.equal(await ev('localStorage.length'),0);
  await hit('.entry.user button');await hit('#x');assert.equal(await ev('localStorage.length'),0);
- await hit('.entry.user button');await hit(pos);assert.equal(await ev('localStorage.length'),1);
+ await openCollection();
+ await hit('.entry.user button');await hit(pos);await waitFor('document.querySelector(".entry.user button").disabled');assert.equal(await ev('localStorage.length'),1);
  await hit('#handoff');
  const prompt=await ev('document.querySelector("#content textarea").value');
  assert.ok(prompt.includes('想要个抱抱')&&!prompt.includes('今天不想说话'));await hit('#x');
  await hit('#turnLetter');assert.equal(await ev('document.querySelector("#letter").value'),'今天不想说话\n\n想要个抱抱');
- await hit('#lead');await hit('#starter button');await hit('#storeLetter');await hit(pos);
+ await hit('#lead');await hit('#starter button');await hit('#storeLetter');await hit(pos);await waitFor('draftState.textContent.includes("已收藏")');
  await hit('[data-page=keeps]');assert.equal(await ev('document.querySelectorAll(".kept").length'),2);
  await fill('#query','抱抱');assert.equal(await ev('document.querySelectorAll(".kept").length'),1);
  await hit('#backup');await hit('#x');
@@ -35,7 +36,7 @@ browser(async({ev,resize,load,shot,fit,errors,wait})=>{
  await resize(1024,640);await fit();await shot('laptop',.68);
  await submit('文本 <b>照常显示</b>');
  assert.equal(await ev('document.querySelector("#entries b")'),null);
- await load('out/留灯.html');assert.equal(await read('#entries'),'');
+ await load('out/Windows/Liudeng.html');assert.equal(await read('#entries'),'');await openCollection();
  await hit('[data-page=keeps]');assert.equal(await ev('document.querySelectorAll(".kept").length'),2);
  console.log('OK offline, sound, consent, handoff, draft, search, reload, safe text, layouts');
 }).catch(e=>{console.error(e.message.slice(0,700));process.exitCode=1});

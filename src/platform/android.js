@@ -1,5 +1,5 @@
 if(android){
- window.roomTheme=()=>document.documentElement.classList.toggle('roomNight',RoomHost.night());
+ window.roomTheme=()=>applyAppearance();
  window.roomTheme();
  $('sendHelp').textContent=tr('回车换行');
  window.roomLockChanged=()=>{

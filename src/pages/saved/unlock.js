@@ -1,13 +1,12 @@
 function closeShelf(){
- if(!native)return;
  if(shelfBusy){toast(tr('正在保存，请稍后再锁上'));return}
  forgetRemoval();shelf=null;
  $('query').value='';$('kindFilter').value='';$('dayFilter').value='';
  if($('modal').open)dismiss();
- renderKeeps();
+ refreshLibrary();
 }
 async function unlockShelf(then){
- if(!native||opening||shelfBusy)return;
+ if(opening||shelfBusy)return;
  if(!globalThis.crypto?.subtle)return toast(tr('这台设备暂时无法打开加密收藏。未保存任何文字。'));
  opening=true;
  let envelope;
@@ -30,7 +29,7 @@ async function unlockShelf(then){
  again.placeholder=tr('再次输入口令');
  password.setAttribute('aria-label',password.placeholder);again.setAttribute('aria-label',again.placeholder);
  const status=el('p','muted');status.setAttribute('role','alert');
- if(create)modal(tr('启用本机加密收藏'),tr('只有确认收藏的文字才会写入。请选一个独立的长口令。留灯不会保存口令，遗忘后无法找回。'),password,again,status);
+ if(create)modal(tr('启用本机加密收藏'),english?'Only saved items and mood entries go into this collection. Use a separate long passphrase. It cannot be recovered.':'收藏和心情共用本机加密库。请设置独立的长口令。留灯不会保存口令，忘记后无法找回。',password,again,status);
  else modal(tr('打开加密收藏'),tr('口令只用于在这台设备上解锁。'),password,status);
  const go=button(create?tr('启用收藏'):tr('解锁'),async()=>{
    if(!password.value||(create&&(Array.from(password.value).length<10||!password.value.trim())))return status.textContent=tr('请填写完整的口令。');
@@ -51,7 +50,7 @@ async function unlockShelf(then){
      if(!valid())return;
      shelf=fresh;
      password.value=again.value='';
-     dismiss();renderKeeps();
+     dismiss();refreshLibrary();
      if(then)then();else toast(create?tr('已启用本机加密收藏'):tr('已解锁'));
    }catch{
      password.value=again.value='';

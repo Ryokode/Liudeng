@@ -1,30 +1,4 @@
-// No background job. The one-shot timer only exists while a user starts a rest
-// in the current page. Changing landscapes never creates an audio context.
-const views=()=>([
- {id:'night',name:tr('雨夜窗边'),motion:tr('细雨'),caption:tr('灯亮起来，雨声落在很远的地方。'),alt:tr('月光洒在窗台和蜷着的白猫身上，桌上有一盏橘色的小灯')},
- {id:'dawn',name:tr('晨光海边'),motion:tr('飞鸟'),caption:tr('帆船很慢，太阳刚过海平线。'),alt:tr('晨光下的海面有白帆，远处是灯塔，猫在窗边睡着了')},
- {id:'snow',name:tr('雪夜小屋'),motion:tr('细雪'),caption:tr('山里下雪了。远处还有一扇亮着的窗。'),alt:tr('雪山前有亮灯的小木屋，白猫蜷在台灯旁')}
-]);
-function landscape(scene){
- $('scene').dataset.view=scene.id;
- $('caption').textContent=scene.caption;
- $('roomTitle').textContent=scene.alt;
- $('rain').querySelector('span').textContent=scene.motion;
- $('rain').title=tr('切换')+scene.motion;
- $('changeView').setAttribute('aria-label',tr('切换窗景，当前为')+scene.name);
- $('changeView').title=scene.name+tr(' · 切换窗景');fitArt();
-}
-click('changeView',()=>{
- const panel=el('div','landscapes');
- for(const view of views()){
-   const b=button(view.name,()=>{landscape(view);dismiss()},'viewTile '+view.id);
-   const swatch=el('span','swatch');swatch.setAttribute('aria-hidden','true');
-   b.dataset.landscape=view.id;b.prepend(swatch);
-   press(b,$('scene').dataset.view===view.id);panel.append(b);
- }
- modal(tr('换一扇窗'),panel,el('small','',tr('换景不会自动播放声音。灯光、窗外动效和雨声可以分别开关。')));
- bottom(button(tr('返回'),dismiss,'secondary'));
-});
+// A rest never creates an audio context. The timer ends with this window.
 let rest=null;
 function finishRest(natural){
  if(!rest)return;

@@ -1,7 +1,7 @@
 // Exercise the same client factories without a DOM, disk storage or network.
 const assert=require('node:assert/strict'), vm=require('node:vm');
 const read=name=>require('node:fs').readFileSync(require('node:path').join(__dirname,'../src',name+'.js'),'utf8');
-const source=['models/collection','repositories/collection','services/chat'].map(read).join('\n');
+const source=['models/mood','models/collection','repositories/collection','services/chat'].map(read).join('\n');
 const {repo,chat}=vm.runInNewContext(source+'\n({repo:createCollectionRepository,chat:createChatService})',
  {URL,TextEncoder,AbortController,setTimeout,clearTimeout});
 

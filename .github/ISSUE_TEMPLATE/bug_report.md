@@ -10,7 +10,7 @@ Remove secrets and personal data. Report security concerns privately following S
 
 ## Environment
 
-Version, platform, architecture, browser or WebView, and language.
+Version, platform, architecture, Edge or WebView version if applicable, and language.
 
 ## Steps to reproduce
 
@@ -22,7 +22,7 @@ Use fictional text only. Include the expected and actual results.
 
 ## 使用环境
 
-请填写版本号、系统、处理器类型，以及使用 Mac 应用、Windows 启动器还是独立 HTML。浏览器用户可以补充浏览器名称和版本。
+请填写版本号、系统、处理器类型，以及使用 Android、Mac 还是 Windows 客户端。也可以补充 Edge 或 WebView 版本。
 
 ## 重现步骤
 
