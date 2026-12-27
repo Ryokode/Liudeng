@@ -48,7 +48,7 @@ public final class RoomActivity extends Activity {
         web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         frame.addView(web);
         cover=new Button(this);
-        cover.setText("留灯  ·  轻触解锁");
+        cover.setText(tr("留灯  ·  轻触解锁","Liudeng · Tap to unlock"));
         cover.setTextColor(Color.rgb(255,223,165));
         cover.setBackgroundColor(Color.rgb(20,38,68));
         cover.setOnClickListener(v->authenticate(false));
@@ -99,12 +99,12 @@ public final class RoomActivity extends Activity {
     private void authenticate(boolean enable){
         if(!resumed||challenge!=null||(!locked&&!enable))return;
         if(!getSystemService(KeyguardManager.class).isDeviceSecure()){
-            Toast.makeText(this,"请先在系统设置里启用屏幕锁",Toast.LENGTH_LONG).show();
+            Toast.makeText(this,tr("请先在系统设置里启用屏幕锁","Set a screen lock in system settings first"),Toast.LENGTH_LONG).show();
             return;
         }
         CancellationSignal signal=new CancellationSignal();
         challenge=signal;
-        new BiometricPrompt.Builder(this).setTitle(enable?"启用留灯应用锁":"解锁留灯")
+        new BiometricPrompt.Builder(this).setTitle(enable?tr("启用留灯应用锁","Enable app lock"):tr("解锁留灯","Unlock Liudeng"))
             .setDeviceCredentialAllowed(true).build().authenticate(signal,getMainExecutor(),
             new BiometricPrompt.AuthenticationCallback(){
                 @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result){
@@ -134,7 +134,12 @@ public final class RoomActivity extends Activity {
         super.onConfigurationChanged(config);
         js("window.roomTheme?.()");
     }
+    private String tr(String zh,String en){return prefs.getBoolean("english",false)?en:zh;}
     public final class Controls {
+        @JavascriptInterface public void setEnglish(boolean value){
+            prefs.edit().putBoolean("english",value).apply();
+            runOnUiThread(()->cover.setText(tr("留灯  ·  轻触解锁","Liudeng · Tap to unlock")));
+        }
         @JavascriptInterface public boolean night(){
             return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
@@ -144,8 +149,8 @@ public final class RoomActivity extends Activity {
             runOnUiThread(()->{
                 if(locked||!resumed)return;
                 if(!protectedRoom())authenticate(true);
-                else new AlertDialog.Builder(RoomActivity.this).setMessage("关闭应用锁？收藏和草稿仍需口令。")
-                    .setNegativeButton("取消",null).setPositiveButton("关闭",(d,i)->{
+                else new AlertDialog.Builder(RoomActivity.this).setMessage(tr("关闭应用锁？收藏和草稿仍需口令。","Disable app lock? Saved entries and drafts still require passphrases."))
+                    .setNegativeButton(tr("取消","Cancel"),null).setPositiveButton(tr("关闭","Disable"),(d,i)->{
                         prefs.edit().putBoolean("lock",false).apply();js("window.roomLockChanged?.()");
                     }).show();
             });
@@ -158,7 +163,7 @@ public final class RoomActivity extends Activity {
                 export=box.getBytes(StandardCharsets.UTF_8);
                 try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
-                    .putExtra(Intent.EXTRA_TITLE,"留灯-"+java.time.LocalDate.now()+".liudeng"),SAVE);}
+                    .putExtra(Intent.EXTRA_TITLE,tr("留灯-","Liudeng-")+java.time.LocalDate.now()+".liudeng"),SAVE);}
                 catch(ActivityNotFoundException e){export=null;saved("failed");}
             });
         }

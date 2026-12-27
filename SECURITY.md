@@ -1,3 +1,11 @@
+# Reporting a security or privacy issue
+
+Use GitHub private vulnerability reporting if available, or a private channel confirmed by the maintainer. Never post personal conversations, credentials, backups or identifying paths in a public issue. Use fictional steps and a clean browser profile. If a key may have been exposed, revoke it with its provider.
+
+This test build has not undergone an independent security audit. See [Privacy](docs/PRIVACY.md) for the boundaries of local storage and online chat.
+
+---
+
 # 安全与隐私反馈
 
 请勿在公开 issue、提交、截图或演示中放入真实聊天文字、信件、口令、加密备份、密钥、账号、联系方式或含用户名的完整路径。复现问题时请创建独立测试资料并使用虚构文字。

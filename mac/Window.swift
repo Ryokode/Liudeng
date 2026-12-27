@@ -9,6 +9,8 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     private var page: URL!
     var shelf: ShelfFile!
     private lazy var draftFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("Draft"))
+    private var english: Bool { UserDefaults.standard.bool(forKey:"RoomEnglish") }
+    private func tr(_ zh:String,_ en:String)->String { english ? en : zh }
     private var ready=false
     private var quitting=false
     private var permitQuit=false
@@ -21,7 +23,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     func applicationDidFinishLaunching(_ notification: Notification) {
         umask(0o077)
         guard let localPage = Bundle.main.url(forResource:"Room",withExtension:"html") else{
-            return fatalNotice("找不到房间文件。请保留完整的留灯应用。")
+            return fatalNotice(tr("找不到房间文件。请保留完整的留灯应用。","Room file missing. Keep the app bundle intact."))
         }
         page=localPage
         let manager=FileManager.default
@@ -33,11 +35,12 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         shelf=ShelfFile(directory:ephemeral)
         #else
         guard let root=manager.urls(for:.applicationSupportDirectory,in:.userDomainMask).first else{
-            return fatalNotice("无法访问应用自己的存储目录。")
+            return fatalNotice(tr("无法访问应用自己的存储目录。","Cannot open the app storage directory."))
         }
         shelf=ShelfFile(directory:root.appendingPathComponent("Liudeng",isDirectory:true))
         #endif
         let config=WKWebViewConfiguration()
+        config.userContentController.addUserScript(WKUserScript(source:"window.ldEnglish="+(english ? "true":"false"),injectionTime:.atDocumentStart,forMainFrameOnly:true))
         config.websiteDataStore=WKWebsiteDataStore.nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically=false
         config.mediaTypesRequiringUserActionForPlayback = .all
@@ -46,7 +49,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         let w=min(1152,max(820,usable.width-90)), h=min(790,max(550,usable.height-85))
         let rect=NSRect(x:0,y:0,width:w,height:h)
         window=NSWindow(contentRect:rect,styleMask:[.titled,.resizable,.closable,.miniaturizable],backing:.buffered,defer:false)
-        window.title="留灯"
+        window.title=tr("留灯","Liudeng")
         window.isRestorable=false
         window.isReleasedWhenClosed=false
         window.delegate=self
@@ -79,7 +82,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         let deny = #"[{"trigger":{"url-filter":"^http://"},"action":{"type":"block"}},{"trigger":{"url-filter":"^wss?://"},"action":{"type":"block"}}]"#
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier:"https-only-v2",encodedContentRuleList:deny){ [weak self] rules,error in
             guard let self else{return}
-            guard let rules,error==nil else {self.fatalNotice("无法启用离线访问限制。");return}
+            guard let rules,error==nil else {self.fatalNotice(tr("无法启用离线访问限制。","Cannot apply network restrictions."));return}
             self.web.configuration.userContentController.add(rules)
             self.loadRoom()
         }
@@ -107,19 +110,20 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         #else
         webView.evaluateJavaScript("Boolean(window.ldWindow && window.crypto && window.crypto.subtle)"){ [weak self] value,error in
             if value as? Bool != true || error != nil {
-                self?.fatalNotice("留灯未能准备好本机页面或加密功能。为避免误存，已停止打开。")
+                guard let self else {return}
+                self.fatalNotice(tr("留灯未能准备好本机页面或加密功能。为避免误存，已停止打开。","The local page or encryption is unavailable. Nothing was written."))
             }
         }
         #endif
     }
     func webView(_ webView:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error){
-        if (error as NSError).code != NSURLErrorCancelled {fatalNotice("无法打开内置页面。")}
+        if (error as NSError).code != NSURLErrorCancelled {fatalNotice(tr("无法打开内置页面。","Cannot open the bundled page."))}
     }
     func webView(_ webView:WKWebView,didFail navigation:WKNavigation!,withError error:Error){
-        if (error as NSError).code != NSURLErrorCancelled {fatalNotice("无法载入留灯。")}
+        if (error as NSError).code != NSURLErrorCancelled {fatalNotice(tr("无法载入留灯。","Cannot load Liudeng."))}
     }
     func webViewWebContentProcessDidTerminate(_ webView:WKWebView){
-        fatalNotice("窗口进程已停止。已收藏的内容仍保存在本机，未收藏的文字可能已丢失。请重新打开留灯。")
+        fatalNotice(tr("窗口进程已停止。已收藏的内容仍保存在本机，未收藏的文字可能已丢失。请重新打开留灯。","The window stopped. Saved entries remain on this device. Please reopen Liudeng."))
     }
     func userContentController(_ userContentController:WKUserContentController,
         didReceive message:WKScriptMessage,replyHandler:@escaping (Any?,String?)->Void){
@@ -131,6 +135,12 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         }
         do {
             switch action {
+            case "language":
+                guard box=="en" || box=="zh" else {throw ShelfFailure.malformed}
+                UserDefaults.standard.set(box=="en",forKey:"RoomEnglish")
+                installMenu()
+                window.title=english ? "Liudeng":"\u{7559}\u{706f}"
+                replyHandler("saved",nil)
             case "draftRead":
                 replyHandler(try draftFile.read(),nil)
             case "draftWrite":
@@ -160,11 +170,11 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         guard !isSheet,window.attachedSheet==nil else {reply("cancel",nil);return}
         isSheet=true
         let panel=NSSavePanel()
-        panel.title="导出加密收藏"
-        panel.prompt="保存备份"
+        panel.title=tr("导出加密收藏","Export encrypted collection")
+        panel.prompt=tr("保存备份","Save backup")
         let stamp=DateFormatter()
         stamp.dateFormat="yyyy-MM-dd"
-        panel.nameFieldStringValue="留灯-"+stamp.string(from:Date())+".liudeng"
+        panel.nameFieldStringValue=tr("留灯-","Liudeng-")+stamp.string(from:Date())+".liudeng"
         panel.isExtensionHidden=false
         if let type=UTType(filenameExtension:"liudeng"){panel.allowedContentTypes=[type]}
         panel.beginSheetModal(for:window){ [weak self] result in
@@ -186,8 +196,8 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         guard ready,!isSheet,frame.isMainFrame,isOurPage(frame.request.url),window.attachedSheet==nil else {completionHandler(nil);return}
         isSheet=true
         let panel=NSOpenPanel()
-        panel.title="选择留灯加密备份"
-        panel.prompt="选择备份"
+        panel.title=tr("选择留灯加密备份","Choose an encrypted backup")
+        panel.prompt=tr("选择备份","Choose backup")
         panel.canChooseDirectories=false
         panel.canChooseFiles=true
         panel.allowsMultipleSelection=false
@@ -232,10 +242,10 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
             if let status=answer as? String,status=="empty",error==nil{self.replyToClose(true);return}
             let busy=(answer as? String)=="busy"
             let box=NSAlert()
-            box.messageText=busy ? "正在保存收藏":"退出前，要再看一眼吗？"
-            box.informativeText=busy ? "这次保存结束后再退出。":"退出后，当前对话和未加密暂存的改动会消失。已确认的收藏会保留。"
-            box.addButton(withTitle:"回到留灯")
-            if !busy{box.addButton(withTitle:"清空并退出")}
+            box.messageText=busy ? tr("正在保存收藏","Saving"):tr("退出前，要再看一眼吗？","Before you leave")
+            box.informativeText=busy ? tr("这次保存结束后再退出。","Wait for the current save to finish."):tr("退出后，当前对话和未加密暂存的改动会消失。已确认的收藏会保留。","Unsaved changes and the current conversation will be lost. Saved entries stay.")
+            box.addButton(withTitle:tr("回到留灯","Back to Liudeng"))
+            if !busy{box.addButton(withTitle:tr("清空并退出","Clear and quit"))}
             box.beginSheetModal(for:self.window){ [weak self] choice in
                 self?.replyToClose(!busy && choice == .alertSecondButtonReturn)
             }
@@ -250,8 +260,8 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         #if LD_CHECK
         finishTest("FAIL "+line,code:2)
         #else
-        let alert=NSAlert();alert.messageText="留灯";alert.informativeText=line
-        alert.addButton(withTitle:"退出");alert.runModal()
+        let alert=NSAlert();alert.messageText=tr("留灯","Liudeng");alert.informativeText=line
+        alert.addButton(withTitle:tr("退出","Quit"));alert.runModal()
         permitQuit=true;NSApp.terminate(nil)
         #endif
     }
@@ -261,21 +271,21 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
             let item=NSMenuItem(),menu=NSMenu(title:title)
             bar.addItem(item);item.submenu=menu;return menu
         }
-        let app=addMenu("留灯")
-        app.addItem(withTitle:"关于留灯",action:#selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent:"")
+        let app=addMenu(tr("留灯","Liudeng"))
+        app.addItem(withTitle:tr("关于留灯","About Liudeng"),action:#selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent:"")
         app.addItem(.separator())
-        let cover=app.addItem(withTitle:"遮住文字",action:#selector(shield),keyEquivalent:".")
+        let cover=app.addItem(withTitle:tr("遮住文字","Cover text"),action:#selector(shield),keyEquivalent:".")
         cover.target=self
-        app.addItem(withTitle:"隐藏留灯",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
+        app.addItem(withTitle:tr("隐藏留灯","Hide Liudeng"),action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
         app.addItem(.separator())
-        app.addItem(withTitle:"退出留灯",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
-        let edit=addMenu("编辑")
-        for (title,sel,shortcut) in [("撤销","undo:","z"),("重做","redo:","Z"),("剪切","cut:","x"),("复制","copy:","c"),("粘贴","paste:","v"),("全选","selectAll:","a")] {
+        app.addItem(withTitle:tr("退出留灯","Quit Liudeng"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        let edit=addMenu(tr("编辑","Edit"))
+        for (title,sel,shortcut) in [(tr("撤销","Undo"),"undo:","z"),(tr("重做","Redo"),"redo:","Z"),(tr("剪切","Cut"),"cut:","x"),(tr("复制","Copy"),"copy:","c"),(tr("粘贴","Paste"),"paste:","v"),(tr("全选","Select All"),"selectAll:","a")] {
             edit.addItem(withTitle:title,action:NSSelectorFromString(sel),keyEquivalent:shortcut)
         }
-        let win=addMenu("窗口")
-        win.addItem(withTitle:"最小化",action:#selector(NSWindow.performMiniaturize(_:)),keyEquivalent:"m")
-        win.addItem(withTitle:"关闭并退出",action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
+        let win=addMenu(tr("窗口","Window"))
+        win.addItem(withTitle:tr("最小化","Minimize"),action:#selector(NSWindow.performMiniaturize(_:)),keyEquivalent:"m")
+        win.addItem(withTitle:tr("关闭并退出","Close and quit"),action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
         NSApp.mainMenu=bar
     }
 }

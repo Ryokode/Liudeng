@@ -34,6 +34,6 @@ elif args.test:
 else:
     print('Node.js not found. Skipping optional reply tests.')
 if args.test:
-    for suite in ['smoke', 'features', 'options', 'backup', 'windows']:
+    for suite in ['smoke', 'features', 'options', 'language', 'backup', 'windows']:
         run('node', 'tests/'+suite+'.cjs')
 print('Open', root/'out/留灯.html')

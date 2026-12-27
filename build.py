@@ -42,7 +42,8 @@ def icon(match):
     assert key in icons
     return f'<svg class="ico" aria-hidden="true"><use href="#i-{key}"/></svg>'
 html=re.sub('<i data-i="(.*?)"></i>',icon,read('index.html'))
-js="(()=>{\n'use strict';\n"+'\n'.join(read(n+'.js') for n in ('writing','words','app','companionship','practice','keeps','window','rest','windows','shelf','options','draft'))+'\n})();'
+js="(()=>{\n'use strict';\n"+'\n'.join(read(n+'.js') for n in ('language','writing','words','app','companionship','practice','keeps','window','rest','windows','shelf','options','draft'))+'\n})();'
+js=js.replace('/* ENGLISH_CATALOG */ {}',read('en.json'))
 for key,val in dict(ICONS=symbols,ART=draw(),CSS=read('base.css'),HASH=b64encode(sha256(js.encode()).digest()).decode(),JS=js).items():
     html=html.replace(f'@@{key}@@',val)
 assert '@@' not in html and '</script' not in js

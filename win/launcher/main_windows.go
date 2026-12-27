@@ -12,7 +12,7 @@ import (
 func str(s string) *uint16  { v, _ := syscall.UTF16PtrFromString(s); return v }
 func ptr(s *uint16) uintptr { return uintptr(unsafe.Pointer(s)) }
 func fail(message string) {
-	txt, title := str(message), str("留灯 · Liudeng")
+	txt, title := str(message), str("Liudeng · 留灯")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, ptr(txt), ptr(title), 0x30)
 	runtime.KeepAlive(txt)
 	runtime.KeepAlive(title)
@@ -21,15 +21,15 @@ func fail(message string) {
 func main() {
 	origin, err := os.Executable()
 	if err != nil {
-		fail("找不到启动器所在的文件夹。请解压整个压缩包，再双击 Liudeng.html。")
+		fail("Extract the full archive and open Liudeng.html.\n找不到启动器所在的文件夹。请解压整个压缩包，再双击 Liudeng.html。")
 	}
 	file := filepath.Join(filepath.Dir(origin), "Liudeng.html")
 	page, err := localPage(file)
 	if err != nil {
-		fail("请先将整个文件夹解压到本地磁盘。")
+		fail("Extract the complete folder to a local disk.\n请先将整个文件夹解压到本地磁盘。")
 	}
 	if info, e := os.Stat(file); e != nil || !info.Mode().IsRegular() {
-		fail("未找到同目录的 Liudeng.html。请先解压完整压缩包。")
+		fail("Liudeng.html is missing. Extract the entire archive.\n未找到同目录的 Liudeng.html。请先解压完整压缩包。")
 	}
 	// A single argument goes to the browser directly, never through a shell.
 	for _, key := range []string{"ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"} {
@@ -55,6 +55,6 @@ func main() {
 	runtime.KeepAlive(action)
 	runtime.KeepAlive(document)
 	if ok <= 32 {
-		fail("未能打开浏览器，请直接用 Microsoft Edge 或 Chrome 打开 Liudeng.html。")
+		fail("Open Liudeng.html in Edge or Chrome.\n未能打开浏览器，请直接用 Microsoft Edge 或 Chrome 打开 Liudeng.html。")
 	}
 }

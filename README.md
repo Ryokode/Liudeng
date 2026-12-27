@@ -4,11 +4,15 @@
 
 A quiet room you can open offline. Write down something you wanted to share, leave a letter unsent, or watch the snow fall for a few minutes.
 
-![A sleeping cat and a warm lamp by a rainy window, beside a writing space.](docs/images/night.png)
+![A sleeping cat and a warm lamp by a rainy window, beside a writing space.](docs/images/en-night.png)
 
-**The app interface and local replies are in Simplified Chinese.** You can use Liudeng offline without an account or an API key. Local replies come from a collection of handwritten lines selected by topic and a few keywords. They can miss the point. Choose **只写** to write without a reply. Liudeng cannot assess your mental health, monitor your safety, or call for help.
+**The app starts in Simplified Chinese.** Open the settings icon at the top right and choose **语言 · English**. Your language preference stays on this device. Changing languages leaves your writing intact. You can use Liudeng offline without an account or an API key. Local replies come from a collection of handwritten lines selected by topic and a few keywords. They can miss the point. Choose **Write (只写)** to write without a reply. Liudeng cannot assess your mental health, monitor your safety, or call for help.
 
-For an optional external reply, enable **问 API** in Settings. Supply a trusted HTTPS Chat Completions endpoint, model name, and key. You can preview the selected message before each request. The provider may retain content or charge for usage.
+**Online chat (联网模型)** replaces local replies after setup. Enter a trusted HTTPS Chat Completions base URL, model ID and key. Each submission sends your new text and up to six completed online exchanges without further prompts. Switching to either offline mode clears the session key and context. Providers may log requests or charge for usage.
+
+Use a short-lived, limited credential or a gateway you control. Never put a shared provider secret in a distributed client. [Privacy and limitations](docs/PRIVACY.md).
+
+For an optional external reply, enable **Ask API (问 API)** in Settings. Supply a trusted HTTPS Chat Completions endpoint, model name, and key. You can preview the selected message before each request. The provider may retain content or charge for usage.
 
 ## Choose a download
 
@@ -33,7 +37,7 @@ Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0) and expa
 
 | Morning by the sea | A snowy night |
 | --- | --- |
-| ![A lighthouse and sailboats in the morning light](docs/images/dawn.png) | ![A lit cabin below snowy mountains](docs/images/snow.png) |
+| ![A lighthouse and sailboats in the morning light](docs/images/en-dawn.png) | ![A lit cabin below snowy mountains](docs/images/en-snow.png) |
 
 ## Before you leave
 
@@ -66,9 +70,9 @@ python3 -B build.py
 
 On Windows, run `py -3 -B win/build.py` and open `out/Windows/Liudeng.html`. For Android, install the SDK packages listed in the build guide, then run `python3 -B android/build.py`. Keep signing files outside the repository.
 
-## Documentation in Chinese
+## Documentation
 
-[User guide](使用说明.md) · [Privacy](docs/PRIVACY.md) · [Build and test](docs/BUILD.md) · [Test coverage](docs/测试记录.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Release checklist](docs/RELEASE.md)
+[User guide](GUIDE.md) · [Privacy](docs/PRIVACY.md) · [Build and test](docs/BUILD.md) · [Test coverage](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Release checklist](docs/RELEASE.md)
 
 ## License
 

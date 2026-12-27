@@ -20,7 +20,7 @@ async function persistShelf(items){
 }
 function closeShelf(){
  if(!native)return;
- if(shelfBusy){toast('正在保存，请稍后再锁上');return}
+ if(shelfBusy){toast(tr('正在保存，请稍后再锁上'));return}
  forgetRemoval();shelf=null;
  $('query').value='';$('kindFilter').value='';$('dayFilter').value='';
  if($('modal').open)dismiss();
@@ -28,11 +28,11 @@ function closeShelf(){
 }
 async function unlockShelf(then){
  if(!native||opening||shelfBusy)return;
- if(!globalThis.crypto?.subtle)return toast('这台设备暂时无法打开加密收藏。未保存任何文字。');
+ if(!globalThis.crypto?.subtle)return toast(tr('这台设备暂时无法打开加密收藏。未保存任何文字。'));
  opening=true;
  let envelope;
  try{envelope=await nativeRequest('read')}
- catch{toast('无法读取加密收藏，未覆盖原有文件。');return}
+ catch{toast(tr('无法读取加密收藏，未覆盖原有文件。'));return}
  finally{opening=false}
  if(typeof envelope!=='string'||veil.open)return;
  const create=envelope==='';
@@ -46,18 +46,18 @@ async function unlockShelf(then){
       }
    });
  }
- password.placeholder=create?'设置本地口令，至少 10 个字符':'输入收藏夹口令';
- again.placeholder='再次输入口令';
+ password.placeholder=create?tr('设置本地口令，至少 10 个字符'):tr('输入收藏夹口令');
+ again.placeholder=tr('再次输入口令');
  password.setAttribute('aria-label',password.placeholder);again.setAttribute('aria-label',again.placeholder);
  const status=el('p','muted');status.setAttribute('role','alert');
- if(create)modal('启用本机加密收藏','只有确认收藏的文字才会写入。请选一个独立的长口令。留灯不会保存口令，遗忘后无法找回。',password,again,status);
- else modal('打开加密收藏','口令只用于在这台设备上解锁。',password,status);
- const go=button(create?'启用收藏':'解锁',async()=>{
-   if(!password.value||(create&&(Array.from(password.value).length<10||!password.value.trim())))return status.textContent='请填写完整的口令。';
-   if(create&&password.value!==again.value)return status.textContent='两次口令不一致。';
+ if(create)modal(tr('启用本机加密收藏'),tr('只有确认收藏的文字才会写入。请选一个独立的长口令。留灯不会保存口令，遗忘后无法找回。'),password,again,status);
+ else modal(tr('打开加密收藏'),tr('口令只用于在这台设备上解锁。'),password,status);
+ const go=button(create?tr('启用收藏'):tr('解锁'),async()=>{
+   if(!password.value||(create&&(Array.from(password.value).length<10||!password.value.trim())))return status.textContent=tr('请填写完整的口令。');
+   if(create&&password.value!==again.value)return status.textContent=tr('两次口令不一致。');
    const valid=()=>go.isConnected&&$('modal').open&&!veil.open;
    if(!valid())return;
-   go.disabled=true;status.textContent='正在本机处理…';
+   go.disabled=true;status.textContent=tr('正在本机处理…');
    try{
      let fresh;
      if(create){
@@ -72,17 +72,17 @@ async function unlockShelf(then){
      shelf=fresh;
      password.value=again.value='';
      dismiss();renderKeeps();
-     if(then)then();else toast(create?'已启用本机加密收藏':'已解锁');
+     if(then)then();else toast(create?tr('已启用本机加密收藏'):tr('已解锁'));
    }catch{
      password.value=again.value='';
-     status.textContent=create?'未能启用收藏。请关闭此窗口后重试。':'口令不匹配或文件无法打开，原收藏未被改动。';
+     status.textContent=create?tr('未能启用收藏。请关闭此窗口后重试。'):tr('口令不匹配或文件无法打开，原收藏未被改动。');
      if(valid())password.focus();
    }finally{go.disabled=false}
  },'primary');
- bottom(button('取消',dismiss),go);
+ bottom(button(tr('取消'),dismiss),go);
  password.focus();
 }
-click('lockShelf',()=>{closeShelf();if(!shelf)toast('收藏已锁上。当前对话和草稿仍在。')});
+click('lockShelf',()=>{closeShelf();if(!shelf)toast(tr('收藏已锁上。当前对话和草稿仍在。'))});
 if(macHost){
  // The host may hide this view and ask whether closing needs confirmation.
  // Do not expose drafts, keys or transcript text through the lifecycle API.

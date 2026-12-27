@@ -1,3 +1,11 @@
+# Liudeng development guide
+
+Work from this repository root. Read README.md, CHANGELOG.md and docs/BUILD.md first. Maintain the shared page in src/ and platform code in android/, mac/ and win/. Run python3 -B dev.py to build. Keep generated files under out/ or tests/build/ out of version control.
+
+Use fictional fixtures. Keep Chinese as the first-run language, English first in repository documentation, and preserve existing collections and backup compatibility. Run node tests/replies.cjs and node tests/language.cjs after relevant changes. Before publishing, check docs/RELEASE.md and docs/TESTING.md. Never launch background model tasks, spend paid credits or upload private data. Publish only when authorized.
+
+---
+
 # 留灯 · Liudeng
 
 这是独立的离线情绪支持应用。以本目录为开发根目录，先读 README.md、CHANGELOG.md 和 docs/BUILD.md。当前基线为 1.1.0 本地测试版。

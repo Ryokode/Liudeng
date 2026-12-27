@@ -1,3 +1,12 @@
+# Release checklist
+
+1. Review the source tree, rights, license status, security contact and the exact public scope. Keep secrets, signing files, backups and test profiles outside the repository.
+2. Build from a fresh checkout. Run the [test suite](TESTING.md), including language persistence, mock API isolation, backup compatibility and upgrade checks.
+3. Verify signing identity, package names, version codes and file hashes. Keep a verified rollback copy. Publish binaries only as release assets.
+4. Check anonymous downloads and compare SHA-256 digests. Document outstanding device tests and signing limitations. Do not advise users to bypass OS protections.
+
+---
+
 # 发布前核对
 
 当前制品适合本地验证。此清单用于决定何时可以公开，构建成功与完成发行验收是两个不同阶段。

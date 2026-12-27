@@ -36,13 +36,13 @@ async function saveKept(a){
 function same(a,b){return a.text===b.text&&a.kind===b.kind}
 function keep(item){
  if(native&&!shelf)return unlockShelf(()=>keep(item));
- const details=native?'只把选中的这段文字放进本机的加密收藏。其他内容不保存。':'只收藏选中的这一段。它会以明文保存在此浏览器的本机存储中，其他能打开这个用户资料的人也可能看到。清理浏览数据或移动文件可能使它无法读取。';
- confirmAction(native?'加入加密收藏？':'留在这台设备的收藏夹？',details,'确认收藏',async()=>{
+ const details=native?tr('只把选中的这段文字放进本机的加密收藏。其他内容不保存。'):tr('只收藏选中的这一段。它会以明文保存在此浏览器的本机存储中，其他能打开这个用户资料的人也可能看到。清理浏览数据或移动文件可能使它无法读取。');
+ confirmAction(native?tr('加入加密收藏？'):tr('留在这台设备的收藏夹？'),details,tr('确认收藏'),async()=>{
    try{
      const items=readKept();
-     if(items.some(x=>same(x,item))){renderKeeps();return toast('已经收藏了这一段')}
-     items.unshift({...item,time:Date.now()});await saveKept(items);toast('已收藏这一段');
-   }catch{toast('未保存。请检查本机存储权限或剩余空间')}
+     if(items.some(x=>same(x,item))){renderKeeps();return toast(tr('已经收藏了这一段'))}
+     items.unshift({...item,time:Date.now()});await saveKept(items);toast(tr('已收藏这一段'));
+   }catch{toast(tr('未保存。请检查本机存储权限或剩余空间'))}
  });
 }
 function renderKeeps(){
@@ -52,49 +52,49 @@ function renderKeeps(){
  $('lockShelf').hidden=!native||locked;
  if(locked){
    const card=el('div','blank');
-   card.append(el('h3','','本机加密收藏'),el('p','muted','用口令打开，退出应用后会自动锁上。'),button('打开收藏夹',()=>unlockShelf(),'primary'));
+   card.append(el('h3','',tr('本机加密收藏')),el('p','muted',tr('用口令打开，退出应用后会自动锁上。')),button(tr('打开收藏夹'),()=>unlockShelf(),'primary'));
    list.append(card);
-   $('archiveHint').textContent=windows?'保存在当前浏览器 · 移动文件前请备份':android?'本机加密 · 卸载前请导出备份':'收藏保存在这台 Mac 上 · 不自动同步';
+   $('archiveHint').textContent=windows?tr('保存在当前浏览器 · 移动文件前请备份'):android?tr('本机加密 · 卸载前请导出备份'):tr('收藏保存在这台 Mac 上 · 不自动同步');
    for(const {save} of log){
-     save.textContent='收藏';save.disabled=false;save.classList.remove('saved');
+     save.textContent=tr('收藏');save.disabled=false;save.classList.remove('saved');
    }
    return;
  }
  let items=[];
  try{items=readKept()}
  catch{
-   list.append(el('p','blank','当前无法读取本机收藏，已停止写入。请使用原来的浏览器和文件位置。'));
-   $('archiveHint').textContent='不会覆盖原来的记录。';$('backup').disabled=true;
+   list.append(el('p','blank',tr('当前无法读取本机收藏，已停止写入。请使用原来的浏览器和文件位置。')));
+   $('archiveHint').textContent=tr('不会覆盖原来的记录。');$('backup').disabled=true;
    return;
  }
  for(const entry of log){
    const found=items.some(x=>same(x,{kind:labelOf(entry.type),text:entry.text}));
-   entry.save.textContent=found?'已收藏':'收藏';entry.save.disabled=found;entry.save.classList.toggle('saved',found);
+   entry.save.textContent=found?tr('已收藏'):tr('收藏');entry.save.disabled=found;entry.save.classList.toggle('saved',found);
  }
  draftStatus(items.some(r=>r.kind==='未寄信'&&r.text===letterText()));
  $('backup').disabled=!items.length;
- $('archiveHint').textContent=items.length+(native?' 条 · 本机加密存放，退出后锁上':' 条 · 仅本机明文存放，备份文件单独加密');
+ $('archiveHint').textContent=items.length+(native?tr(' 条 · 本机加密存放，退出后锁上'):tr(' 条 · 仅本机明文存放，备份文件单独加密'));
  const query=$('query').value.trim().toLowerCase();
  const category=$('kindFilter').value,daySelected=$('dayFilter').value;
  const filtered=items.filter(r=>
-    (r.text+' '+r.kind+' '+(r.tag||'')).toLowerCase().includes(query)
+    (r.text+' '+tr(r.kind)+' '+(r.tag||'')).toLowerCase().includes(query)
     &&(!category||category===r.kind)&&(!daySelected||localDay(r.time)===daySelected));
  for(const record of filtered){
    const row=el('article','kept'),meta=el('div','between'),tools=el('div','tools');
-   const day=new Date(record.time).toLocaleDateString('zh-CN');
-   meta.append(el('span','tiny',record.kind+' · '+day));
+   const day=new Date(record.time).toLocaleDateString(english?'en':'zh-CN');
+   meta.append(el('span','tiny',tr(record.kind)+' · '+day));
    if(record.tag)meta.append(el('span','tag',record.tag));
-   tools.append(button('复制',()=>copyText(record.text)),button(record.tag?'改标签':'加标签',()=>tagKept(record),'textBtn tagNote'));
-   if(record.kind==='未寄信')tools.append(button('继续写',()=>continueLetter(record),'textBtn resumeLetter'));
-   tools.append(button('移除',()=>{
-     confirmAction('从收藏中移除？','只移除这一条。30 秒内可撤销最近一次移除，锁定或退出后失效，已经导出的备份不受影响。','移除这条',async()=>{
-        try{await saveKept(readKept().filter(a=>!(same(a,record)&&a.time===record.time)));offerUndo(record);toast('已移除，30 秒内可撤销')}
-        catch{toast('未能移除。原记录保留')}
+   tools.append(button(tr('复制'),()=>copyText(record.text)),button(record.tag?tr('改标签'):tr('加标签'),()=>tagKept(record),'textBtn tagNote'));
+   if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
+   tools.append(button(tr('移除'),()=>{
+     confirmAction(tr('从收藏中移除？'),tr('只移除这一条。30 秒内可撤销最近一次移除，锁定或退出后失效，已经导出的备份不受影响。'),tr('移除这条'),async()=>{
+        try{await saveKept(readKept().filter(a=>!(same(a,record)&&a.time===record.time)));offerUndo(record);toast(tr('已移除，30 秒内可撤销'))}
+        catch{toast(tr('未能移除。原记录保留'))}
      },true);
    },'textBtn deleteNote'));
    row.append(meta,el('div','body',record.text),tools);list.append(row);
  }
- if(!list.children.length)list.append(el('p','blank',(query||category||daySelected)?'没有符合条件的收藏。':'遇到想留下的文字，点旁边的「收藏」就好。'));
+ if(!list.children.length)list.append(el('p','blank',(query||category||daySelected)?tr('没有符合条件的收藏。'):tr('遇到想留下的文字，点旁边的「收藏」就好。')));
 }
 function localDay(epoch){
  const d=new Date(epoch);
@@ -102,32 +102,32 @@ function localDay(epoch){
 }
 function tagKept(r){
  const field=el('input');field.type='text';field.maxLength=32;field.autocomplete='off';field.spellcheck=false;
- field.setAttribute('aria-label','给这条收藏加标签');field.placeholder='比如  散步、想记得的话';field.value=r.tag||'';
- modal('给这一条加个标签','标签会和这条收藏一起保存在本机、随备份导出。留空就能移除标签。',field);
- const save=button('保存标签',async()=>{
+ field.setAttribute('aria-label',tr('给这条收藏加标签'));field.placeholder=tr('比如  散步、想记得的话');field.value=r.tag||'';
+ modal(tr('给这一条加个标签'),tr('标签会和这条收藏一起保存在本机、随备份导出。留空就能移除标签。'),field);
+ const save=button(tr('保存标签'),async()=>{
     save.disabled=true;
     try{
      const a=readKept(),target=a.find(x=>x.time===r.time&&same(x,r));
      if(!target)throw Error('moved');
      const text=field.value.trim();
      if(text)target.tag=text;else delete target.tag;
-     await saveKept(a);if(save.isConnected)dismiss();toast(text?'已保存标签':'已移除标签');
-    }catch{if(save.isConnected)dismiss();toast('未能更新，请重新打开收藏夹后再试')}
+     await saveKept(a);if(save.isConnected)dismiss();toast(text?tr('已保存标签'):tr('已移除标签'));
+    }catch{if(save.isConnected)dismiss();toast(tr('未能更新，请重新打开收藏夹后再试'))}
  },'primary');
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save.click()}};
- bottom(button('取消',dismiss),save);field.focus();
+ bottom(button(tr('取消'),dismiss),save);field.focus();
 }
 function continueLetter(r){
- const intro=r.text.match(/^给 ([^\r\n]{1,64})\n\n/);
+ const intro=r.text.match(/^(?:给|To) ([^\r\n]{1,64})\n\n/);
  const split=intro&&(r.addr===intro[1].length||(r.addr===undefined&&r.text.length>letter.maxLength));
  const name=split?intro[1]:'',body=split?r.text.slice(intro[0].length):r.text;
- if(body.length>letter.maxLength)return toast('这条收藏太长，无法完整放进信纸。可以用复制保留全文。');
+ if(body.length>letter.maxLength)return toast(tr('这条收藏太长，无法完整放进信纸。可以用复制保留全文。'));
  const reopen=()=>{
    stopDraft();to.value=name;letter.value=body;chooseLetter('self');letterChanged();draftStatus(true);
    page('write');letter.focus();letter.setSelectionRange(body.length,body.length);
  };
  if((letter.value||to.value)&&letterText()!==r.text)
-    confirmAction('替换信纸上的草稿？','将暂停加密暂存。目前未保存的改动会丢失。收藏里的原件会保留。','替换草稿',reopen,true);
+    confirmAction(tr('替换信纸上的草稿？'),tr('将暂停加密暂存。目前未保存的改动会丢失。收藏里的原件会保留。'),tr('替换草稿'),reopen,true);
  else reopen();
 }
 $('query').oninput=renderKeeps;
@@ -180,25 +180,25 @@ async function downloadBackup(data){
  });
  if(macHost)return nativeRequest('export',data);
  const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
- const link=el('a');link.href=url;link.download='留灯-'+new Date().toISOString().slice(0,10)+'.liudeng';
+ const link=el('a');link.href=url;link.download=tr('留灯-')+new Date().toISOString().slice(0,10)+'.liudeng';
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return 'pending';
 }
 function backupDialog(importing){
- if(!globalThis.crypto?.subtle)return toast('当前浏览器不支持本地加密，请在新版浏览器中打开');
+ if(!globalThis.crypto?.subtle)return toast(tr('当前浏览器不支持本地加密，请在新版浏览器中打开'));
  const field=placeholder=>{
    const e=el('input');e.placeholder=placeholder;e.setAttribute('aria-label',placeholder);
    e.type='password';e.autocomplete='new-password';e.maxLength=256;return e
  };
- const password=field('备份口令，至少 10 个字符'),again=field('再输入一次口令');
- const file=el('input');file.type='file';file.accept='.liudeng,application/octet-stream';file.setAttribute('aria-label','选择留灯备份');
+ const password=field(tr('备份口令，至少 10 个字符')),again=field(tr('再输入一次口令'));
+ const file=el('input');file.type='file';file.accept='.liudeng,application/octet-stream';file.setAttribute('aria-label',tr('选择留灯备份'));
  const hint=el('p','muted');hint.setAttribute('role','alert');
- if(importing)modal('导入留灯备份','选择由留灯导出的文件。解密后先显示数量，经你确认才合并。',file,password,hint);
- else modal('加密备份收藏','只导出收藏，草稿和对话不在其中。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。',password,again,hint);
- const go=button(importing?'读取备份':'导出加密文件',async()=>{
-   if(!password.value||(!importing&&password.value.length<10))return hint.textContent='请输入完整的备份口令。';
-   if(!importing&&password.value!==again.value)return hint.textContent='两次输入的口令不同。';
-   if(importing&&(!file.files[0]||file.files[0].size>2700000))return hint.textContent='请选择有效的留灯备份。';
-   go.disabled=true;hint.textContent=importing?'正在本机解密…':'正在本机加密…';
+ if(importing)modal(tr('导入留灯备份'),tr('选择由留灯导出的文件。解密后先显示数量，经你确认才合并。'),file,password,hint);
+ else modal(tr('加密备份收藏'),tr('只导出收藏，草稿和对话不在其中。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。'),password,again,hint);
+ const go=button(importing?tr('读取备份'):tr('导出加密文件'),async()=>{
+   if(!password.value||(!importing&&password.value.length<10))return hint.textContent=tr('请输入完整的备份口令。');
+   if(!importing&&password.value!==again.value)return hint.textContent=tr('两次输入的口令不同。');
+   if(importing&&(!file.files[0]||file.files[0].size>2700000))return hint.textContent=tr('请选择有效的留灯备份。');
+   go.disabled=true;hint.textContent=importing?tr('正在本机解密…'):tr('正在本机加密…');
    const active=()=>$('modal').open && go.isConnected;
    try{
      if(importing){
@@ -210,21 +210,21 @@ function backupDialog(importing){
          return {count:base.length-old,items:checked(base.sort((a,b)=>b.time-a.time))};
        };
        const count=join().count;
-       if(!count){dismiss();toast('没有新的收藏需要导入');return}
-       confirmAction('合并 '+count+' 条新收藏？','相同的收藏会跳过，现有内容会保留。'+(native?'导入后加入本机加密收藏。':'导入后以明文存放在本机。'),'合并收藏',async()=>{
-         try{await saveKept(join().items);toast('已合并收藏')}
-         catch{toast('未导入，原收藏保持不变')}
+       if(!count){dismiss();toast(tr('没有新的收藏需要导入'));return}
+       confirmAction(tr('合并 ')+count+tr(' 条新收藏？'),tr('相同的收藏会跳过，现有内容会保留。')+(native?tr('导入后加入本机加密收藏。'):tr('导入后以明文存放在本机。')),tr('合并收藏'),async()=>{
+         try{await saveKept(join().items);toast(tr('已合并收藏'))}
+         catch{toast(tr('未导入，原收藏保持不变'))}
        });
      } else {
        const data=await seal(readKept(),password.value);
        if(active()){
          const status=await downloadBackup(data);
-         if(active()){dismiss();toast(status==='saved'?'备份已保存':status==='cancel'?'已取消导出':'已请求保存，请检查下载位置')}
+         if(active()){dismiss();toast(status==='saved'?tr('备份已保存'):status==='cancel'?tr('已取消导出'):tr('已请求保存，请检查下载位置'))}
        }
      }
-   }catch{hint.textContent=importing?'未导入。请检查口令、文件和本机容量。':'导出失败。请检查浏览器是否允许本地存储和下载。'}
+   }catch{hint.textContent=importing?tr('未导入。请检查口令、文件和本机容量。'):tr('导出失败。请检查浏览器是否允许本地存储和下载。')}
    finally{go.disabled=false}
  },'primary');
- bottom(button('取消',dismiss),go);
+ bottom(button(tr('取消'),dismiss),go);
 }
 click('backup',()=>backupDialog(false));click('import',()=>backupDialog(true));

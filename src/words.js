@@ -1,6 +1,6 @@
 // Hand-written snippets. Keep the routing descriptive and local. It has no model,
 // contact list, account, network access or conversation history outside this tab.
-const used=new Map();
+const used=new WeakMap();
 function next(lines){
  const i=used.get(lines)||0;
  used.set(lines,(i+1)%lines.length);

@@ -5,12 +5,12 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
-    "": ".gitattributes .gitignore AGENTS.md dev.py README.md README.zh-CN.md CHANGELOG.md SECURITY.md 使用说明.md build.py",
+    "": ".gitattributes .gitignore AGENTS.md dev.py README.md README.zh-CN.md CHANGELOG.md SECURITY.md GUIDE.md 使用说明.md build.py",
     ".github/ISSUE_TEMPLATE": "bug_report.md",
-    "docs": "BUILD.md PRIVACY.md RELEASE.md 测试记录.md",
-    "docs/images": "night.png dawn.png snow.png",
+    "docs": "BUILD.md PRIVACY.md RELEASE.md TESTING.md 测试记录.md",
+    "docs/images": "night.png dawn.png snow.png en-night.png en-dawn.png en-snow.png",
     "scripts": "source.py",
-    "src": ("app.js options.js draft.js base.css index.html companionship.js keeps.js practice.js rest.js "
+    "src": ("language.js en.json app.js options.js draft.js base.css index.html companionship.js keeps.js practice.js rest.js "
             "room.py shelf.js views.py window.js windows.js words.js writing.js"),
     "android": "AndroidManifest.xml RoomActivity.java build.py",
     "android/res/drawable": "lamp.xml",
@@ -18,7 +18,7 @@ FILES = {
     "mac": "Icon.swift Info.plist Privacy.entitlements ShelfFile.swift Window.swift build.zsh dmg.zsh main.swift",
     "win": "README.txt Start.cmd build.py",
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
-    "tests": ("FileCheck.swift MacCheck.swift android.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
+    "tests": ("FileCheck.swift MacCheck.swift android.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
               "features.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
               "options.cjs smoke.cjs windows.cjs"),
 }

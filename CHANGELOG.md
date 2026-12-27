@@ -1,4 +1,23 @@
+# Changelog
+
+## 1.1.0 · Updated build
+
+- Switch between Simplified Chinese and English in Settings. New installations start in Chinese.
+- Choose online chat for continuous replies, or preview a single message with Ask API. Both are optional. The client rejects redirects, insecure addresses and responses containing the exact credential.
+- Android uses version code 2. The Mac bundle build is 3. The public version remains 1.1.0.
+- Includes local reply styles, an encrypted draft, undo for saved entries, portable backups, conversation practice, three landscapes and timed breaks.
+
+## 1.0
+
+The original offline page included the window illustration, unsent letters, manual saves and encrypted backups.
+
+---
+
 # 版本变化
+
+## 1.1.0 · 同版本更新
+
+- 新增独立联网聊天模式，支持会话内连续回答、停止等待和切回本地。
 
 ## 1.1.0 · 本地测试版
 

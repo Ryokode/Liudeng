@@ -1,3 +1,24 @@
+# Privacy and data
+
+The app starts in Chinese and offline. A local preference remembers the language. A conversation normally lasts until the window closes or reloads. A screen cover hides text without locking the collection. Operating systems, extensions, keyboards and clipboards may retain their own data.
+
+## External requests
+
+- Online chat sends a submitted message and up to six completed online exchanges. Ask API sends one message after a separate preview. Neither automatically reads saved entries, earlier offline messages or letters. The chosen service receives your IP address, model name and bearer credential. It may bill you and retain requests.
+- Use a trusted HTTPS endpoint with a short-lived, scoped credential, preferably through your own gateway. Keep long-lived provider keys on your server. Client-side software cannot hide a key from a compromised device, browser extensions or the selected provider.
+- The app uses the Authorization header, omits cookies, refuses redirects and suppresses replies containing the exact key. This cannot detect every encoded or partial disclosure. Keys are excluded from app storage and backups. Disconnecting releases the chat configuration. A cancelled request may already have reached the provider.
+- No shared provider key is shipped. Do not put a secret in the URL, model name or ordinary message text. See [API key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety).
+
+## Local data
+
+Mac uses an app container. Android uses private WebView storage. Windows uses browser storage. Collections on these three platforms are encrypted with a passphrase. **Standalone HTML collections are plaintext.** All platforms support encrypted exports. One optional draft uses its own passphrase and stays outside collection exports. Back up before uninstalling, moving files or clearing data. Passphrases cannot be recovered.
+
+The liudeng-1 envelope uses PBKDF2-SHA-256 with 600,000 iterations, a random 16-byte salt and AES-GCM with a fresh 12-byte IV. Restore previews new entries before merging. Removal can be undone for the latest item for 30 seconds, until locking or quitting. Other copies, filesystem snapshots and cloud folders are outside the app’s control.
+
+Android uses system authentication for optional app lock and the system file picker for backups. No fingerprint data enters the app. Local replies cannot monitor your safety or summon help.
+
+---
+
 # 隐私与数据
 
 ## 默认行为
@@ -7,6 +28,8 @@
 默认情况下，本次对话、未收藏的信、草稿和偏好只放在当前窗口。启用加密收藏时会建立空的加密容器。此后只有确认收藏、添加或调整标签、确认移除和确认导入等操作会修改收藏。开启加密暂存后，信纸编辑会更新独立副本。操作系统和浏览器仍可能管理自己的缓存、窗口快照和故障日志。
 
 ## 可选的外部请求
+
+「联网模型」默认关闭。启用后每次提交会直接发送当前输入、模型名、授权密钥和本次联网最近 6 轮成功的问答。不会自动附加启用前的对话、信纸或收藏。密钥只在当前会话内使用，切回本地、清空对话、更换配置或退出会清除旧配置。停止等待无法撤回请求。服务商可能保留内容并收费。
 
 「问 API」初始关闭。开启本身不会发出请求。每次确认后，所选外部服务会收到模型名、一条用户消息、授权密钥和常规网络信息（包括 IP）。留灯不主动保存密钥，也不跟随重定向。地址和模型仅在当前窗口临时保留，关闭入口会清除。回复作为纯文本显示，可手动收藏。取消等待不能撤销已经发出的请求。服务商的计费、保存与删除规则由其决定。请使用可信来源的应用、可信服务和单独限额的临时密钥，留意浏览器扩展及密码管理器。勿向他人提供含密钥的截图或日志。
 

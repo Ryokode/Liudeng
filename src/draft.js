@@ -2,17 +2,17 @@
 const draftKey='liudeng.draft.1.'+document.documentElement.dataset.host;
 let draftBusy=false,draftTimer;
 function stopDraft(){
- clearTimeout(draftTimer);draftSession=null;$('draft').textContent='加密草稿';
+ clearTimeout(draftTimer);draftSession=null;$('draft').textContent=tr('加密草稿');
 }
 function queueDraft(){
  if(!draftSession)return;
- $('draft').textContent='待加密…';
+ $('draft').textContent=tr('待加密…');
  clearTimeout(draftTimer);draftTimer=setTimeout(()=>writeDraft(false),550);
 }
 async function writeDraft(clear){
  const session=draftSession;if(!session)return;
  if(draftBusy){if(!clear)queueDraft();return}
- clearTimeout(draftTimer);draftBusy=true;
+ clearTimeout(draftTimer);draftTimer=null;draftBusy=true;
  const records=clear?[]:[{kind:letterType,text:'>'+letter.value,time:Date.now()},{kind:'to',text:'>'+to.value,time:Date.now()}];
  try{
    const box=await sealWithKey(records,session.key,session.salt);
@@ -27,25 +27,25 @@ async function writeDraft(clear){
    }
    session.raw=box;
    if(session!==draftSession)return;
-   if(clear){stopDraft();toast('已清除加密副本，信纸保留')}
-   else if(records[0].text==='>'+letter.value&&records[1].text==='>'+to.value)$('draft').textContent='已加密暂存';
- }catch{stopDraft();toast('暂存失败，已停止。请检查存储空间或其他窗口。')}
+   if(clear){stopDraft();toast(tr('已清除加密副本，信纸保留'))}
+   else if(records[0].text==='>'+letter.value&&records[1].text==='>'+to.value)$('draft').textContent=tr('已加密暂存');
+ }catch{stopDraft();toast(tr('暂存失败，已停止。请检查存储空间或其他窗口。'))}
  finally{draftBusy=false}
 }
 click('draft',async()=>{
- if(draftBusy)return toast('正在写入，请稍后再试');
+ if(draftBusy)return toast(tr('正在写入，请稍后再试'));
  if(draftSession){
-   modal('加密草稿','暂停会保留上次写入的副本。清除副本不会清空信纸。');
-   bottom(button('暂停暂存',()=>{dismiss();stopDraft()}),button('清除加密副本',()=>confirmAction('删除加密草稿？','当前信纸保留。删除无法撤销。','删除',()=>writeDraft(true),true),'primary danger'));
+   modal(tr('加密草稿'),tr('暂停会保留上次写入的副本。清除副本不会清空信纸。'));
+   bottom(button(tr('暂停暂存'),()=>{dismiss();stopDraft()}),button(tr('清除加密副本'),()=>confirmAction(tr('删除加密草稿？'),tr('当前信纸保留。删除无法撤销。'),tr('删除'),()=>writeDraft(true),true),'primary danger'));
    return;
  }
  let raw;
  try{raw=macHost?await nativeRequest('draftRead'):localStorage.getItem(draftKey)||''}
- catch{return toast('无法读取草稿，未覆盖原内容')}
- const pass=field('草稿口令，至少 10 个字符','password'),again=field('再次输入口令','password'),hint=el('p','muted');
- modal(raw?'解锁加密草稿':'开启加密暂存','清除副本后保留口令。仅暂存这一封信，编辑会覆盖上一版。退出后需重新解锁。独立口令无法找回，草稿不随收藏备份。',pass,...(raw?[]:[again]),hint);
- const go=button(raw?'解锁':'开始暂存',async()=>{
-   if(pass.value.length<10||(!raw&&pass.value!==again.value))return hint.textContent='请检查口令长度和两次输入。';
+ catch{return toast(tr('无法读取草稿，未覆盖原内容'))}
+ const pass=field(tr('草稿口令，至少 10 个字符'),'password'),again=field(tr('再次输入口令'),'password'),hint=el('p','muted');
+ modal(raw?tr('解锁加密草稿'):tr('开启加密暂存'),tr('清除副本后保留口令。仅暂存这一封信，编辑会覆盖上一版。退出后需重新解锁。独立口令无法找回，草稿不随收藏备份。'),pass,...(raw?[]:[again]),hint);
+ const go=button(raw?tr('解锁'):tr('开始暂存'),async()=>{
+   if(pass.value.length<10||(!raw&&pass.value!==again.value))return hint.textContent=tr('请检查口令长度和两次输入。');
    go.disabled=true;
    try{
      const salt=crypto.getRandomValues(new Uint8Array(16));
@@ -59,12 +59,12 @@ click('draft',async()=>{
        draftSession={key:session.key,salt:session.salt,raw};writeDraft(false);
      };
      if(!body)return start(false);
-     modal('恢复这封信？',el('p','copy',name.text.slice(1)+'\n'+body.text.slice(1)),'恢复会替换当前信纸，并继续加密暂存。');
-     bottom(button('取消',dismiss),button('清除副本',()=>confirmAction('删除加密草稿？','操作无法撤销。当前信纸保留。','删除',()=>{
+     modal(tr('恢复这封信？'),el('p','copy',name.text.slice(1)+'\n'+body.text.slice(1)),tr('恢复会替换当前信纸，并继续加密暂存。'));
+     bottom(button(tr('取消'),dismiss),button(tr('清除副本'),()=>confirmAction(tr('删除加密草稿？'),tr('操作无法撤销。当前信纸保留。'),tr('删除'),()=>{
        draftSession={key:session.key,salt:session.salt,raw};writeDraft(true);
-     },true)),button('替换并恢复',()=>start(true),'primary'));
-   }catch{hint.textContent='请检查口令、草稿文件和浏览器加密支持。'}
+     },true)),button(tr('替换并恢复'),()=>start(true),'primary'));
+   }catch{hint.textContent=tr('请检查口令、草稿文件和浏览器加密支持。')}
    finally{go.disabled=false}
  },'primary');
- bottom(button('取消',dismiss),go);
+ bottom(button(tr('取消'),dismiss),go);
 });

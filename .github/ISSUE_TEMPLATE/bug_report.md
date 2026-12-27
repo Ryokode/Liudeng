@@ -1,9 +1,21 @@
 ---
-name: 使用问题
-about: 使用虚构文字说明怎样复现
+name: Bug report · 使用问题
+about: Reproduce with fictional data only · 使用虚构文字说明怎样复现
 title: ""
 labels: ""
 assignees: ""
+---
+
+Remove secrets and personal data. Report security concerns privately following SECURITY.md.
+
+## Environment
+
+Version, platform, architecture, browser or WebView, and language.
+
+## Steps to reproduce
+
+Use fictional text only. Include the expected and actual results.
+
 ---
 
 写之前请删除真实对话、用户路径、口令、备份和个人信息。涉及安全或隐私的内容请先阅读 SECURITY.md。

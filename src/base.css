@@ -228,3 +228,23 @@ html.roomNight .entry.picked .bubble{background:#554126;color:#ffebbb}
 html.roomNight .letterActions .textBtn{color:#c9ddff}
 html[data-host=android] .letterActions{row-gap:12px}
 html[data-host=android] .letter textarea{font-size:var(--reading)}
+.ioStrip{flex-wrap:wrap}
+#ioNote,#infoText{overflow-wrap:anywhere;min-width:0}
+#online[aria-pressed=true]{background:#285e59;color:white}
+html:lang(en) .choices{gap:5px}
+html:lang(en) .choice{font-size:13px;overflow-wrap:anywhere}
+html:lang(en) .sceneMenu{gap:4px}
+html:lang(en) .actions,html:lang(en) .letterState,html:lang(en) .controls{flex-wrap:wrap}
+html:lang(en) .textSizes{flex-wrap:wrap}
+html:lang(en) #content label{flex-wrap:wrap}
+html:lang(en) #content label>span{flex:1}
+@media(max-width:480px){
+ html:lang(en) .brand{font-size:15px;left:3%}
+ html:lang(en) .sceneMenu{right:3%}
+ html:lang(en) .sceneMenu .sceneButton:not(#focus){padding-inline:7px}
+ html:lang(en) nav{gap:10px}
+ html:lang(en) .ioStrip>span{font-size:11px}
+ html:lang(en) .letterState{flex-direction:column}
+ html:lang(en) .choice{font-size:12px}
+ html:lang(en) .actions .textBtn{font-size:12px}
+}
