@@ -5,7 +5,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
-    "": ".gitattributes .gitignore README.md CHANGELOG.md SECURITY.md 使用说明.md build.py",
+    "": ".gitattributes .gitignore README.md README.zh-CN.md CHANGELOG.md SECURITY.md 使用说明.md build.py",
     ".github/ISSUE_TEMPLATE": "bug_report.md",
     "docs": "BUILD.md PRIVACY.md RELEASE.md 测试记录.md",
     "docs/images": "night.png dawn.png snow.png",

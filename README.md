@@ -1,54 +1,60 @@
-# 留灯 · Liudeng
+# Liudeng · 留灯
 
-一个可以离线打开的小房间。你可以记下一件想分享的小事、给自己写一封不必寄出的信，或者让窗外下几分钟雪。
+**English** · [简体中文](README.zh-CN.md) · [Download v1.1.0](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0)
 
-![留灯的雨夜窗边。左侧是灯光和睡着的小猫，右侧可选择只写或接收预写短句。](docs/images/night.png)
+A quiet room you can open offline. Write down something you wanted to share, leave a letter unsent, or watch the snow fall for a few minutes.
 
-**留灯默认离线，使用本地短句无需账号或 API。** 默认回应来自本地预写文本，按你选择的模式和少量关键词匹配。它可能接错话，不判断心理状态，也无法监测安全或呼叫援助。只想写几句时，直接选「只写」。
+![A sleeping cat and a warm lamp by a rainy window, beside a writing space.](docs/images/night.png)
 
-也可以在设置里打开「问 API」，为单条文字请求外部回复。需自备可信的 HTTPS Chat Completions 接口、模型名和密钥。每次发送前都能预览，服务商可能保存内容或收费。详见[使用手册](使用说明.md)。
+**The app interface and local replies are in Simplified Chinese.** You can use Liudeng offline without an account or an API key. Local replies come from a collection of handwritten lines selected by topic and a few keywords. They can miss the point. Choose **只写** to write without a reply. Liudeng cannot assess your mental health, monitor your safety, or call for help.
 
-## 选择入口
+For an optional external reply, enable **问 API** in Settings. Supply a trusted HTTPS Chat Completions endpoint, model name, and key. You can preview the selected message before each request. The provider may retain content or charge for usage.
 
-| 环境 | 运行方式 | 已收藏的文字 |
+## Choose a download
+
+Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0) and expand **Assets**. The standalone HTML file is the quickest way to try the room.
+
+| Platform | How to start | Saved entries |
 | --- | --- | --- |
-| Android 10 及以上 | 安装 Liudeng-Android-v1.1.0.apk，需较新的系统 WebView | 口令加密，保存在应用私有 WebView 存储 |
-| Apple 芯片 Mac | 打开留灯应用。可用 ZIP 或只读 DMG 分发 | 口令加密，保存在应用容器 |
-| Windows x64 / ARM64 | 解压对应的便携包，双击 Liudeng.exe，也可直接打开同目录的 Liudeng.html | 口令加密，保存在所用浏览器的本机存储 |
-| 独立 HTML | 用现代浏览器打开留灯.html | 仅在确认后以**明文**写入当前浏览器的本机存储 |
+| Android 10+ | Install the universal APK. Use an up-to-date Android System WebView. | Passphrase-encrypted in the app’s private WebView storage |
+| Apple silicon Mac | Open the DMG or extract the Mac ZIP, then open 留灯.app. | Passphrase-encrypted in the app container |
+| Windows x64 / ARM64 | Extract the matching ZIP and open Liudeng.exe. The portable ZIP without an EXE opens via Liudeng.html. | Passphrase-encrypted in the browser’s local storage |
+| Standalone HTML | Download the HTML file and open it in a modern browser. | **Plaintext** in local browser storage after confirmation |
 
-当前版本为 **1.1.0 本地测试版**。Android 通用 APK 已在 Android 15 ARM64 模拟器验证，仍待真机测试。Mac 包使用临时签名，未经 Apple 公证。Windows 启动器未经发布者签名，已交叉编译，尚未在真实 Windows 系统上验收。遇到系统安全提示时，可以使用独立 HTML，无需降低系统防护。
+**v1.1.0 is a test build.** Android was tested on an Android 15 ARM64 emulator. Physical phones and the Windows launchers still need device testing. The Windows launchers are unsigned. The Mac build is ad hoc signed and has not been notarized by Apple. If your system blocks an app, try the standalone HTML file and keep your security settings enabled.
 
-如果下载的是源码，运行下方命令即可生成网页。使用 Python 3 标准库即可完成构建。
+## Spend a few minutes in the room
+
+- **Write (此刻).** Switch between writing only and local replies (短句). Enter starts a new line. Cmd/Ctrl + Enter adds your text to the room. Choose one of six reply styles in Settings. If a line feels off, use 没说到点上 to replace it, remove it, or pause replies.
+- **Take a break (小歇).** Pet the cat, pick a note, read a short story, or set a timer for 1–60 minutes. Rain fades out if you turned it on. There is no alarm or automatic reminder.
+- **Unsent letters (未寄信).** Start with a prompt or practice opening and ending a conversation in fictional situations. The app never reads contacts or sends messages to them. You can protect one draft with a separate passphrase. Drafts are excluded from collection backups.
+- **Collection (收藏夹).** Search, tag, filter by date, or continue a saved letter while keeping the original. You have 30 seconds to undo the latest removal.
+- **Continue elsewhere (接着聊).** Review what to copy. Only your last message is selected by default. Drafts, saved entries, notes, and local replies are excluded.
+
+| Morning by the sea | A snowy night |
+| --- | --- |
+| ![A lighthouse and sailboats in the morning light](docs/images/dawn.png) | ![A lit cabin below snowy mountains](docs/images/snow.png) |
+
+## Before you leave
+
+Conversations and unsaved letters normally disappear when you close or reload the window. Esc covers the screen, but anyone can uncover it. Use 锁上 to lock the encrypted collection on Android, Mac, and Windows. Keep your passphrases safe. They cannot be recovered.
+
+Collections do not sync automatically. Before changing devices, browsers, file locations, or versions, export an encrypted backup and check that you can restore it. Keep the old copy until you finish checking.
+
+## Build from source
+
+The web build uses only the Python 3 standard library. Run this from the repository root and open `out/留灯.html`.
 
 ```sh
 python3 -B build.py
 ```
 
-打开生成的 `out/留灯.html`。Windows 用户也可以在仓库根目录运行 `py -3 -B win/build.py`，然后打开 `out/Windows/Liudeng.html`。安卓构建请运行 `python3 -B android/build.py`，先安装下文构建说明列出的 SDK。详细步骤见[构建与测试](docs/BUILD.md)。
+On Windows, run `py -3 -B win/build.py` and open `out/Windows/Liudeng.html`. For Android, install the SDK packages listed in the build guide, then run `python3 -B android/build.py`. Keep signing files outside the repository.
 
-## 一小段时间怎么用
+## Documentation in Chinese
 
-- **此刻**可以切换「只写」和「短句」。按回车换行，用 ⌘ / Ctrl 加回车放下这段文字。设置里可选六种短句风格。点「没说到点上」可以换一句、移除这一句或暂停回应。
-- **不想打字**时可以摸摸窗边的小猫，挑一句字条，读一个小故事。点「小歇」选 1 到 60 分钟，已开启的雨声会在结束前渐弱。不会主动开声音、响铃或安排下一次提醒。
-- **未寄信**可选择独立口令加密暂存一封信，草稿不随收藏导出。也可以找一句开头，也能在「想打个招呼」里练习开口和收尾。场景与反馈都是虚构示例，留灯不读取联系人或发送消息。
-- **收藏夹**支持搜索、标签、日期筛选、继续写信和加密备份。移除后 30 秒内可撤销最近一次操作。打开原件继续写时，收藏的旧版本仍会保留。
-- **接着聊**只准备一段由你决定是否复制的文字。默认选中你最后写下的一句，不会自动带上草稿、收藏、字条或本地回应。
+[User guide](使用说明.md) · [Privacy](docs/PRIVACY.md) · [Build and test](docs/BUILD.md) · [Test coverage](docs/测试记录.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Release checklist](docs/RELEASE.md)
 
-| 晨光海边 | 雪夜小屋 |
-| --- | --- |
-| ![晨光下的灯塔、海面与帆船](docs/images/dawn.png) | ![雪山前亮灯的小木屋](docs/images/snow.png) |
+## License
 
-## 离开之前
-
-对话和未收藏的信默认只留在当前窗口，退出或重载后不会由留灯自动恢复。按 Esc 可以遮挡画面，任何人都能点开。Android、Mac 和 Windows 便携版可另外在收藏夹点「锁上」。口令请自行妥善保管。
-
-不同版本的收藏不会自动同步。更换设备、浏览器、文件位置或版本前，先导出加密备份，核实能恢复后再处理旧副本。详见[隐私与数据](docs/PRIVACY.md)。
-
-## 项目资料
-
-[使用手册](使用说明.md) · [构建与测试](docs/BUILD.md) · [测试范围](docs/测试记录.md) · [版本变化](CHANGELOG.md) · [安全反馈](SECURITY.md) · [发布前核对](docs/RELEASE.md)
-
-## 许可状态
-
-本项目尚未选定开源许可证。维护者应在对外发布前确认代码、文案和插画的授权范围。Windows 启动器包单独附带构建所用 Go 运行库的许可文本。
+No open-source license has been selected. Windows launcher packages include the Go runtime license separately.
