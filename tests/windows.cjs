@@ -19,7 +19,11 @@ run(async({load,ev,wait,shot})=>{
  await hit('[data-page=keeps]');await hit('#list .primary');await until('!!document.querySelector("#content input[type=password]")');
  await enter();await ok();await until('!!document.querySelector(".kept .body")');
  assert.equal(await ev('document.querySelector(".kept .body").textContent'),'Windows 便签 🐈');
- await ev('const realNow=Date.now;Date.now=()=>realNow()+901000;window.dispatchEvent(new Event("focus"));Date.now=realNow');
+ await hit('#settings');
+ await ev('lockDelay.value="1";lockDelay.onchange();reminderDays.value="7";reminderDays.onchange()');
+ await hit('[data-page=keeps]');
+ assert.ok(await ev('organize.textContent.includes("备份")'));
+ await ev('const realNow=Date.now;Date.now=()=>realNow()+61000;window.dispatchEvent(new Event("focus"));Date.now=realNow');
  await until('!document.querySelector(".kept")');
  await hit('#list .primary');await until('!!document.querySelector("#content input[type=password]")');
  await enter();await ok();await until('!!document.querySelector(".kept")');
@@ -32,6 +36,7 @@ run(async({load,ev,wait,shot})=>{
  assert.ok(!snapshot.includes('fictional snapshot')&&!snapshot.includes(pass));
  await load('out/Windows/Liudeng.html');
  assert.equal(await ev('message.value'),'');
+ await hit('#settings');assert.deepEqual(await ev('[lockDelay.value,reminderDays.value]'),['1','7']);await hit('[data-page=now]');
  await hit('#noteDraft');
  await ev('document.querySelector("#content input").value="fictional-wrong"');await ok();
  await until('!!document.querySelector("#content [role=alert]").textContent');

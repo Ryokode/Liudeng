@@ -17,6 +17,9 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     }
     private var english: Bool { UserDefaults.standard.bool(forKey:"RoomEnglish") }
     private func tr(_ zh:String,_ en:String)->String { english ? en : zh }
+    private func validBackupOptions(_ value:String) -> Bool {
+        value.utf8.count <= 40 && value.range(of:#"^(1|5|15|30|60)\|(0|7|30)\|[0-9]{1,13}\|[0-9]{1,13}\z"#,options:.regularExpression) != nil
+    }
     private var ready=false
     private var quitting=false
     private var permitQuit=false
@@ -47,6 +50,9 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         #endif
         let config=WKWebViewConfiguration()
         config.userContentController.addUserScript(WKUserScript(source:"window.ldEnglish="+(english ? "true":"false"),injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        if let options=UserDefaults.standard.string(forKey:"BackupOptions1"), validBackupOptions(options){
+            config.userContentController.addUserScript(WKUserScript(source:"window.ldBackupOptions='\(options)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        }
         if let look=UserDefaults.standard.string(forKey:"RoomLook1"), validLook(look){
             config.userContentController.addUserScript(WKUserScript(source:"window.ldLook='\(look)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
         }
@@ -144,6 +150,10 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         }
         do {
             switch action {
+            case "backupOptions":
+                guard validBackupOptions(box) else {throw ShelfFailure.malformed}
+                UserDefaults.standard.set(box,forKey:"BackupOptions1")
+                replyHandler("saved",nil)
             case "look":
                 guard validLook(box) else {throw ShelfFailure.malformed}
                 UserDefaults.standard.set(box,forKey:"RoomLook1")

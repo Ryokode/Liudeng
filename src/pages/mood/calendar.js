@@ -49,6 +49,7 @@ click('checkIn',()=>requestMood(localDay(Date.now()),null));
 click('moodLock',closeShelf);
 function openDay(day){selectedDay=day;page('calendar')}
 function refreshLibrary(){
+ if(current==='preferences')renderSettings();
  renderKeeps();
  if(current==='calendar')renderCalendar();
 }

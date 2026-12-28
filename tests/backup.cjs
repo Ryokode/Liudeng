@@ -67,6 +67,7 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    const exported=JSON.parse(Buffer.concat([unpack.update(payload.subarray(0,-16)),unpack.final()]));
    assert.equal(exported.length,401);assert.ok(!exported.some(r=>r.expires||r.text==='fixture-0!'));
    await hit('[data-view-key=bin]');await hit('.deleteNote');await ok();await waitFor('!document.querySelector(".kept")');
+   await hit('#settings');assert.ok(await ev('preferences.textContent.includes("已请求导出")&&preferences.textContent.includes("尚未确认")'));
    assert.deepEqual(errors,[]);
    console.log('OK two exports, local browser download, different files, incorrect password, invalid backup, confirmed merge, exact Unicode, deduplication');
  }finally{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})}

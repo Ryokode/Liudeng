@@ -40,6 +40,7 @@ function renderKeeps(){
  }
  draftStatus(items.some(r=>!r.expires&&r.kind==='未寄信'&&r.text===letterText()));
  $('backup').disabled=!items.some(r=>!r.expires);
+ if(backupDue()&&items.some(r=>!r.expires))$('organize').append(el('small','',english?'Time for a local backup.':'可以备份一次本机收藏了。'));
  const selected=new Set();
  const syncSelection=organizeSaved(items,selected);
  $('archiveHint').textContent=items.length+' / '+countMax+tr(' 条 · 本机加密存放，退出后锁上');

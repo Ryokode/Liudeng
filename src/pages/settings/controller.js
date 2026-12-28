@@ -140,7 +140,7 @@ function renderSettings(){
    lock.id='appLock';privacy.append(lock);
  }
  const archive=button(english?'Saved items & encrypted backups':'管理收藏与加密备份',()=>page('keeps'),'secondary');
- privacy.append(archive,el('p','preferenceHint',english?'Saved items and moods lock after 15 idle minutes unless editing. They share one passphrase. Drafts are separate. Back up before moving or uninstalling.':'心情与收藏共用口令，闲置 15 分钟后锁定，编辑中暂缓。草稿单独加密。迁移或卸载前请先备份。'));
+ privacy.append(archive,el('p','preferenceHint',english?'Saved items and moods lock when idle unless editing. They share one passphrase. Drafts are separate. Back up before moving or uninstalling.':'心情与收藏共用口令，闲置后锁定，编辑中暂缓。草稿单独加密。迁移或卸载前请先备份。'));
  const model=button(onlineChat?tr('联网模型 · 更换或断开'):tr('配置联网聊天模型'),configureChat,'secondary');
  model.id='modelSetup';
  const online=settingsCard('cloud',english?'Online services':'联网服务',model,
@@ -151,6 +151,6 @@ function renderSettings(){
    el('p','preferenceHint',tr('留灯是一页离线文字工具。短句和故事是预先写好的，按关键词和选项展示，有时会答非所问。「问 API」可单次连接自选服务，可能收费。')),
    el('p','preferenceHint',english?'Language and appearance stay on this device. Reply, sound and cover settings last for this session. Covering the screen does not lock saved items.':'语言和外观保存在本机。回应、声音与自动遮挡设置仅本次有效。遮挡画面不会锁定收藏。'),
    el('p','preferenceHint',ios?tr('回车换行，点「放在这里」提交。'):android?tr('回车换行，点「放在这里」提交。系统返回键可退出窗景。'):(windows?tr('快捷键  Ctrl'):tr('快捷键  ⌘ / Ctrl'))+tr(' + 回车放下文字，回车换行。按 Esc 遮住文字，只看窗景时按 Esc 返回。')));
- panel.replaceChildren(appearanceCard,room,reading,local,privacy,online,about);
+ panel.replaceChildren(appearanceCard,room,reading,local,privacy,backupCenter(),online,about);
  if(android)window.roomLockChanged();
 }

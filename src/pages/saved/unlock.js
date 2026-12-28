@@ -69,10 +69,11 @@ async function unlockShelf(then){
 click('lockShelf',()=>{closeShelf();if(!shelf)toast(tr('收藏已锁上。当前对话和草稿仍在。'))});
 
 // Check the deadline on resume too, as WebViews can suspend timers.
-const idleLimit=15*60*1000;
+
 let idleTask,idleDeadline=0;
 function resetIdleLock(){
  if(!shelf)return;
+ const idleLimit=lockMinutes*60000;
  idleDeadline=Date.now()+idleLimit;
  clearTimeout(idleTask);
  idleTask=setTimeout(checkIdleLock,idleLimit);
@@ -89,7 +90,7 @@ function checkIdleLock(){
    return;
  }
  closeShelf();
- toast(english?'Saved items locked after 15 minutes of inactivity.':'已闲置 15 分钟，收藏和心情已锁上。');
+ toast(english?'Saved items locked after inactivity.':'闲置超时，收藏和心情已锁上。');
 }
 for(const event of ['pointerdown','keydown','input','wheel','touchmove']){
  document.addEventListener(event,()=>{
