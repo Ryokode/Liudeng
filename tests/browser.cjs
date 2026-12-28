@@ -22,11 +22,16 @@ function resolveBrowser(){
 }
 async function browser(run) {
  const user=fs.mkdtempSync(path.join(os.tmpdir(),'ld-local-test-'));
- const p=spawn(resolveBrowser(),[
+ const args=[
+   // Only disposable macOS test profiles should use Chrome's in-memory Keychain.
+   ...(process.platform==='darwin'?['--use-mock-keychain']:[]),
    '--headless','--remote-debugging-pipe','--user-data-dir='+user,'--no-first-run','--no-default-browser-check',
    '--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions','--disable-breakpad',
    '--host-resolver-rules=MAP * ~NOTFOUND','--mute-audio','--autoplay-policy=no-user-gesture-required','about:blank'
- ],{stdio:['ignore','ignore','pipe','pipe','pipe']});
+ ];
+ // Fail before Chrome starts if a future launcher change drops isolation.
+ if(process.platform==='darwin')assert.ok(args.includes('--use-mock-keychain'),'Missing test Keychain isolation');
+ const p=spawn(resolveBrowser(),args,{stdio:['ignore','ignore','pipe','pipe','pipe']});
  let errors=[],stderr='',buffer='',counter=0,sessionId, pending=new Map();
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  p.stderr.on('data',v=>stderr=(stderr+v).slice(-1800));
