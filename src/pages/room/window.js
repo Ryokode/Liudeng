@@ -1,7 +1,7 @@
 // Window controls. The room remains silent until a user enables sound.
 let watching=false;
 function watch(on){
- watching=on;
+ watching=on;updateQuietMode();
  if(android)RoomHost.fullscreen(on);
  document.body.classList.toggle('watch',on);press($('focus'),on);
  $('focus').title=on?tr('回到房间（Esc）'):tr('只看窗景');
@@ -12,6 +12,7 @@ click('focus',()=>watch(!watching));
 let autoCover=true,coveredFocus=null;
 const veil=$('curtain');
 function conceal(){
+ releaseScreen();
  mute();
  if(veil.open)return;
  coveredFocus=document.activeElement;
@@ -82,3 +83,53 @@ window.addEventListener('pagehide',()=>{
  stopDraft();toggleApi(false);forgetRemoval();if(rest)finishRest(false);mute();closeShelf();emptyLog();to.value='';letter.value='';$('query').value='';letterChanged();
  if($('modal').open)dismiss();
 });
+
+let quietTimer,showQuietClock=false,screenLease=null,leaseGeneration=0;
+function revealControls(){
+ clearTimeout(quietTimer);document.body.classList.remove('quietIdle');
+ if(watching)quietTimer=setTimeout(()=>{
+   if(!$('modal').open&&!veil.open)document.body.classList.add('quietIdle');
+   else revealControls();
+ },3000);
+}
+function releaseScreen(){
+ leaseGeneration++;
+ if(screenLease)screenLease.release().catch(()=>{});
+ screenLease=null;
+ if($('stayAwake'))press($('stayAwake'),false);
+}
+function updateQuietMode(){
+ const tools=$('quietTools');
+ tools.replaceChildren();tools.hidden=!watching;
+ $('quietClock').hidden=!watching||!showQuietClock;
+ revealControls();
+ if(!watching){
+   releaseScreen();
+   if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
+   return;
+ }
+ const clock=button(english?'Clock':'时钟',()=>{
+   showQuietClock=!showQuietClock;$('quietClock').hidden=!showQuietClock;press(clock,showQuietClock);
+ },'sceneButton');
+ clock.id='toggleClock';press(clock,showQuietClock);tools.append(clock);
+ if(navigator.wakeLock){
+   const awake=button(english?'Keep awake':'保持常亮',async()=>{
+     if(screenLease)return releaseScreen();
+     const token=++leaseGeneration;
+     try{
+       const lease=await navigator.wakeLock.request('screen');
+       if(token!==leaseGeneration||document.hidden||!watching||veil.open){await lease.release();return}
+       screenLease=lease;press(awake,true);
+       lease.addEventListener('release',()=>{if(screenLease===lease){screenLease=null;press(awake,false)}});
+     }catch{toast(english?'Screen wake lock unavailable':'当前设备无法保持常亮')}
+   },'sceneButton');
+   awake.id='stayAwake';press(awake,false);tools.append(awake);
+ }
+ if(document.fullscreenEnabled&&!android)tools.append(button(english?'Full screen':'全屏',async()=>{
+   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+   catch{toast(english?'Full screen unavailable':'当前无法进入全屏')}
+ },'sceneButton'));
+}
+for(const name of ['pointermove','pointerdown','focusin','keydown'])document.addEventListener(name,()=>{if(watching)revealControls()},{passive:true,capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseScreen()});
+veil.addEventListener('focusin',releaseScreen);

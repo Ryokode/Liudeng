@@ -66,6 +66,10 @@ function refreshClock(){
  syncSeason(date);
  if(appearance.theme==='clock'&&currentPalette()!==document.documentElement.dataset.palette)applyAppearance();
  const minute=date.getMinutes();
+ if(watching){
+   $('quietClock').dateTime=date.toISOString();
+   $('quietClock').textContent=String(time).padStart(2,'0')+':'+String(minute).padStart(2,'0')+' · '+dateLabel(today,{month:'short',day:'numeric',weekday:'short'});
+ }
  $('minuteHand').setAttribute('transform','rotate('+minute*6+')');
  $('hourHand').setAttribute('transform','rotate('+((time%12)*30+minute/2)+')');
  if(document.hidden)return;

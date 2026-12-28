@@ -14,8 +14,15 @@ browser(async({openCollection,waitFor,ev,resize,load,shot,fit,errors,wait})=>{
  assert.equal(await ev('performance.getEntriesByType("resource").length'),0);
  assert.equal(await ev('document.querySelector("#say").disabled'),true);
  assert.equal(await ev('onlyWrite.ariaPressed'),'true');
+ await ev('Object.defineProperty(navigator,"wakeLock",{value:{request:async()=>({addEventListener(){},release:async()=>{window.didRelease=true}})}});true');
  await fill('#message','留在输入框里的草稿');await hit('#quietView');
- assert.ok(await ev('document.body.classList.contains("watch")'));await hit('#focus');
+ assert.ok(await ev('document.body.classList.contains("watch")'));
+ await hit('#toggleClock');assert.match(await ev('quietClock.textContent'),/^\d\d:\d\d/);
+ await wait(3400);assert.ok(await ev('document.body.classList.contains("quietIdle")'));
+ await ev('scene.dispatchEvent(new Event("pointermove"))');assert.ok(await ev('!document.body.classList.contains("quietIdle")'));
+ await hit('#stayAwake');await waitFor('stayAwake.ariaPressed==="true"');
+ await hit('#cover');assert.ok(await ev('window.didRelease'));await hit('#returnRoom');
+ await hit('#focus');assert.ok(await ev('quietClock.hidden&&quietTools.hidden'));
  assert.equal(await ev('message.value'),'留在输入框里的草稿');
  await submit('有点孤独');await submit('嗯');
  assert.deepEqual(await ev('[entries.childElementCount,entries.querySelectorAll(".reply").length,localStorage.length]'),[2,0,0]);

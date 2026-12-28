@@ -126,3 +126,10 @@ body[data-motion=full] #scene[data-sounding=true][data-ambience=surf] .soundRefl
 body[data-motion=full] #scene:not(.dry)[data-sounding=true][data-ambience=train] .soundReflection{animation:trainLight 30s linear infinite}
 @keyframes tideLight{0%,100%{opacity:.2}50%{opacity:.49}}
 @keyframes trainLight{0%,52%,100%{opacity:.34}26%{opacity:.62}}
+#quietTools{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#quietTools button{font-size:13px;padding:6px 12px;border-radius:20px;color:white;background:#132334aa}
+#quietTools button[aria-pressed=true]{color:#24202a;background:#ffe4ae}
+#quietClock{position:absolute;top:12%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff8ea;font:500 clamp(15px,2.2vw,28px)/1.5 system-ui;letter-spacing:.04em;padding:.24em .85em;border-radius:2em;background:#17213572;font-variant-numeric:tabular-nums;pointer-events:none}
+body.watch :is(.brand,.sceneMenu,.sceneBottom){transition:opacity .4s}
+body.watch.quietIdle :is(.brand,.sceneMenu,.sceneBottom){opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){body.watch :is(.brand,.sceneMenu,.sceneBottom){transition:none}}
