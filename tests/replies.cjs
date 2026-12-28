@@ -1,7 +1,7 @@
 // Text-only regression cases. All input is fabricated and stays in this process.
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const sources=['writing','words'].map(n=>fs.readFileSync(path.join(__dirname,'../src/'+n+'.js'),'utf8')).join('\n');
-const {answer,fresh,cards}=vm.runInNewContext(sources+'\n;({answer:chooseReply,fresh:conversationState,cards:companyCards})',Object.create(null),{timeout:1000});
+const {answer,fresh}=vm.runInNewContext(sources+'\n;({answer:chooseReply,fresh:conversationState})',Object.create(null),{timeout:1000});
 let count=0,fail=0;
 function expect(text,expected,mode='share',state=fresh()){
  const actual=answer(text,mode,state);count++;
@@ -60,32 +60,6 @@ for(const text of ['今天这里很安静','睡了一下午','路过晚安咖啡
  const answer1=answer(text,'share',fresh());
  assert.ok(!['stop','night','safety'].includes(answer1.topic),text+' => '+answer1.topic);count++;
 }
-for(const [card,text] of Object.entries({
- meal:'今天又是一个人吃晚饭',home:'刚回到家，屋里好安静',first:'每次都是我先发消息',
- share:'拍了一张照片不知道发给谁',night:'凌晨两点，大家都睡了只剩我',quiet:'没人陪我'
-})){
- const result=expect(text,card==='share'?'noReceiver':'company');
- assert.ok(cards[card].lines.includes(result.text),text);
-}
-for(const text of ['我没有朋友','身边没朋友','没有人关心我','今天晚上好孤单','我不主动就没人找我'])expect(text,'company');
-for(const text of ['我喜欢一个人吃饭','一个人吃饭很自在','我不需要有人陪','今晚不觉得孤独','我不想有人陪']){
- assert.notEqual(answer(text,'share',fresh()).topic,'company',text);count++;
-}
-expect('好孤单，不用回复',null);
-expect('一个人吃饭，我不想活了','safety');
-expect('我很孤独，先别分析','hear');
-for(const [start,more,key] of [['等消息','还是没回','stillWaiting'],['不知道发给谁','是今天的晚霞','sharedSky'],['好孤单','就这样就好','quietCompany']]){
- const state=fresh();answer(start,'listen',state);answer(more,'listen',state);
- assert.equal(state.thread,key);count++;
-}
-const companion=fresh();
-const opener=expect('总是我先开口','company','listen',companion);
-const continuation=expect('嗯','company','listen',companion);
-assert.ok(cards.first.lines.includes(continuation.text));
-assert.notEqual(opener.text,continuation.text);
-answer('总是我先开口','listen',companion);
-answer('换个话题','listen',companion);
-assert.ok(!cards.first.lines.includes(answer('嗯','listen',companion).text));
 const s=fresh();expect('好想有人在','company','listen',s);expect('是啊','company','listen',s);
 const a=expect('嗯嗯','company','listen',s);const b=expect('对的','company','listen',s);assert.notEqual(a.text,b.text);
 const sort=fresh();

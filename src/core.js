@@ -8,7 +8,7 @@ const collection=createCollectionRepository({
 });
 let draftSession=null;
 let onlineChat=null;
-let mode='share',letterType='self',showReplies=true;
+let mode='share',letterType='self',showReplies=false;
 const log=[];
 let state=conversationState();
 let time=new Date().getHours();

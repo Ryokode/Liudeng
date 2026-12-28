@@ -24,9 +24,7 @@ Each check-in is a saved item. The 400-item limit, passphrase, backups, removal 
 
 ## Write or chat
 
-Open **A little company** on the prompt card or in **Shortcuts**. Choose a moment, read a local line, or use **Another**. **Watch the view** opens the window without adding anything. **Add to Now** places the card and its reply in the current conversation. Neither is sent to a model or included in a handoff. Your draft and reply mode stay as they were.
-
-- Choose **Write** for a private note or **Local** for short offline replies. Enter starts a line. Cmd/Ctrl + Enter submits it. On phones, use the submit button.
+- Each window starts in **Write**. Your words appear without a reply. Use **Save** to keep a note before closing. **Watch the view** leaves the text in the input box untouched. Select **Local** to turn on prewritten replies. Enter starts a line. Cmd/Ctrl + Enter submits it. On phones, use the submit button.
 - Choose **Online** for continuous external replies. Enter a trusted HTTPS base URL or full Chat Completions endpoint, model ID and short-lived key. Check the destination before enabling. Each submission sends your new text with up to six completed online exchanges. Selecting Write or Local, clearing the conversation, changing configuration or closing the page ends the session.
 - For one message, enable **Ask API** in Settings. Use the action next to your message, provide a full endpoint and review the preview. The one-time request excludes other messages.
 - The provider must accept JSON POST requests with an Authorization header and allow CORS for the app origin. Android uses https://appassets.androidplatform.net as its bundled page origin. Replies must use a non-streaming Chat Completions response. Requests time out after 30 seconds with no automatic retries. Avoid disabling browser protection. See [Privacy](docs/PRIVACY.md).

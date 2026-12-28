@@ -83,7 +83,6 @@ const englishLines={
 };
 function englishReply(text,mode,state){
  const t=text.trim().toLowerCase();
- const priorCard=state.companyCard;
  const local=chooseReply(text,mode,state);
  if(local?.type==='safety'||/suicid|kill myself|end my life|hurt myself|want to die/.test(t))
    return {type:'safety',text:'Liudeng cannot call for help. If you have hurt yourself or may be in immediate danger, contact local emergency services now. Move away from anything you might use to hurt yourself and ask someone nearby to stay with you.'};
@@ -95,15 +94,10 @@ function englishReply(text,mode,state){
  if(state.hearOnly||state.style==='quiet')return reply(next(englishLines.quiet));
  if(/\bstory\b/.test(t)||local.type==='story')return {type:'story',text:tr(local.type==='story'?local.text:next(pieces))};
  if(/\bhug\b/.test(t)||local.topic==='hug')return reply(next(enHugs));
- const card=companyMatch(t,'en');
- if(mode!=='sort'&&mode!=='story'&&state.style!=='sort'){
-   if(card){state.companyCard=card;return reply(tr(next(card.lines)))}
-   if(priorCard&&/^(yeah|yes|exactly|mm|mhm|right)[.!]*$/.test(t))return reply(tr(next(priorCard.lines)));
- }
  const low=/sad|unhappy|not happy|upset|crying|hurt|anxious/.test(t)||local.topic==='sad';
  const happy=!low&&(/\b(happy|excited|passed|won|did it)\b/.test(t)||['happy','effort'].includes(local.topic));
  const tone=mode==='sort'||state.style==='sort'?'sort':happy?'joy':low?'sad':
- card!==null&&/\blonely\b|(?:don't|don’t|do not) (?:want to be alone|have (?:any )?friends)|wish someone were here/.test(t)?'company':/tired|exhausted/.test(t)?'tired':
+ /lonely|alone/.test(t)?'company':/tired|exhausted/.test(t)?'tired':
  mode==='listen'?'quiet':state.style==='joy'?'auto':state.style;
  return reply(next(englishLines[tone]||englishLines.auto));
 }

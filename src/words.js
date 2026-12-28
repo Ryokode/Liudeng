@@ -6,63 +6,6 @@ function next(lines){
  used.set(lines,(i+1)%lines.length);
  return lines[i];
 }
-// Shared by the optional cards and the offline reply router. No personal history.
-const companyCards={
- meal:{title:'一个人吃饭',
-   zh:/不想(?:再)?一个人吃|又是?一个人吃(?:饭|晚饭|午饭|早餐)|(?:没(?:有)?人陪|想有人陪).{0,4}吃饭|一个人吃饭.*(?:孤单|孤独|没意思)/,
-   en:/\b(?:eat(?:ing)? alone|no one to eat with|dinner (?:alone|for one))\b/,
-   lines:[
-     '有时候就想有人坐对面，尝一口，然后说，“哎，这个好吃。”',
-     '两个人吃饭，连“你那碗里放葱了吗”都能聊上几句。',
-     '哪怕各吃各的，偶尔碰一下筷子，也挺热闹。'
-   ]},
- home:{title:'回家没人应声',
-   zh:/(?:回到?家|到家|进门|开门).{0,12}(?:没人|没有人|空落|空荡|太安静|好安静|只有我|就我一个)|(?:没人|没有人).{0,4}等我回家/,
-   en:/\b(?:(?:come|coming|came|get|got) home (?:to (?:an )?(?:empty|quiet)|to (?:no one|nobody))|no one (?:is )?home to greet me)\b/,
-   lines:[
-     '回来啦。把东西放下，先坐会儿吧。',
-     '“我回来了。”要是门里也有一声“哎，回来啦”，多好。',
-     '钥匙一放下，屋里就静了。那一刻，特别想听见一点人声。'
-   ]},
- first:{title:'总是我先开口',
-   zh:/想被(?:人|谁)?惦记|没(?:有)?人(?:惦记|在乎|关心)我|(?:总是|一直是|每次都?是|老是)我(?:先|主动)(?:联系|发|找|开口|聊天)|我不主动.{0,8}(?:没人|没有人|就不)|(?:没人|没有人|从来没人)(?:会)?(?:主动|先)(?:来)?(?:找|联系|给我发)/,
-   en:/\b(?:nobody checks (?:on me|in)|always (?:the (?:one|first) to )?(?:text|message|reach out) first|no one (?:ever )?(?:texts|messages) me first)\b/,
-   lines:[
-     '也想有一次，手机亮起来，是有人先问你“在干嘛呀”。',
-     '每次都得自己找个话头，久了，也会有点累。',
-     '你也想试试被人想起、被人主动找的感觉。'
-   ]},
- share:{title:'小事不知道发给谁',
-   zh:/(?:没人|没有人)(?:可以|能)?分享|不知道.{0,5}(?:发|分享|说|讲)给谁|找不到人分享|没(?:有)?人可以听/,
-   en:/\b(?:no one to (?:tell|share|talk to)|nobody to (?:tell|share|talk to))\b/,
-   lines:[
-     '刚才那件小事，还想讲的话，就从你最想让人知道的那一秒说起吧。',
-     '有时候拍下一张照片，心里那句“快看”比快门还早。',
-     '哪怕只是路边碰见一只猫，也值得有人停下来听听。'
-   ]},
- night:{title:'夜深了，想说说话',
-   zh:/(?:今晚|夜里|深夜|晚上|半夜|夜深|睡前|凌晨|睡不着).{0,14}(?:孤独|孤单|寂寞|想.{0,4}(?:陪|聊|说说话)|没人说话)|(?:都睡了|都睡着了).{0,8}(?:只剩我|就我|只有我)/,
-   en:/\b(?:lonely (?:at night|tonight)|(?:at night|tonight|late).{0,20}(?:lonely|someone to talk to)|everyone else is asleep)\b/,
-   lines:[
-     '到了这个点，连发一句“睡了吗”都要想好久。',
-     '白天没来得及说的那些话，一安静下来，又冒出来了。',
-     '夜这么静，说半句，停一会儿，也好。'
-   ]},
- quiet:{title:'不用聊，坐一会儿',
-   zh:/没(?:有)?人陪(?:我|着|$)|想有人(?:在旁边|在身边|陪着|陪我坐)|陪我(?:坐|待|呆)一会|陪陪我|想有个人在|想要陪伴|只想有人在/,
-   en:/\b(?:keep me company|sit (?:here )?with me|someone (?:beside me|to sit with))\b/,
-   lines:[
-     '窗边还有一把椅子。今天可以什么都不讲。',
-     '各自做点小事，偶尔听见旁边翻过一页书。这样就挺好。',
-     '让小猫再睡一会儿吧。你也不用急着找话说。'
-   ]}
-};
-// null marks explicit solitude preferences. undefined allows the general fallback.
-function companyMatch(text,lang){
- if(lang==='zh'?/不(?:太|再|觉得)?(?:孤独|孤单|寂寞)|不(?:想|需要)有人陪|不想陪我|不想(?:再)?聊|不想说话|(?:喜欢|享受)一个人(?:吃|待|走|住|的时光)|享受独处|一个人吃饭.*(?:开心|舒服|自在)|(?:不用|不必|别)陪陪?我|不想要陪伴|不需要陪伴|不需要人陪/.test(text):
-   /\b(?:not|never|no longer) (?:feeling |feel )?(?:alone|lonely)|(?:enjoy|love|like|prefer) (?:eating|being|to eat|to be) alone|(?:don't|don’t|do not) (?:want|need) company/.test(text))return null;
- return Object.values(companyCards).find(card=>card[lang].test(text));
-}
 const lines={
  hello:['嗨，窗边有个空位。','你好呀。今天想从哪句开始都行。','晚上也好，白天也好，进来歇会儿吧。'],
  morning:['早呀。窗帘拉开的时候，给眼睛留两秒钟适应一下。','早安，祝你今天能吃到喜欢的早餐。','早。今天不用一睁眼就跑起来。'],
@@ -75,8 +18,7 @@ const lines={
  unsure:['说不上来，也是一种很准确的说法。','没关系，先留个空白。','有时候只能说出个大概，这样也够了。'],
  hug:['想要那种能把下巴搁在对方肩上，很久都不用松开的拥抱。','有时候一个结结实实的拥抱，就比一长串话管用。','想靠一下，哪怕只是两个人肩膀挨着肩膀坐会儿。','嗯，今天好想被好好抱一下啊。'],
  touch:['并肩走的时候，手背偶尔碰到一起，就会觉得这段路可以再长一点。','有个人愿意挨着坐，胳膊靠着胳膊，连发呆都舒服。','有些亲近就藏在过马路时伸过来的那只手里。'],
- friendless:['想随手发句“今天好累啊”，翻了一圈也不知道找谁。那一下挺不好受的。','想有个能聊几句日常的人，哪怕只是互相说说晚饭吃了什么。','有时最想要的，是不用想开场白就能聊起来的那种熟悉。'],
- company:['嗯，想找个人待一会儿。就算一时说不出为什么，也可以。','最想有人陪的时候，哪怕各忙各的，抬头能看到对方也好。','想被人放在心上，连“回来的路上冷不冷”也想有人问一声。','有时候一天里最想有人在的，就是忙完之后，突然安静下来的那几分钟。'],
+ company:['有人一起吃一顿普普通通的晚饭，聊聊路上的小事，就已经很好了。','最想有人陪的时候，哪怕各忙各的，抬头能看到对方也好。','想被人放在心上，连“回来的路上冷不冷”也想有人问一声。','有时候一天里最想有人在的，就是忙完之后，突然安静下来的那几分钟。'],
  noReceiver:['拿起手机的那一刻还挺想分享的，到了选联系人那一步，忽然就空了。','那点分享的兴致还在，却一时想不到能把它递给谁。','有些小事，碰巧有人接上一句，味道就很不一样。'],
  sharing:['喜欢那种随手丢过去一件小事，对面也随手回你一件的日子。','哪怕一句“哈哈我也碰到过”，也能把这件小事接住。','能把路上看见的一点有趣的事，毫无负担地发出去，确实很让人想念。'],
  missing:['偶尔会被一个熟悉的细节带回去。那时候的日子确实存在过。','会想起以前，也可以让今天照常往下过。','有的回忆平时很安静，偏偏会在某个特别普通的瞬间冒出来。'],
@@ -181,13 +123,7 @@ function routeReply(input,mode,state){
  const pain=hit(flags.sad),joy=hit(flags.joyful)||success;
  if(hit(/好多了|好些了|松了?一?口气|不那么难过|没那么(?:难受|累|糟糕)|放心了|轻松多了|没事了|已经不难过|不再难过|不难过了|不孤单了|总算过去了/))return say('relief');
  if(!hit(/(?:不|没)(?:太|是很|怎么)?(?:开心|高兴|快乐)/)&&pain&&joy&&hit(/但|可是|不过|又|一边|有点.*有点/))return say('mixed');
- const card=companyMatch(t,'zh');
- if(card){
-   state.companyCard=card;
-   return say(card===companyCards.share?'noReceiver':'company',card.lines);
- }
  if(hit(/没睡着|睡不着|失眠|醒了.{0,8}睡不|睡不回|睡不下/))return say('awake');
- if(card!==null&&hit(/(?:我没(?:有)?(?:什么|一个)?朋友|连个说话的人都没有|找不到人说话|身边没(?:有)?朋友)/)&&!hit(/挺好|开心|自在|享受/))return say('company',lines.friendless);
  if(hit(flags.noReceiver))return say('noReceiver');
  if(hit(flags.repair))return say('repair');
  if(hit(/不回(?:我|消息)|没回(?:我|消息)|没理我|等(?:他|她|消息|回复)|已读不回|没收到回复/))return say('waiting');
@@ -195,7 +131,7 @@ function routeReply(input,mode,state){
  if(hit(/(?:不再|没再|没有|并不|不是|不怎么|没那么|不太|已经不)(?:想念|怀念|想起|想)(?:她|他|那|以前|从前)|我想[他她](?:只|也|可能|应该|大概|或许|就是|有)/))return say('listen');
  if(hit(/想(?:起)?(?:她|他|从前|以前)|怀念|前任|分手|过去那段|放不下|想念/))return say('missing');
  if(hit(/社恐|社交.{0,2}(?:怕|慌|紧张)|不敢.{0,5}(?:发|说|开口|打招呼)|怕打扰|开不了口|不知道怎么(?:开口|打招呼|找人聊天)|怕尴尬/))return say('nervous');
- if(card!==null&&hit(flags.intimacy)&&!hit(/不(?:觉得|再)?空虚/))return say('company');
+ if(hit(flags.intimacy)&&!hit(/不(?:觉得|再)?(?:孤单|孤独|寂寞|空虚)/))return say('company');
  if(hit(/烦(?:躁|透|死|得很|人|了|$)|生气|气死|火大|很气|恼火|发火|受够/))return say('angry');
  if(pain)return say('sad');
  if(hit(/焦虑|有点慌|害怕|担心|紧张|怕自己|怕明天|心慌|忐忑/))return say('worries');
@@ -231,9 +167,6 @@ const tones={
  sort:['这件事里，哪一部分最让你挂心？','如果只挑一件事说，会是哪一件？','你希望接下来发生什么？']
 };
 const threads={
- stillWaiting:['又看了一眼，还是没动静啊。','等得久了，每次点开都盼着能多出一句。'],
- sharedSky:['原来是想把那一刻的天空也分给谁看。','抬头看到的那片天，也想让另一个人看见。'],
- quietCompany:['嗯，就这么坐一会儿。','那就听一会儿窗外的声音吧。'],
  music:['第一遍顺下来时，有没有忍不住又弹了一遍？','那段终于连起来了呀'],
  practice:['原来这一遍背后，已经练了这么久','这么多遍，终于听到自己想要的效果了'],
  replyArrived:['等的那条消息终于来了','刚刚还在等，现在看到回复了呀'],
@@ -241,8 +174,7 @@ const threads={
  catDetail:['那只小猫听起来好可爱','原来它长这样呀']
 };
 function chooseReply(input,mode,state){
- const prior=state.thread,priorCard=state.companyCard;
- state.companyCard=null;
+ const prior=state.thread;
  const result=routeReply(input,mode,state);
  const t=input.trim().replace(/[。！!]+$/,'');
  state.thread=null;
@@ -252,9 +184,6 @@ function chooseReply(input,mode,state){
  let detail;
  if((plain||['effort','happy'].includes(topic))&&!/[没不难]/.test(t)&&/(弹顺|弹下来|练成|弹会|弹通)了/.test(t))detail='music';
  else if(prior==='music'&&plain&&/^(?:我)?(?:都|已经)?练了(?:快|足足|将近)?[一二三四五六七八九十两半数几\d]+个?(?:星期|月|周|天|小时|礼拜|晚上)了?$/.test(t))detail='practice';
- else if(prior==='waiting'&&/^(?:可|可是)?(?:还是|依然|到现在都)没(?:有)?(?:回(?:我|消息)?|动静|消息|回复)$/.test(t))detail='stillWaiting';
- else if(prior==='noReceiver'&&topic==='weather')detail='sharedSky';
- else if(prior==='company'&&/^(?:就|只要)?(?:坐一会儿?|这样就好|安静地坐着|不用说话)$/.test(t))detail='quietCompany';
  else if(prior==='waiting'&&plain&&/^(?:他|她|对方)?(?:终于|刚刚|刚)?回(?:了|我了|消息了)$/.test(t))detail='replyArrived';
  else if(prior==='worn'&&(plain||topic==='home')&&/^(?:我)?(?:现在|刚刚|刚)?才?(?:下班|到家)了?$/.test(t))detail='longDay';
  else if(prior==='cat'&&(plain||topic==='cat')&&/^(?:它是|是)?(?:一只)?(?:橘|白|黑|三花|狸花)(?:色|的|猫|小猫)+$/.test(t))detail='catDetail';
@@ -263,12 +192,6 @@ function chooseReply(input,mode,state){
  state.bridged=!!bridge;
  const difficult=['worn','worries','sad','angry','nervous','waiting','missing','company','noReceiver'].includes(topic);
  const joyful=['effort','happy','sharing'].includes(topic);
- if(priorCard&&/^(嗯|嗯嗯|对|对呀|是啊|是的|就是|没错|对啊|对的|就是这样)$/.test(t)){
-   state.previous=state.thread=priorCard===companyCards.share?'noReceiver':'company';
-   result.topic=state.previous;
-   result.text=next(state.style==='quiet'?tones.quiet:priorCard.lines);
-   return result;
- }
  if(state.style==='quiet'&&(plain||difficult||joyful||detail))result.text=next(tones.quiet);
  else if(detail)result.text=next(threads[detail]);
  else if(state.style==='friend'&&tones.friend[topic])result.text=next(tones.friend[topic]);

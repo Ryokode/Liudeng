@@ -6,7 +6,7 @@ A quiet room you can open offline. Write down something you wanted to share, lea
 
 ![A sleeping cat and a warm lamp by a rainy window, beside a writing space.](docs/images/en-night.png)
 
-**The app starts in Simplified Chinese.** Open **设置** in the navigation bar and choose **语言 · English**. Your language preference stays on this device. Changing languages leaves your writing intact. You can use Liudeng offline without an account or an API key. Local replies come from a collection of handwritten lines selected by topic and a few keywords. They can miss the point. Choose **Write (只写)** to write without a reply. Liudeng cannot assess your mental health, monitor your safety, or call for help.
+**The app starts in Simplified Chinese.** Open **设置** in the navigation bar and choose **语言 · English**. Your language preference stays on this device. Changing languages leaves your writing intact. You can use Liudeng offline without an account or an API key. Each window starts in **Write** mode without automatic replies. Optional local replies come from a collection of handwritten lines selected by topic and a few keywords. They can miss the point. Liudeng cannot assess your mental health, monitor your safety, or call for help.
 
 **Online chat (联网模型)** replaces local replies after setup. Enter a trusted HTTPS Chat Completions base URL, model ID and key. Each submission sends your new text and up to six completed online exchanges without further prompts. Switching to either offline mode clears the session key and context. Providers may log requests or charge for usage.
 

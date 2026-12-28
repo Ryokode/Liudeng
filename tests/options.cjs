@@ -5,7 +5,7 @@ run(async({openCollection,waitFor,load,ev,wait})=>{
  const until=async expr=>{for(let i=0;i<100;i++){if(await ev(expr))return;await wait(40)}throw Error(expr)};
  const pass=()=>ev('document.querySelectorAll("#content input").forEach(e=>e.value="fictional-secret")');
  const path='out/Windows/Liudeng.html';
- await load(path);
+ await load(path);await tap('#shortWords');
  await ev(`window.sent=[];window.fetch=async(url,options)=>{
    sent.push([url,JSON.parse(options.body),options.redirect]);
    return {ok:true,json:async()=>({choices:[{message:{content:"<b>模拟</b>"}}]})}

@@ -11,7 +11,7 @@ browser(async({ev,load,resize,wait,fit,shot,call,errors})=>{
   await load('out/Windows/Liudeng.html');
   // Intercept only the test page's clipboard. Never read/write the Mac clipboard.
   await ev('Object.defineProperty(navigator,"clipboard",{value:{writeText:async s=>{globalThis.clip=s}},configurable:true});void 0');
-  await type('#message','临时输入🔵');
+  await hit('#shortWords');await type('#message','临时输入🔵');
   await key('#message','Enter',{isComposing:true,metaKey:true});
   await key('#message','Enter',{repeat:true,ctrlKey:true});
   await key('#message','Enter');
