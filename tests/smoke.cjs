@@ -13,6 +13,18 @@ browser(async({openCollection,waitFor,ev,resize,load,shot,fit,errors,wait})=>{
  assert.equal(await ev('localStorage.length'),0);
  assert.equal(await ev('performance.getEntriesByType("resource").length'),0);
  assert.equal(await ev('document.querySelector("#say").disabled'),true);
+ await fill('#message','草稿留在原地');await hit('#company');await hit('[data-company=first]');
+ const first=await read('.companyLine');await hit('.companyPreview button');
+ assert.notEqual(await read('.companyLine'),first);await hit('#x');
+ assert.deepEqual(await ev('[message.value,entries.childElementCount,localStorage.length]'),['草稿留在原地',0,0]);
+ await hit('#company');await hit('[data-company=meal]');const preview=await read('.companyLine');
+ await hit(pos);
+ assert.equal(await read('.entry.reply .bubble'),preview);
+ assert.deepEqual(await ev('[message.value,handoff.disabled,turnLetter.disabled,localStorage.length]'),['草稿留在原地',true,true,0]);
+ await submit('嗯');assert.match(await read('.entry.reply:last-child .bubble'),/葱|筷子|尝一口/);
+ await hit('#lessTyping');await hit('#companyShortcut');await hit('#modalActions button');
+ assert.ok(await ev('document.body.classList.contains("watch")'));await hit('#focus');
+ await hit('#end');await hit(pos);
  await hit('#cat');await hit('#focus');await shot('movie',.55);await hit('#focus');
  await hit('#sound');await wait(120);assert.equal(await ev('document.querySelector("#sound").ariaPressed'),'true');await hit('#sound');
  await hit('[data-mode=listen]');await submit('今天不想说话');assert.match(await read('#entries'),/停在/);

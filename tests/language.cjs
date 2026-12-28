@@ -9,6 +9,12 @@ run(async({ev,load,resize,fit})=>{
  await tap('#settings');await tap('#language');await clean();await tap('[data-page=now]');
  for(const w of [320,390,1100,1320]){
    await resize(w,800);
+   await tap('#company');
+   for(const key of ['meal','home','first','share','night','quiet']){
+     await tap('[data-company='+key+']');await clean();await fit();
+     assert.ok(await ev('content.scrollWidth<=content.clientWidth+1'));
+   }
+   await tap('#x');
    const direction=w>=1180?'ArrowDown':'ArrowRight';
    await ev(`document.querySelector('[data-page=now]').dispatchEvent(new KeyboardEvent('keydown',{key:'${direction}'}))`);
    assert.equal(await ev("document.querySelector('nav [aria-current]').dataset.page"),'write');
@@ -22,6 +28,10 @@ run(async({ev,load,resize,fit})=>{
  }
  await load(page);
  assert.equal(await ev('document.documentElement.lang'),'en');
+ await ev('message.value="I always text first";message.oninput();say.click()');
+ assert.match(await ev('entries.lastElementChild.textContent'),/phone|first words|reach out/);
+ await ev('message.value="yeah";message.oninput();say.click()');
+ assert.match(await ev('entries.lastElementChild.textContent'),/phone|first words|reach out/);
  await ev('message.value="Hello";message.oninput();say.click()');
  await clean();
  await ev('message.value="保存原文";message.oninput();letter.value="收藏";letter.oninput()');

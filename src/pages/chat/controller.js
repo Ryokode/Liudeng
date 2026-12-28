@@ -63,7 +63,7 @@ function adjust(entry){
  modal(tr('这会儿想听什么？'),tr('只替换选中的本地短句。你写的文字和已收藏的版本会保留。'),...options.map(([title,topic,text])=>button(title,()=>{
    dismiss();
    const index=log.indexOf(entry);if(index<0)return;
-   state.thread=null;
+   state.thread=null;state.companyCard=null;
    if(topic==='mute')replySwitch(false);
    if(text){
      entry.bubble.textContent=entry.text=text;

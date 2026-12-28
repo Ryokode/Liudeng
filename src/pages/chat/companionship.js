@@ -8,12 +8,43 @@ const quietCards=()=>([
  [tr('心里有点堵'),tr('卡在那儿的那句话，也可以一会儿再说。先缓口气。')],
  [tr('就想有人在旁边'),tr('两个人各忙各的，偶尔抬头说一句“哎你看这个”。有时就想要这么平常的一小会儿。')]
 ]);
+// Preview only. Nothing joins the log until the reader explicitly adds the card.
+function companyMenu(){
+ const grid=el('div','companyGrid'),buttons=new Map();
+ const line=el('p','companyLine');
+ line.setAttribute('aria-live','polite');
+ let currentCard;
+ function select(card){
+   currentCard=card;
+   for(const [item,b] of buttons)press(b,item===card);
+   line.textContent=tr(next(card.lines));
+ }
+ for(const [key,card] of Object.entries(companyCards)){
+   const b=button(tr(card.title),()=>select(card),'secondary');
+   b.dataset.company=key;buttons.set(card,b);grid.append(b);
+ }
+ const preview=el('div','companyPreview');
+ preview.append(line,button(tr('换一句'),()=>select(currentCard)));
+ const note=el('small','',tr('本地短句 · 选一张就能读，不会自动保存或发送。'));
+ modal(tr('这会儿，哪一句更像你？'),note,grid,preview);
+ select(companyCards.quiet);
+ bottom(button(tr('静静看窗外'),()=>{dismiss();watch(true)}),
+   button(tr('放到此刻'),()=>{
+     dismiss();
+     append('picked',tr(currentCard.title));append('reply',line.textContent);
+     state.companyCard=currentCard;
+     state.thread=state.previous=currentCard===companyCards.share?'noReceiver':'company';
+     state.bridged=false;
+   },'primary'));
+}
+click('company',companyMenu);
 function quietMenu(){
  modal(tr('不打字也可以'),
    button(tr('想要个拥抱'),()=>{dismiss();state.previous='hug';append('reply',english?next(enHugs):next(lines.hug))},'secondary'),
    button(tr('想听个小故事'),()=>{dismiss();append('story',tr(next(pieces)))},'secondary'),
    button(tr('说不上来，挑一句相近的'),wordCards,'secondary'),
    button(tr('想聊天，帮我准备一句开场白'),()=>chatDraft(true),'secondary'),
+   Object.assign(button(tr('想有人陪'),companyMenu,'secondary'),{id:'companyShortcut'}),
    button(tr('先自己练一句开场白'),startPractice,'secondary'),
    button(tr('不想说话，只看窗外'),()=>{dismiss();watch(true)},'secondary'));
 }
