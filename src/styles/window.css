@@ -134,3 +134,16 @@ body.watch :is(.brand,.sceneMenu,.sceneBottom){transition:opacity .4s}
 body.watch.quietIdle :is(.brand,.sceneMenu,.sceneBottom){opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){body.watch :is(.brand,.sceneMenu,.sceneBottom){transition:none}}
 #content .mixCustom .soundLevel{white-space:normal;grid-template-columns:minmax(0,1fr) minmax(65px,1.2fr) 3.3em;overflow-wrap:anywhere}
+body[data-motion=full] #scene[data-pose=listen] .catEar{animation:earFlick 1.4s ease}
+body[data-motion=full] #scene[data-pose=curl] .catTail{animation:tuck 2s ease}
+body[data-motion=full] #scene[data-pose=look] .catHead{animation:headLift 3s ease}
+body[data-motion=full] #scene[data-pose=look] .curious{animation:look 3s ease}
+body[data-motion=full] #scene[data-pose=look] .closedEyes{animation:blink 3s ease}
+body[data-motion=full] #scene[data-pose=stretch] .paws{animation:paws 3s ease}
+body[data-motion=full] #scene[data-pose=stretch] .yawn{animation:littleYawn 3s ease}
+body[data-motion=full] #scene[data-pose=groom] .paws{transform-origin:98px 149px;animation:washFace 4.6s ease-in-out}
+body[data-motion=full] #scene[data-pose=groom] .catHead{animation:nuzzle 4.6s ease-in-out}
+body[data-motion=full] #scene.lampOff:not([data-pet]) .catTail{transform:rotate(2deg) scaleX(1.04);animation:none}
+body[data-motion=full] #scene.lampOff:not([data-pet]) :is(.yawn,.catEar){animation:none}
+@keyframes washFace{20%,47%,75%{transform:translate(8px,-6px) rotate(27deg)}34%,61%{transform:translate(4px,-3px) rotate(13deg)}}
+@keyframes nuzzle{20%,47%,75%{transform:rotate(-4deg) translateY(2px)}34%,61%{transform:rotate(2deg)}}

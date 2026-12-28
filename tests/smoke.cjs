@@ -18,6 +18,7 @@ browser(async({openCollection,waitFor,ev,resize,load,shot,fit,errors,wait})=>{
  await fill('#message','留在输入框里的草稿');await hit('#quietView');
  assert.ok(await ev('document.body.classList.contains("watch")'));
  await hit('#toggleClock');assert.match(await ev('quietClock.textContent'),/^\d\d:\d\d/);
+ await waitFor('scene.dataset.pose==="look"');await ev('scene.classList.add("lampOff")');await waitFor('!scene.dataset.pose');await ev('scene.classList.remove("lampOff")');
  await wait(3400);assert.ok(await ev('document.body.classList.contains("quietIdle")'));
  await ev('scene.dispatchEvent(new Event("pointermove"))');assert.ok(await ev('!document.body.classList.contains("quietIdle")'));
  await hit('#stayAwake');await waitFor('stayAwake.ariaPressed==="true"');

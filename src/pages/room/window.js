@@ -133,3 +133,30 @@ function updateQuietMode(){
 for(const name of ['pointermove','pointerdown','focusin','keydown'])document.addEventListener(name,()=>{if(watching)revealControls()},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseScreen()});
 veil.addEventListener('focusin',releaseScreen);
+
+// The cat reacts to time, the lamp and touch. Never inspect writing.
+let catTimer,previousPose='';
+function scheduleCat(first=!previousPose){
+ clearTimeout(catTimer);
+ const scene=$('scene');
+ if(document.hidden||stillMedia.matches||document.body.dataset.motion!=='full'||scene.classList.contains('lampOff')||veil.open){
+   delete scene.dataset.pose;return;
+ }
+ catTimer=setTimeout(()=>{
+   if(!scene.dataset.pet&&!stillMedia.matches&&!document.hidden&&!veil.open&&document.body.dataset.motion==='full'&&!scene.classList.contains('lampOff')){
+     const choices=['listen','groom','look','stretch','curl'].filter(x=>x!==previousPose);
+     previousPose=first?'look':choices[Math.floor(Math.random()*choices.length)];
+     scene.dataset.pose=previousPose;
+   }
+   scheduleCat();
+ },first?2400:25000+Math.random()*55000);
+}
+new MutationObserver(()=>scheduleCat()).observe(document.body,{attributes:true,attributeFilter:['data-motion']});
+new MutationObserver(()=>scheduleCat()).observe($('scene'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>scheduleCat()).observe(veil,{attributes:true,attributeFilter:['open']});
+document.addEventListener('visibilitychange',()=>scheduleCat());
+$('scene').addEventListener('animationend',e=>{
+ if(['washFace','look','paws','earFlick','tuck'].includes(e.animationName))delete $('scene').dataset.pose;
+});
+$('cat').addEventListener('click',()=>{delete $('scene').dataset.pose;scheduleCat()});
+scheduleCat(true);
