@@ -1,47 +1,84 @@
 # 留灯 · Liudeng
 
-[English](README.md) · **简体中文** · [下载 v1.1.1](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1)
+[English](README.md) · **简体中文**　 |　 [下载 v1.1.1](#下载) · [使用手册](使用说明.md) · [版本变化](CHANGELOG.md)
 
-一个可以离线打开的小房间。你可以记下一件想分享的小事、给自己写一封不必寄出的信，或者让窗外下几分钟雪。
+有些话，写到一半，就不想发出去了。
 
-![留灯的雨夜窗边。左侧是灯光和睡着的小猫，右侧可选择只写或接收预写短句。](docs/images/night.png)
+可以把它留在这里，写成一封未寄的信。也可以让输入框空着，听一趟列车从海湾那头经过。**每次打开留灯，默认都是「只写」，声音也是关着的。** 没有自动回复，离线就能用，无需账号或 API 密钥。
 
-**留灯默认离线，使用本地短句无需账号或 API。** 每次打开默认「只写」，不会自动回应。主动选择「短句」后，回应来自本地预写文本，按你选择的模式和少量关键词匹配。它可能接错话，不判断心理状态，也无法监测安全或呼叫援助。
+首次打开默认使用简体中文。在「设置 → 语言 · English」里可以切换到英文。留灯会在这台设备上记住你的选择，写过的内容保留原文。
 
-首次打开默认简体中文。点导航栏「设置」里的「语言 · English」切换到英文，点「Language · 简体中文」切回。选择保存在本机。
+## 四扇窗，八种声音
 
-**联网模型** 接替本地短句。确认启用后每次提交直接发送新消息及本次联网最近 6 轮成功对话，切回本地模式即清除会话密钥和联网上下文。服务商可能留存内容或收费。
-
-也可以在设置里打开「问 API」，为单条文字请求外部回复。需自备可信的 HTTPS Chat Completions 接口、模型名和密钥。每次发送前都能预览，服务商可能保存内容或收费。详见[使用手册](使用说明.md)。
-
-## 把房间调成喜欢的样子
-
-点首页的小表情，选一下此刻的心情，想写几句也可以。只有点「保存记录」才会记下来。打开「心情」就能翻看日历，补记过去某一天，或看看这一周和这个月的心情。心情和收藏共用 400 条空间，程序不会从聊天里推测心情。
-
-手机底部有五个入口，宽屏电脑可以收起侧栏文字。独立的「设置」页提供七套配色，也能跟随系统或时间自动换色。窗景可以单独选，看看列车从海湾穿过，摸摸小猫，调暗一点台灯。四处风景都能离线使用。
-
-| 黄昏列车 | 设置 |
+| 雨夜窗边 · 窗边细雨 / 檐下滴答 | 晨光海边 · 潮起潮落 / 清晨海风 |
 | --- | --- |
-| ![海湾上的黄昏列车](docs/images/dusk.png) | ![设置页中的主题与动效选项](docs/images/settings.png) |
+| ![雨夜的窗前，白猫睡在灯旁](docs/images/night.png) | ![晨光里，一叶白帆驶过灯塔](docs/images/dawn.png) |
+| *雨在窗上，写了又擦。* | *白帆把晨光缝进海里。* |
 
-## 选择入口
+| 黄昏列车 · 远处列车 / 河岸芦苇 | 雪夜小屋 · 雪中微风 / 炉火轻响 |
+| --- | --- |
+| ![黄昏时分，列车驶过海湾](docs/images/dusk.png) | ![雪山脚下的小木屋亮着灯](docs/images/snow.png) |
+| *黄昏买了一张靠窗的票。* | *雪藏起了路，灯还记得。* |
 
-| 环境 | 运行方式 | 已收藏的文字 |
+点「声音」开始听。换一扇窗，声音也会跟着变。选中另一扇窗的声音，窗外就换成了那片风景。八种声音都在设备上合成，无需联网，也不用麦克风。
+
+- **摸摸小猫。** 它有时会把尾巴往爪子底下收一收，有时会打个哈欠，伸伸爪子。打开「小猫轻轻打鼾」，把「窗边声音」调到零，就只剩小猫的鼾声。
+- **小歇一会儿。** 选 1 到 60 分钟。最后 12 秒，窗外的声音和猫咪的轻鼾会一起慢慢淡去。结束时没有铃声。遮住房间或切到后台，声音也会停下。
+- **调一调灯光。** 可以固定喜欢的窗景，也可以让它随当地时间变化。七套配色之外，还能调暗台灯、关闭天气效果、减少动态效果。
+
+## 在手机和电脑上写几句
+
+| 此刻 | 心情日历 | 设置 |
 | --- | --- | --- |
-| iPhone 与 iPad · iOS 16+ | 实验性未签名 IPA，需先完成相应签名和设备配置，尚未真机验证 | 口令加密，保存在应用私有 WKWebView 存储 |
-| Android 10 及以上 | 安装 Liudeng-Android-v1.1.1.apk，需较新的系统 WebView | 口令加密，保存在应用私有 WebView 存储 |
-| Apple 芯片 Mac | 打开留灯应用。可用 ZIP 或只读 DMG 分发 | 口令加密，保存在应用容器 |
-| Windows x64 / ARM64 | 完整解压对应的 ZIP，运行 Liudeng.exe。使用 Microsoft Edge 打开应用窗口 | 口令加密，保存在本机 Edge 用户资料中 |
+| ![手机上的窗景和输入区](docs/images/phone.png) | ![按月查看心情记录](docs/images/calendar.png) | ![手机上的外观设置](docs/images/phone-settings.png) |
 
-| 安卓首页 | 心情日历 | 手机设置 |
+手机上从底部切换页面。电脑上可以收起侧栏，多留一点地方写字。按 Enter 换行，按 Cmd/Ctrl + Enter 把这段话放进房间。
+
+**想留下的，记得收藏。** 关闭或重新加载窗口后，未保存的文字通常会消失。你可以为今天或过去的某一天选个表情，写几个字，再回头看看这一周、这一个月。心情由你自己选，留灯不会从文字里猜。心情记录和其他收藏合计最多 400 条。
+
+**写一封未寄信。** 从一句提示开始，或在虚构情境里练习一段难开口的对话。留灯不会联系收信人。可以用单独的口令保护一份草稿，收藏备份里不包含这份草稿。
+
+<details>
+<summary>展开查看电脑端设置</summary>
+
+![电脑上的外观、窗景和动效设置](docs/images/settings.png)
+
+</details>
+
+## 下载
+
+[v1.1.1 测试版](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1) · [源码 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Source-v1.1.1.zip) · [SHA-256 校验值](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/SHA256SUMS.txt)
+
+| 设备 | 下载 | 安装前请留意 |
 | --- | --- | --- |
-| ![在此刻记录心情](docs/images/phone.png) | ![在日历选择某一天](docs/images/calendar.png) | ![选择主题和窗景](docs/images/phone-settings.png) |
+| Android 10 及以上 | [通用 APK](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Android-v1.1.1.apk) | 请更新 Android System WebView。测试范围包括 Android 15 模拟器。 |
+| iPhone 和 iPad · iOS 16 及以上 | [未签名 IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-iOS-v1.1.1-no-sign.ipa) | arm64 实验版。安装前需自行签名并配置描述文件，尚未经过真机验证。 |
+| Apple 芯片 Mac · macOS 13 及以上 | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Mac-arm64.dmg) 或 [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Mac.zip) | 打开磁盘映像或解压，再打开「留灯.app」。仅做了临时签名，未经 Apple 公证。 |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Windows-x64.zip) 或 [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Windows-ARM64.zip) | 完整解压后运行 Liudeng.exe，需要安装 Edge。两个启动器均未签名，待实机验证。 |
 
-当前版本为 **1.1.1 本地测试版**。Android 通用 APK 已在 Android 15 ARM64 模拟器验证，仍待真机测试。Mac 包使用临时签名，未经 Apple 公证。Windows 启动器未经发布者签名，已交叉编译，尚未在真实 Windows 系统上验收。请保持系统安全防护开启。即使版本号相同，升级前也请导出加密备份。
+请保留系统安全防护。此次 iOS 预览版在没有 iPhoneOS SDK 的环境下交叉构建，仅用模拟宿主测试了包内界面。详见[测试记录](docs/测试记录.md)。
 
-## 换电脑继续开发
+## 写下的内容存在哪里
 
-安装 Git 和 Python 3.10 以上版本。Windows 可把下面的 `python3` 换成 `py -3`。
+**升级或换设备前，先备份。** 收藏用口令加密，保存在当前设备上，不会自动同步。导出加密备份，确认可以恢复后再处理旧副本。口令遗失无法找回。Esc 只能暂时遮住画面，任何人都能揭开。要保护已打开的收藏，请点「锁上」。
+
+<details>
+<summary>展开了解可选回复，以及哪些文字会发到外部</summary>
+
+- 「短句」根据话题和关键词挑选预先写好的句子。没说到点上时，可以换一句、移除，或随时回到「只写」。
+- 「问 API」只发送你选中的那条消息，每次发送前都可以预览。
+- 「联网模型」开启后，每次提交都会发送新输入和最多六轮已完成的联网对话，不再逐次询问。切回「只写」或「短句」会清除本次会话的密钥和上下文。
+- 「接着聊」会打开可编辑的复制预览，默认只选你最后说的那句话。复制本身不会发送消息。
+
+两种 API 功能都需要可信的 HTTPS Chat Completions 接口、模型名和短期限额密钥。服务商可能保留请求或收费。详见[隐私与数据](docs/PRIVACY.md)。
+
+</details>
+
+留灯无法评估心理健康状况、监测人身安全或代为求助。
+
+## 本地构建
+
+准备 Git 和 Python 3.10 及以上版本。Windows 上可用 `py -3` 代替 `python3`。
 
 ```sh
 git clone https://github.com/Ryokode/Liudeng.git
@@ -50,30 +87,8 @@ python3 -B dev.py --check
 python3 -B dev.py
 ```
 
-默认命令生成 Windows 客户端界面资源。修改 `src/` 后重新构建，使用 Node.js 22+ 和 Chromium 运行 `python3 -B dev.py --test`。安卓开发包使用 `python3 -B dev.py --android`，使用独立包名、密钥和本地数据。Windows 打包用 Go 1.23+ 和 `python3 -B win/build.py --exe`。Apple 芯片 Mac 安装 Xcode 命令行工具后用 `zsh mac/build.zsh release` 构建。各端环境与命令见[构建说明](docs/BUILD.md)。
+共享界面在 `src/` 中。安装 Node.js 22 及以上版本和 Chromium 后，运行 `python3 -B dev.py --isolated --test` 进行隔离测试。各平台的打包步骤见[构建指南](docs/BUILD.md)。
 
-## 一小段时间怎么用
+[客户端架构](docs/ARCHITECTURE.md) · [安全反馈](SECURITY.md) · [发布前核对](docs/RELEASE.md)
 
-- **此刻**可以切换「只写」和「短句」。按回车换行，用 ⌘ / Ctrl 加回车放下这段文字。设置里可选六种短句风格。点「没说到点上」可以换一句、移除这一句或暂停回应。
-- **不想打字**时可以摸摸窗边的小猫，挑一句字条，读一个小故事。点「小歇」选 1 到 60 分钟，已开启的声音会在结束前渐弱。不会主动开声音、响铃或安排下一次提醒。
-- **未寄信**可选择独立口令加密暂存一封信，草稿不随收藏导出。可以选一句开头，或在「想打个招呼」里练习开口和收尾。场景与反馈都是虚构示例，留灯不读取联系人或发送消息。
-- **收藏夹**支持搜索、标签、日期筛选、继续写信和加密备份。移除后 30 秒内可撤销最近一次操作。打开原件继续写时，收藏的旧版本仍会保留。
-- **接着聊**只准备一段由你决定是否复制的文字。默认选中你最后写下的一句，不会自动带上草稿、收藏、字条或本地回应。
-
-| 晨光海边 | 雪夜小屋 |
-| --- | --- |
-| ![晨光下的灯塔、海面与帆船](docs/images/dawn.png) | ![雪山前亮灯的小木屋](docs/images/snow.png) |
-
-## 离开之前
-
-对话和未收藏的信默认只留在当前窗口，退出或重载后不会由留灯自动恢复。按 Esc 可以遮挡画面，任何人都能点开。Android、iOS、Mac 和 Windows 便携版可另外在收藏夹点「锁上」。口令请自行妥善保管。
-
-不同版本的收藏不会自动同步。更换设备、浏览器、文件位置或版本前，先导出加密备份，核实能恢复后再处理旧副本。详见[隐私与数据](docs/PRIVACY.md)。
-
-## 项目资料
-
-[使用手册](使用说明.md) · [构建与测试](docs/BUILD.md) · [测试范围](docs/测试记录.md) · [版本变化](CHANGELOG.md) · [安全反馈](SECURITY.md) · [发布前核对](docs/RELEASE.md)
-
-## 许可状态
-
-本项目尚未选定开源许可证。Windows 启动器包单独附带构建所用 Go 运行库的许可文本。
+本项目尚未选定开源许可证。Windows 安装包单独附带 Go 运行库的许可文本。

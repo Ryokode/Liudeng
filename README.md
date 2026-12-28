@@ -1,67 +1,84 @@
 # Liudeng · 留灯
 
-**English** · [简体中文](README.zh-CN.md) · [Download v1.1.1](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1)
+**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.1.1](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
 
-A quiet room you can open offline. Write down something you wanted to share, leave a letter unsent, or watch the snow fall for a few minutes.
+A quiet place to put the words you almost sent.
 
-![A sleeping cat and a warm lamp by a rainy window, beside a writing space.](docs/images/en-night.png)
+Write a line, leave a letter unsent, or listen to the last train cross the bay. **Liudeng opens in Write mode, with sound off.** You can stay offline, without an account, an API key or a reply.
 
-**The app starts in Simplified Chinese.** Open **设置** in the navigation bar and choose **语言 · English**. Your language preference stays on this device. Changing languages leaves your writing intact. You can use Liudeng offline without an account or an API key. Each window starts in **Write** mode without automatic replies. Optional local replies come from a collection of handwritten lines selected by topic and a few keywords. They can miss the point. Liudeng cannot assess your mental health, monitor your safety, or call for help.
+**First launch is in Simplified Chinese.** Choose **设置 → 语言 · English** to switch. Liudeng remembers your choice on this device and leaves your writing as you wrote it.
 
-**Online chat (联网模型)** replaces local replies after setup. Enter a trusted HTTPS Chat Completions base URL, model ID and key. Each submission sends your new text and up to six completed online exchanges without further prompts. Switching to either offline mode clears the session key and context. Providers may log requests or charge for usage.
+## Four windows, eight sounds
 
-Use a short-lived, limited credential or a gateway you control. Never put a shared provider secret in a distributed client. [Privacy and limitations](docs/PRIVACY.md).
-
-For an optional external reply, enable **Ask API (问 API)** in Settings. Supply a trusted HTTPS Chat Completions endpoint, model name, and key. You can preview the selected message before each request. The provider may retain content or charge for usage.
-
-## A room of your own
-
-Open **Mood** to check in, revisit a day or see how a week or month felt. A tap on a face starts an entry. You choose whether to save it. Your notes and check-ins share one collection, with room for 400 entries. The calendar never infers feelings from what you write.
-
-In **Settings**, try seven palettes, follow system colors or let the room change with the time of day. Pick a view separately. The evening train crosses the bay, the cat stirs when touched, and the lamp dims to your liking. All four scenes work offline. On a phone the five pages sit along the bottom. On a wide display you can collapse the side navigation.
-
-| Evening train | Settings |
+| Rainy night · Soft rain or rain on the eaves | Morning sea · Rolling surf or sea breeze |
 | --- | --- |
-| ![A train crossing a bay at dusk](docs/images/en-dusk.png) | ![Appearance and motion controls in Settings](docs/images/en-settings.png) |
+| ![A white cat asleep beside a lamp at a rainy window](docs/images/en-night.png) | ![A sail passing a lighthouse in the morning light](docs/images/en-dawn.png) |
+| *Rain writes on the glass, then starts over.* | *A sail stitches dawn into the sea.* |
 
-## Choose a download
-
-Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1) and expand **Assets**. Choose the Android, iOS, Mac or Windows package that matches your device. If you installed a previous build under the same version number, export an encrypted backup before updating.
-
-| Home on Android | Mood calendar | Phone settings |
-| --- | --- | --- |
-| ![Check in from the home screen](docs/images/en-phone.png) | ![Choose a date in Mood](docs/images/en-calendar.png) | ![Choose a theme or view on Android](docs/images/en-phone-settings.png) |
-
-| Platform | How to start | Saved entries |
-| --- | --- | --- |
-| iPhone and iPad · iOS 16+ | Experimental unsigned IPA. Requires compatible signing and provisioning before installation. No device testing yet. | Passphrase-encrypted in private WKWebView storage |
-| Android 10+ | Install the universal APK. Use an up-to-date Android System WebView. | Passphrase-encrypted in the app’s private WebView storage |
-| Apple silicon Mac | Open the DMG or extract the Mac ZIP, then open 留灯.app. | Passphrase-encrypted in the app container |
-| Windows x64 / ARM64 | Extract the complete matching ZIP and open Liudeng.exe. Microsoft Edge is required for the app window. | Passphrase-encrypted in the local Edge profile |
-
-**v1.1.1 is a test build.** Android was tested on an Android 15 ARM64 emulator. Physical phones and the Windows launchers still need device testing. The Windows launchers are unsigned. The Mac build is ad hoc signed and has not been notarized by Apple. Keep operating system protections enabled.
-
-## Spend a few minutes in the room
-
-- **Write (此刻).** Switch between writing only and local replies (短句). Enter starts a new line. Cmd/Ctrl + Enter adds your text to the room. Choose one of six reply styles in Settings. If a line feels off, use 没说到点上 to replace it, remove it, or pause replies.
-- **Take a break (小歇).** Pet the cat, pick a note, read a short story, or set a timer for 1–60 minutes. Sound fades out if you turned it on. There is no alarm or automatic reminder.
-- **Unsent letters (未寄信).** Start with a prompt or practice opening and ending a conversation in fictional situations. The app never reads contacts or sends messages to them. You can protect one draft with a separate passphrase. Drafts are excluded from collection backups.
-- **Collection (收藏夹).** Search, tag, filter by date, or continue a saved letter while keeping the original. You have 30 seconds to undo the latest removal.
-- **Continue elsewhere (接着聊).** Review what to copy. Only your last message is selected by default. Drafts, saved entries, notes, and local replies are excluded.
-
-| Morning by the sea | A snowy night |
+| Evening train · Distant train or rustling reeds | Snowy cabin · Snowfall or a crackling hearth |
 | --- | --- |
-| ![A lighthouse and sailboats in the morning light](docs/images/en-dawn.png) | ![A lit cabin below snowy mountains](docs/images/en-snow.png) |
+| ![A train crossing the bay at dusk](docs/images/en-dusk.png) | ![A cabin lit against the snowy mountains](docs/images/en-snow.png) |
+| *Dusk takes the window seat.* | *Snow hides the way. A light remembers.* |
 
-## Before you leave
+Tap **Sound** to listen. Change the view and the sound follows. Pick a sound from another scene and the view changes too. The room makes all eight sounds on your device, without using a microphone.
 
-Conversations and unsaved letters normally disappear when you close or reload the window. Esc covers the screen, but anyone can uncover it. Use 锁上 to lock the encrypted collection on Android, iOS, Mac, and Windows. Keep your passphrases safe. They cannot be recovered.
+- **Pet the cat.** It might tuck its tail under a paw or yawn and stretch. Turn on **Soft cat snores** and lower **Ambience** to zero to hear just the cat.
+- **Take a break.** Set a timer for 1–60 minutes. Both sounds fade over the last 12 seconds and end without an alarm. Hiding the room stops playback.
+- **Settle in.** Keep a favorite view or follow the local clock. Choose from seven palettes, dim the lamp, turn off weather effects or reduce motion.
 
-Collections do not sync automatically. Before changing devices, browsers, file locations, or versions, export an encrypted backup and check that you can restore it. Keep the old copy until you finish checking.
+## A little room on any screen
 
-## Start developing
+| Write | Mood | Settings |
+| --- | --- | --- |
+| ![Writing space on a phone](docs/images/en-phone.png) | ![A month in the mood calendar](docs/images/en-calendar.png) | ![Appearance controls on a phone](docs/images/en-phone-settings.png) |
 
-Clone the repository and run the following commands with Python 3.10+ (on Windows use `py -3` in place of `python3`). The shared interface builds with the Python standard library.
+On a phone, switch pages along the bottom. On a larger screen, collapse the side rail for more writing space. Press Enter for a new line and Cmd/Ctrl + Enter to add your words to the room.
+
+**Write and save.** Choose **Save** for anything you want to keep. Unsaved writing normally disappears when you close or reload the window. In **Mood**, pick a face for today or an earlier day and look back over a week or a month. You choose the feeling yourself. Check-ins and other saved items share a limit of 400.
+
+**Leave a letter unsent.** Start with a prompt or try out a difficult conversation in a fictional scene. Liudeng never contacts the recipient. You can protect one draft with a separate passphrase. Collection backups exclude that draft.
+
+<details>
+<summary>See desktop settings</summary>
+
+![Desktop controls for appearance, scenery and motion](docs/images/en-settings.png)
+
+</details>
+
+## Downloads
+
+[v1.1.1 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Source-v1.1.1.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/SHA256SUMS.txt)
+
+| Device | Download | Before you install |
+| --- | --- | --- |
+| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Android-v1.1.1.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
+| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-iOS-v1.1.1-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
+| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
+
+Keep system protections enabled. The iOS preview was cross-built without the iPhoneOS SDK. Only its packaged interface was tested with a simulated host. See [test coverage](docs/TESTING.md).
+
+## What stays on your device
+
+**Back up before updating or moving devices.** Saved collections are encrypted with your passphrase and do not sync automatically. Export an encrypted backup and verify that it restores before removing the original. Lost passphrases cannot be recovered. Esc covers the screen for a moment of privacy. Use **Lock** to protect the collection.
+
+<details>
+<summary>Optional replies and what leaves the room</summary>
+
+- **Local** picks from prewritten lines using topics and keywords. A line can miss the point. You can replace it, remove it or return to **Write**.
+- **Ask API** lets you preview one selected message before sending it to an external provider.
+- **Online** sends each new submission and up to six completed online exchanges without asking again. Switching to Write or Local clears the session key and chat context.
+- **Copy for chat** opens an editable preview with only your last message selected by default. Copying does not send it anywhere.
+
+For either API option, use a trusted HTTPS Chat Completions endpoint, a model ID and a short-lived, limited key. Providers may retain requests or charge for use. See [privacy and limitations](docs/PRIVACY.md).
+
+</details>
+
+Liudeng cannot assess your mental health, monitor your safety or call for help.
+
+## Build and contribute
+
+Start with Python 3.10+ and Git. On Windows, use `py -3` in place of `python3`.
 
 ```sh
 git clone https://github.com/Ryokode/Liudeng.git
@@ -70,14 +87,8 @@ python3 -B dev.py --check
 python3 -B dev.py
 ```
 
-Edit the interface and local replies in `src/`, then rerun the build. The default command compiles the Windows client resource and runs reply and architecture tests when Node is installed. Use `python3 -B dev.py --test` with Node.js 22+ and Chromium to test the shared client. Set `LIUDENG_CHROMIUM` to the browser executable if needed.
+The shared interface lives in `src/`. Run `python3 -B dev.py --isolated --test` with Node.js 22+ and Chromium for the isolated suite. The [build guide](docs/BUILD.md) covers Android, iOS, Mac and Windows packaging.
 
-For Android, install a JDK, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Run `python3 -B dev.py --android` to build `out/Liudeng-Android-dev.apk`. This uses a separate app ID, storage and local development key. No release key is needed. Build the unsigned iOS preview with Xcode and `python3 -B ios/build.py`. Native sources live in `ios/`, `android/`, `mac/` and `win/`. Build the Mac app on Apple silicon with Xcode Command Line Tools and `zsh mac/build.zsh release`. For Windows EXEs, use Go 1.23+ and `python3 -B win/build.py --exe`. Never commit signing material or personal data.
+[Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Release checklist](docs/RELEASE.md)
 
-## Documentation
-
-[User guide](GUIDE.md) · [Privacy](docs/PRIVACY.md) · [Client architecture](docs/ARCHITECTURE.md) · [Build and test](docs/BUILD.md) · [Test coverage](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Release checklist](docs/RELEASE.md)
-
-## License
-
-No open-source license has been selected. Windows launcher packages include the Go runtime license separately.
+No open-source license has been selected. Windows packages include the Go runtime license separately.
