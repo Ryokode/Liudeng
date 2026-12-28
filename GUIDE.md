@@ -58,3 +58,9 @@ On Android, optional app lock accepts system authentication. Collection and draf
 Use **Private copy** before submitting to keep the input. Unlock it there to restore, replace or clear it. Wait for the encrypted confirmation. Submission leaves the copy intact. Letter drafts and backups are separate.
 
 After 15 idle minutes Saved and Mood lock. Open text editors defer locking and use the dismissible cover. Finish editing and lock manually on shared devices. The collection still has a 1,800,000-byte ceiling. Before upgrading, keep a backup. Versions through 1.1.1 cannot open collections or backups over 400 entries.
+
+### Organize Saved
+
+Inbox hides archived entries. All includes them. Pins appear first, then items follow the selected time order. Archiving leaves mood history intact. Select entries to archive, unarchive or remove together. Changing filters clears selection. The meter shows whichever limit is closer, entries or serialized bytes.
+
+Trash is off in each new window. Single removal then allows 30 seconds to undo, while confirmed bulk removal is permanent. Choose 7 or 30 days before removing to retain entries inside the encrypted collection. Trash uses capacity and is excluded from exports. Unlocking clears expired entries. Changing the setting leaves existing deadlines alone. Restore or permanently remove trashed items before downgrading. Older apps ignore organization flags and may display trashed entries as ordinary records.

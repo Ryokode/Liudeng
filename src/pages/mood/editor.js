@@ -14,17 +14,7 @@ function moodRow(record){
  if(record.tag)summary.append(el('span','tag',record.tag));
  const actions=el('div','moodActions');
  const edit=button(english?'Edit':'编辑',()=>editMood(detail.day,detail.index,record),'textBtn editMood');
- const remove=button(tr('移除'),()=>{
-   confirmAction(english?'Remove this check-in?':'移除这次心情记录？',
-    english?'This also removes it from Saved. Undo is available for 30 seconds.':'也会从收藏中移除。30 秒内可撤销最近一次移除。',tr('移除这条'),async()=>{
-     try{
-       const items=collection.read(),pos=items.findIndex(r=>same(r,record));
-       if(pos<0)throw Error();
-       const [old]=items.splice(pos,1);await collection.save(items);
-       offerUndo(old);toast(tr('已移除，30 秒内可撤销'));
-     }catch{toast(tr('未能移除。原记录保留'))}
-   },true);
- },'textBtn removeMood');
+ const remove=button(tr('移除'),()=>removeSaved([record]),'textBtn removeMood');
  actions.append(edit,remove);
  row.append(summary);
  if(detail.note)row.append(el('p','moodNote',detail.note));
@@ -78,7 +68,7 @@ function editMood(day,initial,original=null){
      if(original){
        const pos=items.findIndex(r=>same(r,original)&&r.tag===original.tag);
        if(pos<0)throw Error('changed');
-       items[pos]=fresh;
+       items[pos]={...fresh,pinned:original.pinned,archived:original.archived};
      }else items.unshift(fresh);
      await collection.save(items);
      if(save.isConnected){

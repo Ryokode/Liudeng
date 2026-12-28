@@ -50,6 +50,10 @@ async function unlockShelf(then){
      }else fresh=await readSealed(envelope,password.value);
      if(!valid())return;
      shelf=fresh;resetIdleLock();
+     const live=fresh.items.filter(r=>!r.expires||r.expires>Date.now());
+     if(live.length!==fresh.items.length){
+       try{await persistShelf(live)}catch{toast(english?'Expired items could not be cleared.':'过期内容清理失败。')}
+     }
      password.value=again.value='';
      dismiss();refreshLibrary();
      if(then)then();else toast(create?tr('已启用本机加密收藏'):tr('已解锁'));

@@ -150,7 +150,7 @@ function renderCalendar(){
  const locked=!shelf;
  $('moodLock').hidden=locked;
  let items=[];
- try{if(!locked)items=collection.read().sort((a,b)=>b.time-a.time)}
+ try{if(!locked)items=collection.read().filter(r=>!r.expires).sort((a,b)=>b.time-a.time)}
  catch{container.replaceChildren(el('p','blank',tr('当前无法读取本机收藏，已停止写入。请使用原来的浏览器和文件位置。')));return}
  const section=el('section','dayCard'),bar=el('div','between');
  const title=el('h2','dayTitle',dateLabel(selectedDay,{weekday:'short',day:'numeric',month:'short'}));
@@ -168,7 +168,7 @@ function renderCalendar(){
  for(const record of moods)section.append(moodRow(record));
  if(entries.length>moods.length){
    const see=button(english?'See saved items for this day':'查看这一天的收藏',()=>{
-     $('dayFilter').value=selectedDay;$('kindFilter').value=$('query').value='';page('keeps');
+     savedView='all';$('dayFilter').value=selectedDay;$('kindFilter').value=$('query').value='';page('keeps');
    },'textBtn');
    see.append(glyph('right'));section.append(see);
  }

@@ -351,7 +351,7 @@
  "导入留灯备份": "Import backup",
  "选择由留灯导出的文件。解密后先显示数量，经你确认才合并。": "Choose a Liudeng backup. Review the count before merging.",
  "加密备份收藏": "Encrypted backup",
- "导出全部收藏，包含心情记录，不含草稿和未收藏的对话。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。": "Export saved items, including mood entries. Unsaved conversations and drafts are excluded. Use a separate long passphrase. It cannot be recovered.",
+ "导出全部收藏，包含心情记录，不含回收站、草稿和未收藏的对话。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。": "Export saved items, including mood entries. Trash, unsaved conversations and drafts are excluded. Use a separate long passphrase. It cannot be recovered.",
  "读取备份": "Read backup",
  "导出加密文件": "Export",
  "请输入完整的备份口令。": "Enter the full backup passphrase.",

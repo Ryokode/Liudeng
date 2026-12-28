@@ -23,7 +23,7 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    assert.equal(await count(),1);
    const backup=async n=>{
      await hit('#backup');await enter(pwd);await ok();
-     await check(()=>fs.readdirSync(dir).filter(s=>s.endsWith('.liudeng')).length>=n);
+     await check(()=>fs.readdirSync(dir).some(s=>s.endsWith('.liudeng') && !s.startsWith('saved')));
      const source=fs.readdirSync(dir).find(s=>s.endsWith('.liudeng') && !s.startsWith('saved'));
      const out=path.join(dir,'saved'+n+'.liudeng');fs.renameSync(path.join(dir,source),out);
      return out;
@@ -36,7 +36,7 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    await hit('#import');await upload(f);await enter(pwd+'?');await ok();
    const failed=()=>ev('document.querySelector("#content p[role=alert]")?.textContent?.includes("未导入")');
    await check(failed);assert.equal(await count(),0);await hit('#x');
-   const broken=path.join(dir,'not-usable.liudeng');fs.writeFileSync(broken,'{}');
+   const broken=path.join(dir,'saved-invalid.liudeng');fs.writeFileSync(broken,'{}');
    await hit('#import');await upload(broken);await enter(pwd);await ok();await check(failed);assert.equal(await count(),0);await hit('#x');
    await hit('#import');await upload(f);await enter(pwd);await ok();
    await check(()=>ev('document.querySelector("#dialogTitle").textContent.includes("合并")'));assert.equal(await count(),0);await ok();await check(async()=>await count()===1);assert.equal(await count(),1);
@@ -49,7 +49,7 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
    const rows=Array.from({length:401},(_,time)=>({time,kind:'你',text:'fixture-'+time+'!'}));
    const bytes=Buffer.concat([cipher.update(JSON.stringify(rows)),cipher.final(),cipher.getAuthTag()]);
-   const large=path.join(dir,'large.liudeng');
+   const large=path.join(dir,'saved-large.liudeng');
    fs.writeFileSync(large,JSON.stringify({format:'liudeng-1',salt:salt.toString('base64'),iv:iv.toString('base64'),data:bytes.toString('base64')}));
    await hit('#import');await upload(large);await enter(pwd);await ok();
    await waitFor('dialogTitle.textContent.includes("401")');await ok();
@@ -58,6 +58,15 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    await ev('query.value="fixture-0!";query.oninput()');
    assert.equal(await count(),1);
    assert.equal(await ev('document.querySelector(".kept .body").textContent'),'fixture-0!');
+   await ev('retention.value="30";retention.onchange()');
+   await hit('.deleteNote');await ok();await waitFor('!document.querySelector(".kept")');
+   const clean=JSON.parse(fs.readFileSync(await backup(3),'utf8'));
+   const decode=x=>Buffer.from(x,'base64'),payload=decode(clean.data);
+   const unpack=crypto.createDecipheriv('aes-256-gcm',crypto.pbkdf2Sync(pwd,decode(clean.salt),600000,32,'sha256'),decode(clean.iv));
+   unpack.setAuthTag(payload.subarray(-16));
+   const exported=JSON.parse(Buffer.concat([unpack.update(payload.subarray(0,-16)),unpack.final()]));
+   assert.equal(exported.length,401);assert.ok(!exported.some(r=>r.expires||r.text==='fixture-0!'));
+   await hit('[data-view-key=bin]');await hit('.deleteNote');await ok();await waitFor('!document.querySelector(".kept")');
    assert.deepEqual(errors,[]);
    console.log('OK two exports, local browser download, different files, incorrect password, invalid backup, confirmed merge, exact Unicode, deduplication');
  }finally{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})}

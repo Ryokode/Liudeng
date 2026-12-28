@@ -16,6 +16,14 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
  await input('#kindFilter','你');assert.equal(await ev('document.querySelectorAll(".kept").length'),0);
  await tap('#clearFilters');await input('#dayFilter','1999-01-02');assert.equal(await ev('document.querySelectorAll(".kept").length'),0);
  await tap('#clearFilters');await shot('tags',.58);
+ await tap('.pinNote');await waitFor('document.querySelector(".pinNote")?.textContent==="取消置顶"');
+ await tap('.archiveNote');await waitFor('!document.querySelector(".kept")');
+ await tap('[data-view-key=archive]');assert.equal(await content('.tag'),'☕ 晚归');
+ await input('#retention','7');await tap('.batchToggle');await tap('.kept input');await tap('.batchDelete');await confirm();
+ await waitFor('!document.querySelector(".kept")');assert.equal(await ev('backup.disabled'),true);
+ await tap('[data-view-key=bin]');await tap('.restoreNote');await waitFor('!document.querySelector(".kept")');
+ await tap('[data-view-key=pinned]');await tap('.archiveNote');await waitFor('document.querySelector(".archiveNote")?.textContent==="归档"');
+ await tap('[data-view-key=active]');assert.equal(await content('.tag'),'☕ 晚归');
  await tap('.resumeLetter');await tap('#x');assert.equal(await value('#letter'),'正在改的草稿');
  await tap('.resumeLetter');await confirm();assert.equal(await value('#to'),'自己 🐈');assert.match(await value('#letter'),/^明天/);
  await tap('#settings');await tap('button[data-font=larger]');await tap('#contrastSwitch');assert.ok(await ev('document.body.classList.contains("contrast")'));

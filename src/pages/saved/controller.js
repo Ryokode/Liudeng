@@ -4,7 +4,7 @@ function keep(item){
  confirmAction(tr('加入加密收藏？'),details,tr('确认收藏'),async()=>{
    try{
      const items=collection.read();
-     if(items.some(x=>same(x,item))){renderKeeps();return toast(tr('已经收藏了这一段'))}
+     if(items.some(x=>!x.expires&&same(x,item))){renderKeeps();return toast(tr('已经收藏了这一段'))}
      if(items.length>=countMax)return toast(english?"Collection full. Back up and remove some entries.":"收藏已满，请先备份并整理。");
      items.unshift({...item,time:Date.now()});await collection.save(items);toast(tr('已收藏这一段'));
    }catch{toast(tr('未保存。请检查本机存储权限或剩余空间'))}
@@ -13,6 +13,8 @@ function keep(item){
 function renderKeeps(){
  const list=$('list');list.replaceChildren();
  const locked=!shelf;
+ $('organize').replaceChildren();$('organize').hidden=locked;
+ if(locked){savedView='all';batchMode=false}
  $('filters').hidden=$('searchBox').hidden=$('archiveActions').hidden=locked;
  $('lockShelf').hidden=locked;
  if(locked){
@@ -33,17 +35,21 @@ function renderKeeps(){
    return;
  }
  for(const entry of log){
-   const found=items.some(x=>same(x,{kind:labelOf(entry.type),text:entry.text}));
+   const found=items.some(x=>!x.expires&&same(x,{kind:labelOf(entry.type),text:entry.text}));
    entry.save.textContent=found?tr('已收藏'):tr('收藏');entry.save.disabled=found;entry.save.classList.toggle('saved',found);
  }
- draftStatus(items.some(r=>r.kind==='未寄信'&&r.text===letterText()));
- $('backup').disabled=!items.length;
+ draftStatus(items.some(r=>!r.expires&&r.kind==='未寄信'&&r.text===letterText()));
+ $('backup').disabled=!items.some(r=>!r.expires);
+ const selected=new Set();
+ const syncSelection=organizeSaved(items,selected);
  $('archiveHint').textContent=items.length+' / '+countMax+tr(' 条 · 本机加密存放，退出后锁上');
  const query=$('query').value.trim().toLowerCase();
  const category=$('kindFilter').value,daySelected=$('dayFilter').value;
  const filtered=items.filter(r=>
+    (savedView==='bin'?r.expires>Date.now():!r.expires&&(savedView==='all'||(savedView==='pinned'?r.pinned:savedView==='archive'?r.archived:!r.archived)))&&
     (entryText(r)+' '+tr(r.kind)+' '+(r.tag||'')).toLowerCase().includes(query)
     &&(!category||category===r.kind)&&(!daySelected||entryDay(r)===daySelected));
+ filtered.sort((a,b)=>(savedView==='bin'?0:Number(!!b.pinned)-Number(!!a.pinned))||(oldestFirst?1:-1)*(a.time-b.time));
  let shown=0;
  function nextBatch(){
    const batch=filtered.slice(shown,shown+50);
@@ -55,15 +61,23 @@ function renderKeeps(){
      const info=el('span','tiny',tr(record.kind)+' · '+day);
      info.prepend(mood?face(mood.index):glyph(record.kind==='未寄信'?'mail':'bookmark'));meta.append(info);
      if(record.tag)meta.append(el('span','tag',record.tag));
+     if(batchMode){
+       const check=el('input');check.type='checkbox';check.setAttribute('aria-label',english?'Select '+day:'选择 '+day);
+       check.onchange=()=>{if(check.checked)selected.add(record);else selected.delete(record);syncSelection()};
+       meta.prepend(check);
+     }
+     if(record.expires){
+       meta.append(el('small','', (english?'Until ':'保留至 ')+localDay(record.expires)));
+       tools.append(button(english?'Restore':'恢复',()=>changeSaved([record],'restore'),'textBtn restoreNote'),
+         button(english?'Delete permanently':'彻底删除',()=>removeSaved([record]),'textBtn deleteNote'));
+     }else{
      if(mood)tools.append(button(english?'Calendar':'看这一天',()=>openDay(mood.day)));
      tools.append(button(tr('复制'),()=>copyText(entryText(record))),button(record.tag?tr('改标签'):tr('加标签'),()=>tagKept(record),'textBtn tagNote'));
      if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
-     tools.append(button(tr('移除'),()=>{
-       confirmAction(tr('从收藏中移除？'),tr('只移除这一条。30 秒内可撤销最近一次移除，锁定或退出后失效，已经导出的备份不受影响。'),tr('移除这条'),async()=>{
-          try{await collection.save(collection.read().filter(a=>!(same(a,record)&&a.time===record.time)));offerUndo(record);toast(tr('已移除，30 秒内可撤销'))}
-          catch{toast(tr('未能移除。原记录保留'))}
-       },true);
-     },'textBtn deleteNote'));
+     tools.append(button(record.pinned?(english?'Unpin':'取消置顶'):(english?'Pin':'置顶'),()=>changeSaved([record],'pin'),'textBtn pinNote'),
+       button(record.archived?(english?'Unarchive':'取消归档'):(english?'Archive':'归档'),()=>changeSaved([record],'archive'),'textBtn archiveNote'),
+       button(tr('移除'),()=>removeSaved([record]),'textBtn deleteNote'));
+     }
      row.append(meta,el('div','body',entryText(record)),tools);list.append(row);
    }
    if(shown<filtered.length){
@@ -75,7 +89,7 @@ function renderKeeps(){
  }
  nextBatch();
  if(!list.children.length){
-   const filtering=!!(query||category||daySelected);
+   const filtering=!!(savedView!=='active'||query||category||daySelected);
    const card=el('div','blank');
    card.append(glyph(filtering?'search':'bookmark'),el('p','',filtering?tr('没有符合条件的收藏。'):tr('遇到想留下的文字，点旁边的「收藏」就好。')));
    if(!filtering)card.append(button(english?'Start a letter':'去写一封信',()=>page('write'),'secondary'));
@@ -114,7 +128,7 @@ function continueLetter(r){
 }
 $('query').oninput=renderKeeps;
 $('kindFilter').onchange=$('dayFilter').onchange=renderKeeps;
-click('clearFilters',()=>{$('query').value=$('kindFilter').value=$('dayFilter').value='';renderKeeps()});
+click('clearFilters',()=>{savedView='active';$('query').value=$('kindFilter').value=$('dayFilter').value='';renderKeeps()});
 let removed=null,undoTimer;
 function forgetRemoval(){
  clearTimeout(undoTimer);removed=null;$('undo').hidden=true;if($('undoMood'))$('undoMood').hidden=true;
@@ -128,9 +142,73 @@ click('undo',async()=>{
  $('undo').disabled=true;
  try{
    const items=collection.read();
-   if(!items.some(x=>same(x,record)))await collection.save([...items,record].sort((a,b)=>b.time-a.time));
+   if(!items.some(x=>!x.expires&&same(x,record)))await collection.save([...items,record].sort((a,b)=>b.time-a.time));
    if(removed===record)forgetRemoval();
    toast(tr('已恢复收藏'));
  }catch{toast(tr('恢复失败，请检查容量和锁定状态'))}
  finally{$('undo').disabled=false}
 });
+
+let savedView='active',oldestFirst=false,batchMode=false,binDays=0;
+function organizeSaved(items,selected){
+ const panel=$('organize'),tabs=el('div','libraryRow'),bar=el('div','libraryRow');
+ const bytes=encoder.encode(JSON.stringify(items)).length;
+ const meter=el('progress');meter.max=1;meter.value=Math.max(items.length/countMax,bytes/sizeMax);
+ const capacity=items.length+' / '+countMax+(english?' entries':' 条')+' · '+Math.ceil(bytes/1000)+' / 1800 KB';
+ meter.setAttribute('aria-label',capacity);
+ panel.append(el('small','',capacity),meter,tabs,bar);
+ const labels=english?['Inbox','All','Pinned','Archive','Trash']:['未归档','全部','置顶','已归档','回收站'];
+ ['active','all','pinned','archive','bin'].forEach((key,i)=>{
+   const tab=button(labels[i],()=>{savedView=key;batchMode=false;renderKeeps()});
+   tab.dataset.viewKey=key;press(tab,savedView===key);tabs.append(tab);
+ });
+ const retention=el('select');retention.id='retention';
+ retention.setAttribute('aria-label',english?'Trash for this window':'本窗口回收站');
+ for(const d of [0,7,30])retention.add(new Option(d?(english?'Trash · '+d+' days':'回收站 · '+d+' 天'):(english?'Trash off':'回收站关闭'),String(d)));
+ retention.value=String(binDays);retention.onchange=()=>{binDays=Number(retention.value);renderKeeps()};
+ bar.append(retention,button(oldestFirst?(english?'Oldest first':'从旧到新'):(english?'Newest first':'从新到旧'),()=>{oldestFirst=!oldestFirst;renderKeeps()}),
+   button(batchMode?(english?'Done':'完成'):(english?'Select':'批量选择'),()=>{batchMode=!batchMode;renderKeeps()},'textBtn batchToggle'));
+ if(binDays||savedView==='bin')panel.append(el('small','',english?'Window only. Trash counts toward storage, stays out of backups and expires on unlock. Changing this setting affects future removals only.':'仅本窗口生效。回收站占用容量，不随备份导出，到期后解锁时清理。更改只影响之后的移除。'));
+ const actions=el('div','libraryRow');
+ if(batchMode)panel.append(actions);
+ function sync(){
+   const rows=[...selected];actions.replaceChildren(el('small','',String(rows.length)+(english?' selected':' 项已选')));
+   if(!rows.length)return;
+   if(savedView==='bin')actions.append(button(english?'Restore':'恢复',()=>changeSaved(rows,'restore')));
+   else actions.append(button(english?'Archive':'归档',()=>changeSaved(rows,'archiveAll')),button(english?'Unarchive':'取消归档',()=>changeSaved(rows,'unarchive')));
+   actions.append(button(savedView==='bin'?(english?'Delete permanently':'彻底删除'):tr('移除'),()=>removeSaved(rows),'textBtn batchDelete'));
+ }
+ sync();return sync;
+}
+async function changeSaved(rows,action){
+ try{
+   const items=collection.read(),targets=new Set();
+   for(const row of rows){
+     const item=items.find(x=>!targets.has(x)&&x.time===row.time&&x.expires===row.expires&&same(x,row));
+     if(!item)throw Error('changed');
+     targets.add(item);
+     if(action==='pin')item.pinned=!item.pinned;
+     if(action==='archive')item.archived=!item.archived;
+     if(action==='archiveAll'||action==='unarchive')item.archived=action==='archiveAll';
+     if(action==='trash')item.expires=Date.now()+binDays*86400000;
+     if(action==='restore'){
+       if(item.expires<=Date.now())throw Error('expired');
+       if(items.some(x=>!x.expires&&same(x,item)))return toast(english?'Already saved. Check All.':'已有相同收藏，请查看「全部」。');
+       delete item.expires;
+     }
+   }
+   await collection.save(action==='delete'?items.filter(x=>!targets.has(x)):items);
+   if(action==='delete'&&!rows[0].expires&&rows.length===1){
+     offerUndo(rows[0]);toast(tr('已移除，30 秒内可撤销'));
+   }
+ }catch{toast(tr('未能更新，请重新打开收藏夹后再试'))}
+}
+function removeSaved(rows){
+ const trash=!rows[0].expires&&binDays;
+ const undo=!rows[0].expires&&rows.length===1;
+ const label=trash?(english?'Move to trash':'移入回收站'):undo?tr('移除这条'):(english?'Delete permanently':'彻底删除');
+ const detail=trash?(english?'Days retained locally, excluded from backups: ':'本机加密保留天数，不随备份导出：')+binDays:
+   undo?tr('只移除这一条。30 秒内可撤销最近一次移除，锁定或退出后失效，已经导出的备份不受影响。'):
+   (english?'Cannot be undone. Existing backups are unchanged.':'无法撤销，已有备份不受影响。');
+ confirmAction(label+' · '+rows.length,detail,label,()=>changeSaved(rows,trash?'trash':'delete'),true);
+}

@@ -6,8 +6,14 @@ function checked(a){
    if(!v||typeof v!=='object'||typeof v.text!=='string'||!v.text.trim()||v.text.length>9100||
       typeof v.kind!=='string'||v.kind.length>32||!Number.isSafeInteger(v.time)||v.time<0||v.time>9000000000000)throw Error('invalid');
  }
- const clean=a.map(({text,kind,time,tag,addr})=>{
+ const clean=a.map(({text,kind,time,tag,addr,pinned,archived,expires})=>{
    const row={text,kind,time};
+   if(pinned===true)row.pinned=true;
+   if(archived===true)row.archived=true;
+   if(expires!==undefined){
+     if(!Number.isSafeInteger(expires)||expires<=0||expires>9000000000000)throw Error('expiry');
+     row.expires=expires;
+   }
    if(tag!==undefined){
      if(typeof tag!=='string'||tag.length>32)throw Error('tag');
      if(tag.trim())row.tag=tag.trim();

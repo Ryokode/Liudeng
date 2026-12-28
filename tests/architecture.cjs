@@ -21,6 +21,9 @@ async function test(){
  assert.equal(events,1);
  unsubscribe();fail=false;
  await records.save([]);
+ const annotated={...row,pinned:true,archived:true,expires:1900000000000};
+ await records.save([annotated]);assert.deepEqual({...records.read()[0]},annotated);
+ await assert.rejects(records.save([{...row,expires:-1}]),/expiry/);
  const many=Array.from({length:2000},(_,time)=>({...row,time,text:'fixture '+time}));
  await records.save(many);
  assert.equal(records.read().length,2000);
