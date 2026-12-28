@@ -8,13 +8,14 @@ From a clean clone, run `python3 -B dev.py --check` to inspect optional tools, t
 | --- | --- | --- |
 | Client interface and local checks | `python3 -B dev.py` | Python |
 | Browser regression suite | `python3 -B dev.py --test` | Node.js 22+ and Chromium. Set LIUDENG_CHROMIUM if needed |
+| iOS unsigned preview | `python3 -B ios/build.py` | Xcode with iPhoneOS SDK, arm64 target, iOS 16+ |
 | Android development | `python3 -B dev.py --android` | JDK, Android SDK Platform 35 and Build Tools 35.0.0. Set ANDROID_HOME |
 | Android release | `python3 -B android/build.py` | Same SDK and original signing files for updates |
 | Mac arm64 | `mac/build.zsh release && mac/dmg.zsh` | Apple silicon Mac and Xcode Command Line Tools |
 | Windows launchers | `python3 -B win/build.py --exe` | Go 1.23+ |
 | Source archive | `python3 -B scripts/source.py` | Python |
 
-Build products go to out/. Android dev builds use app.liudeng.room.dev and a separate key. For updates to app.liudeng.room use the original release.p12 and release.pass under ~/.liudeng-signing or LIUDENG_KEYS. An absent signing directory triggers new key generation. Never publish those files. The public version is 1.1.0 with Android version code 4 and Mac build 5.
+Build products go to out/. Android dev builds use app.liudeng.room.dev and a separate key. For updates to app.liudeng.room use the original release.p12 and release.pass under ~/.liudeng-signing or LIUDENG_KEYS. An absent signing directory triggers new key generation. Never publish those files. The public version is 1.1.1 with Android version code 5, Mac build 6 and iOS build 1.
 
 Run `node tests/android.cjs` after building the Windows client resource and release APK, or `node tests/android.cjs --dev` for the development APK. This needs unzip. The browser suite includes appearance, scrolling and mood tests. Test Mac storage using `mac/build.zsh check`, `zsh tests/restart.zsh` and `zsh tests/exchange.zsh` after `python3 -B dev.py`.
 
@@ -22,11 +23,19 @@ To regenerate the 16 empty-state images, run `python3 -B dev.py`, `python3 -B bu
 
 Android and Mac embed their own resources. The Windows ZIP contains Liudeng.exe and its verified local UI resource, kept at the original path for existing Edge profiles. Extract the entire folder. Start the app with Liudeng.exe. No standalone web package is produced.
 
+### iOS preview
+
+Prefer Xcode with the iPhoneOS SDK. The experimental `python3 -B ios/build.py --experimental-clt` path uses local compatibility headers and temporary linker interfaces. It produces an unsigned arm64 IPA without bundling SDK files. Signing and provisioning are required for installation. Build the Windows resource first with `python3 -B dev.py`, then run `node tests/ios.cjs` after packaging. A simulated bridge cannot verify device installation, WKWebView persistence, the Files picker or the native share sheet.
+
 ---
 
 # 构建与测试
 
 从项目根目录执行命令。留灯没有应用服务器、数据库服务、在线模型、npm 包或第三方 Go 模块。运行时无需开发工具。构建目录为 `out/`，临时测试输出在 `tests/build/`。请不要把这两个目录提交到仓库。
+
+## iOS 未签名预览
+
+使用完整 Xcode 和 iPhoneOS SDK 执行 `python3 -B ios/build.py`。仅有命令行工具时，实验选项 `--experimental-clt` 使用本机兼容头文件和临时链接接口交叉构建，不能代替设备 SDK 或实机验收。先执行 `python3 -B dev.py`，打包后执行 `node tests/ios.cjs`。安装前需要另行签名并配置设备。
 
 ## 从新克隆的仓库开始
 
@@ -41,7 +50,7 @@ python3 -B android/build.py
 node tests/android.cjs
 ```
 
-输出 out/Liudeng-Android-v1.1.0.apk。包名 app.liudeng.room，versionCode 为 4，最低 API 29，目标 API 35。使用系统 WebView，无原生 ABI 依赖。页面测试需要 unzip、Node 和 Chromium；测试以模拟宿主加载 APK 内页面，真机仍需另测。
+输出 out/Liudeng-Android-v1.1.1.apk。包名 app.liudeng.room，versionCode 为 5，最低 API 29，目标 API 35。使用系统 WebView，无原生 ABI 依赖。页面测试需要 unzip、Node 和 Chromium；测试以模拟宿主加载 APK 内页面，真机仍需另测。
 
 首次构建在 ~/.liudeng-signing 新建独立签名材料。可用 LIUDENG_KEYS 指向其他未创建的私有目录，或含原签名文件的已有目录。加密离线保管 release.p12 与 release.pass，勿上传或打入源码包。重新生成的证书不能覆盖原签名安装。升级时沿用证书并递增 versionCode。正式发布前核对证书指纹和清单。
 
@@ -109,4 +118,4 @@ zsh tests/exchange.zsh
 python3 -B scripts/source.py
 ```
 
-脚本只选择列表内的文件，检查常见敏感文件特征、相对链接与本地内容，生成 `out/Liudeng-Source-v1.1.0.zip`。提交或对外发布前仍需要人工审阅。不要把个人配置、备份、临时日志或签名密钥放入项目。
+脚本只选择列表内的文件，检查常见敏感文件特征、相对链接与本地内容，生成 `out/Liudeng-Source-v1.1.1.zip`。提交或对外发布前仍需要人工审阅。不要把个人配置、备份、临时日志或签名密钥放入项目。

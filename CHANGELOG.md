@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 · Quiet writing and window sounds
+
+- Each window starts in Write mode. Local replies and online chat are optional.
+- Pair four refreshed landscapes with eight offline soundscapes and optional cat snores. The timer fades sound out.
+- Refine the sleeping cat, books and desktop lighting. Keep the horizon visible on small screens.
+- Add an experimental unsigned iPhone and iPad preview. Android version code 5, Mac build 6, iOS build 1. The collection and backup formats are unchanged.
+
 ## 1.1.0 · The room and mood calendar
 
 - Navigate five pages using a bottom bar on phones or a collapsible rail on wide displays. Settings has its own page. Scrollbars use the current palette, and the phone indicator fades after scrolling.
@@ -29,6 +36,12 @@ The original offline page included the window illustration, unsent letters, manu
 ---
 
 # 版本变化
+
+## 1.1.1 · 安静记录与窗边声音
+
+- 每次打开默认「只写」，短句和联网聊天按需开启。
+- 重绘四景、猫咪和桌面，调整手机取景。加入八种离线环境声、可选猫咪鼾声和定时淡出。
+- 新增未签名 iPhone 和 iPad 实验预览版。Android 内部版本号 5，Mac 构建号 6，iOS 构建号 1。收藏与备份格式不变。
 
 ## 1.1.0 · 房间与心情日历
 

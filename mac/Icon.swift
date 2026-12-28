@@ -8,11 +8,12 @@ struct WindowIcon {
   static func main() throws{
     let dir=URL(fileURLWithPath:CommandLine.arguments[1])
     try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
-    for size in [16,32,128,256,512]{
+    for size in (CommandLine.arguments.contains("--ios") ? [60,76,83,90] : [16,32,128,256,512]){
       for scale in 1...2{
         let edge=size*scale
         let space=CGColorSpace(name: CGColorSpace.sRGB)!
-        let c=CGContext(data:nil,width:edge,height:edge,bitsPerComponent:8,bytesPerRow:edge*4,space:space,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let alpha: CGImageAlphaInfo = CommandLine.arguments.contains("--ios") ? .noneSkipLast : .premultipliedLast
+        let c=CGContext(data:nil,width:edge,height:edge,bitsPerComponent:8,bytesPerRow:edge*4,space:space,bitmapInfo:alpha.rawValue)!
         let f=CGFloat(edge)/1024
         c.scaleBy(x:f,y:f)
         c.translateBy(x:0,y:1024);c.scaleBy(x:1,y:-1)
@@ -20,6 +21,7 @@ struct WindowIcon {
         func colour(_ rgb:Int,_ a:Double=1)->CGColor {
           CGColor(red:Double((rgb>>16)&255)/255,green:Double((rgb>>8)&255)/255,blue:Double(rgb&255)/255,alpha:a)
         }
+        if CommandLine.arguments.contains("--ios"){ c.setFillColor(colour(0x182b50)); c.fill(CGRect(x:0,y:0,width:1024,height:1024)) }
         func dot(_ x:Double,_ y:Double,_ rx:Double,_ ry:Double,_ color:CGColor){
           c.setFillColor(color);c.fillEllipse(in:CGRect(x:x-rx,y:y-ry,width:2*rx,height:2*ry))
         }

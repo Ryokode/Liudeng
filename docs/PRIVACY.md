@@ -11,7 +11,7 @@ The app starts in Chinese and offline. Local preferences remember language, pale
 
 ## Local data
 
-Mac uses an app container. Android uses private WebView storage. Windows uses the Edge profile associated with its app window. Collections on these three platforms are encrypted with a passphrase. All platforms support encrypted exports. One optional draft uses its own passphrase and stays outside collection exports. Back up before uninstalling, moving files or clearing data. Passphrases cannot be recovered.
+Mac uses an app container. Android and iOS use private web view storage. On iOS, export opens the system share sheet with a temporary encrypted file. Liudeng removes the temporary copy when sharing completes or is cancelled. Windows uses the Edge profile associated with its app window. Collections on all four platforms are encrypted with a passphrase. All platforms support encrypted exports. One optional draft uses its own passphrase and stays outside collection exports. Back up before uninstalling, moving files or clearing data. Passphrases cannot be recovered.
 
 A check-in is saved only after you press Save. Its date, selected feeling, optional label, note and tags are part of your collection. Check-ins share its 400-item limit and are included in encrypted backups. No mood is inferred from a conversation. Neither API mode includes calendar entries automatically.
 
@@ -39,6 +39,7 @@ Android uses system authentication for optional app lock and the system file pic
 
 | 制品 | 收藏方式 | 注意事项 |
 | --- | --- | --- |
+| iOS 预览版 | WKWebView 私有存储中的 liudeng.ios.shelf.1 与 liudeng.draft.1.ios | 卸载或更换签名身份前请先导出收藏。 |
 | Android 应用 | 应用私有 WebView 存储中的 liudeng.android.shelf.1 和 liudeng.draft.1.android | 清除应用数据或卸载会移除本机内容。先导出收藏，另行处理草稿。 |
 | Mac 应用 | 应用沙盒的 Application Support/Liudeng/collection.liudeng | 只允许网页桥接读取、提交加密集合，以及用户选择的导出。正式版与测试版容器独立。 |
 | Windows 客户端 | 浏览器本机存储中的 liudeng.win.shelf.1，保存加密集合 | 固定使用同一个 Edge 用户资料和文件位置。移动目录、切换用户资料、无痕浏览或清理浏览数据会影响读取。 |
@@ -49,7 +50,7 @@ Android uses system authentication for optional app lock and the system file pic
 
 ## 口令和备份
 
-三个客户端使用设备内的 Web Crypto 接口。格式 liudeng-1 使用 PBKDF2-SHA-256、600000 次迭代、16 字节随机盐和 AES-GCM。每次写入生成新的 12 字节随机初始向量。导出会另外生成随机盐和备份密钥。本机口令与备份口令互相独立，留灯没有托管恢复密钥。未经过独立安全审计。
+iOS 通过系统分享面板导出加密文件，分享完成或取消后清理临时副本。四个客户端使用设备内的 Web Crypto 接口。格式 liudeng-1 使用 PBKDF2-SHA-256、600000 次迭代、16 字节随机盐和 AES-GCM。每次写入生成新的 12 字节随机初始向量。导出会另外生成随机盐和备份密钥。本机口令与备份口令互相独立，留灯没有托管恢复密钥。未经过独立安全审计。
 
 导出仅包含收藏正文（含已保存的心情）、类别、收藏时间、可选标签和信件称呼长度。恢复时先检查结构、数量和大小，确认后才合并。错误口令、错误格式或超过容量会中止导入。旧版软件可能忽略较新版本加入的可选字段。请保留原备份到确认迁移完成。
 

@@ -3,7 +3,7 @@ const run=require('./browser.cjs'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process'),path=require('node:path'),fs=require('node:fs');
 const dir=path.join(__dirname,'build');
 fs.mkdirSync(dir,{recursive:true});
-const apk=path.resolve(__dirname,process.argv.includes('--dev')?'../out/Liudeng-Android-dev.apk':'../out/Liudeng-Android-v1.1.0.apk');
+const apk=path.resolve(__dirname,process.argv.includes('--dev')?'../out/Liudeng-Android-dev.apk':'../out/Liudeng-Android-v1.1.1.apk');
 const page=execFileSync('unzip',['-p',apk,'assets/index.html']);
 fs.writeFileSync(path.join(dir,'android.html'),page);
 run(async({openCollection,waitFor,load,call,ev,resize,fit,wait})=>{

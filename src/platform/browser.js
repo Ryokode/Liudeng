@@ -1,9 +1,9 @@
-// Encrypted local storage for the portable Windows and Android versions. Use Web Locks when
+// Encrypted local storage for the portable Windows, iOS and Android versions. Use Web Locks when
 // available to avoid a collision between tabs. Never revert to plaintext.
-const browserKey=android?'liudeng.android.shelf.1':'liudeng.win.shelf.1';
+const browserKey=ios?'liudeng.ios.shelf.1':android?'liudeng.android.shelf.1':'liudeng.win.shelf.1';
 let knownBrowserArchive=null;
 function browserShelf(action,box){
- if(!windows&&!android)throw Error('not portable');
+ if(!windows&&!handheld)throw Error('not portable');
  const read=()=>localStorage.getItem(browserKey)??'';
  if(action==='read'){
     const current=read();

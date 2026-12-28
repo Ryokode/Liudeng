@@ -1,6 +1,6 @@
 # 留灯 · Liudeng
 
-[English](README.md) · **简体中文** · [下载 v1.1.0](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0)
+[English](README.md) · **简体中文** · [下载 v1.1.1](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1)
 
 一个可以离线打开的小房间。你可以记下一件想分享的小事、给自己写一封不必寄出的信，或者让窗外下几分钟雪。
 
@@ -28,7 +28,8 @@
 
 | 环境 | 运行方式 | 已收藏的文字 |
 | --- | --- | --- |
-| Android 10 及以上 | 安装 Liudeng-Android-v1.1.0.apk，需较新的系统 WebView | 口令加密，保存在应用私有 WebView 存储 |
+| iPhone 与 iPad · iOS 16+ | 实验性未签名 IPA，需先完成相应签名和设备配置，尚未真机验证 | 口令加密，保存在应用私有 WKWebView 存储 |
+| Android 10 及以上 | 安装 Liudeng-Android-v1.1.1.apk，需较新的系统 WebView | 口令加密，保存在应用私有 WebView 存储 |
 | Apple 芯片 Mac | 打开留灯应用。可用 ZIP 或只读 DMG 分发 | 口令加密，保存在应用容器 |
 | Windows x64 / ARM64 | 完整解压对应的 ZIP，运行 Liudeng.exe。使用 Microsoft Edge 打开应用窗口 | 口令加密，保存在本机 Edge 用户资料中 |
 
@@ -36,7 +37,7 @@
 | --- | --- | --- |
 | ![在此刻记录心情](docs/images/phone.png) | ![在日历选择某一天](docs/images/calendar.png) | ![选择主题和窗景](docs/images/phone-settings.png) |
 
-当前版本为 **1.1.0 本地测试版**。Android 通用 APK 已在 Android 15 ARM64 模拟器验证，仍待真机测试。Mac 包使用临时签名，未经 Apple 公证。Windows 启动器未经发布者签名，已交叉编译，尚未在真实 Windows 系统上验收。请保持系统安全防护开启。即使版本号相同，升级前也请导出加密备份。
+当前版本为 **1.1.1 本地测试版**。Android 通用 APK 已在 Android 15 ARM64 模拟器验证，仍待真机测试。Mac 包使用临时签名，未经 Apple 公证。Windows 启动器未经发布者签名，已交叉编译，尚未在真实 Windows 系统上验收。请保持系统安全防护开启。即使版本号相同，升级前也请导出加密备份。
 
 ## 换电脑继续开发
 
@@ -65,7 +66,7 @@ python3 -B dev.py
 
 ## 离开之前
 
-对话和未收藏的信默认只留在当前窗口，退出或重载后不会由留灯自动恢复。按 Esc 可以遮挡画面，任何人都能点开。Android、Mac 和 Windows 便携版可另外在收藏夹点「锁上」。口令请自行妥善保管。
+对话和未收藏的信默认只留在当前窗口，退出或重载后不会由留灯自动恢复。按 Esc 可以遮挡画面，任何人都能点开。Android、iOS、Mac 和 Windows 便携版可另外在收藏夹点「锁上」。口令请自行妥善保管。
 
 不同版本的收藏不会自动同步。更换设备、浏览器、文件位置或版本前，先导出加密备份，核实能恢复后再处理旧副本。详见[隐私与数据](docs/PRIVACY.md)。
 

@@ -32,7 +32,7 @@ document.querySelectorAll('textarea, input').forEach(e=>{
 async function copyText(s){
  try{await navigator.clipboard.writeText(s);toast(tr('已复制到剪贴板，未发送'));return true}
  catch {const t=el('textarea');t.value=s;t.readOnly=true;t.setAttribute('aria-label',tr('手动复制的内容'));
- modal(tr('请手动复制'),t,android?tr('长按文字复制。'):windows?tr('请手动按 Ctrl + C 复制。'):tr('请手动按 ⌘ C 复制。'));t.select();return false}
+ modal(tr('请手动复制'),t,handheld?tr('长按文字复制。'):windows?tr('请手动按 Ctrl + C 复制。'):tr('请手动按 ⌘ C 复制。'));t.select();return false}
 }
 function field(name,type='text'){
  const input=el('input');input.type=type;input.placeholder=name;input.setAttribute('aria-label',name);

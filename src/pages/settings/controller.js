@@ -21,7 +21,7 @@ function replySwitch(v){
    onlineChat=null;chatService.disconnect();press($('online'),false);
    $('say').firstChild.nodeValue=tr('放在这里 ');
    $('infoText').textContent=tr('仅在此窗口 · 确认收藏才会保存');
-   $('sendHelp').textContent=android?tr('回车换行'):(windows?'Ctrl':'⌘')+tr(' ↵ 放下 · 回车换行');
+   $('sendHelp').textContent=handheld?tr('回车换行'):(windows?'Ctrl':'⌘')+tr(' ↵ 放下 · 回车换行');
  }
  showReplies=v;
  if(!v){state=conversationState();state.style=chosenStyle}
@@ -150,7 +150,7 @@ function renderSettings(){
  const about=settingsCard('info',english?'About this room':'关于留灯',
    el('p','preferenceHint',tr('留灯是一页离线文字工具。短句和故事是预先写好的，按关键词和选项展示，有时会答非所问。「问 API」可单次连接自选服务，可能收费。')),
    el('p','preferenceHint',english?'Language and appearance stay on this device. Reply, sound and cover settings last for this session. Covering the screen does not lock saved items.':'语言和外观保存在本机。回应、声音与自动遮挡设置仅本次有效。遮挡画面不会锁定收藏。'),
-   el('p','preferenceHint',android?tr('回车换行，点「放在这里」提交。系统返回键可退出窗景。'):(windows?tr('快捷键  Ctrl'):tr('快捷键  ⌘ / Ctrl'))+tr(' + 回车放下文字，回车换行。按 Esc 遮住文字，只看窗景时按 Esc 返回。')));
+   el('p','preferenceHint',ios?tr('回车换行，点「放在这里」提交。'):android?tr('回车换行，点「放在这里」提交。系统返回键可退出窗景。'):(windows?tr('快捷键  Ctrl'):tr('快捷键  ⌘ / Ctrl'))+tr(' + 回车放下文字，回车换行。按 Esc 遮住文字，只看窗景时按 Esc 返回。')));
  panel.replaceChildren(appearanceCard,room,reading,local,privacy,online,about);
  if(android)window.roomLockChanged();
 }

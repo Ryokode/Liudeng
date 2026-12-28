@@ -1,4 +1,4 @@
-"""Compile one self-contained client resource. Only the three app hosts are supported."""
+"""Compile one self-contained client resource. Only the four app hosts are supported."""
 from pathlib import Path
 from hashlib import sha256
 from base64 import b64encode
@@ -7,7 +7,7 @@ from src.room import draw
 root = Path(__file__).parent
 src = root / "src"
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--host', choices=['windows','mac','android'], default='windows')
+parser.add_argument('--host', choices=['windows','mac','android','ios'], default='windows')
 host=parser.parse_args().host
 target=root/'out'/('Windows/Liudeng.html' if host=='windows' else f'client/{host}.html')
 target.parent.mkdir(exist_ok=True,parents=True)

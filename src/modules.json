@@ -33,5 +33,6 @@
   "pages/letters/draft.js",
   "platform/mac.js",
   "platform/android.js",
+  "platform/ios.js",
   "main.js"
 ]

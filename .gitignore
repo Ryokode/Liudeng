@@ -49,6 +49,7 @@ secrets/
 credentials/
 .git-credentials
 *.entitlements.local
+*.ipa
 *.apk
 *.idsig
 *.jks

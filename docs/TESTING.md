@@ -12,4 +12,6 @@ Run commands from the [build guide](BUILD.md) using synthetic text and isolated 
 - Calendar tests cover explicit saves, repeated entries, editing, removal, undo, leap days, timezone changes, weekly totals, language switching, encryption and exclusion from simulated online requests.
 - Mac tests use a separate container for restart and cross-platform encrypted backup checks. Android tests load the packaged page with a simulated host. The APK test exports a fictional note and check-in together for a restore into the Windows client. On an isolated Android 15 ARM64 emulator, an in-place upgrade with the same signing identity preserved the encrypted note. A cold start recovered a new check-in and a selected palette. Device colors, the evening train, scrolling and bottom navigation were exercised.
 
+The iOS preview was cross-built without the iPhoneOS SDK. The packaged HTML was exercised in isolated Chromium with a simulated share sheet, including Chinese first launch, English persistence, phone and tablet layouts, the cover callback and encrypted export to Windows. Native iOS installation, storage, keyboard and sharing still need device checks.
+
 Real device biometrics, provider-specific CORS, physical Android and Windows devices, Mac distribution signing and notarization remain outstanding. No independent security audit has been conducted.

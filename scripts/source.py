@@ -11,13 +11,14 @@ FILES = {
     "docs/images": "night.png dawn.png snow.png dusk.png settings.png en-night.png en-dawn.png en-snow.png en-dusk.png en-settings.png phone.png calendar.png phone-settings.png en-phone.png en-calendar.png en-phone-settings.png",
     "scripts": "source.py",
     "src": "modules.json en.json base.css styles/design.css styles/mood.css styles/settings.css styles/window.css index.html room.py views.py interior.py",
+    "ios": "Room.m build.py",
     "android": "AndroidManifest.xml RoomActivity.java build.py",
     "android/res/drawable": "lamp.xml",
     "android/res/values": "themes.xml",
     "mac": "Icon.swift Info.plist Privacy.entitlements ShelfFile.swift Window.swift build.zsh dmg.zsh main.swift",
     "win": "README.txt build.py",
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
-    "tests": ("FileCheck.swift MacCheck.swift ambience.cjs android.cjs architecture.cjs appearance.cjs scroll.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
+    "tests": ("FileCheck.swift MacCheck.swift ios.cjs ambience.cjs android.cjs architecture.cjs appearance.cjs scroll.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
               "features.cjs gallery.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
               "options.cjs smoke.cjs windows.cjs"),
 }
@@ -74,7 +75,7 @@ def main():
     files=preflight()
     out=ROOT/'out'
     out.mkdir(exist_ok=True)
-    archive=out/'Liudeng-Source-v1.1.0.zip'
+    archive=out/'Liudeng-Source-v1.1.1.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for filename,content in sorted(files.items()):
             info=zipfile.ZipInfo('Liudeng/'+filename,STAMP)

@@ -18,7 +18,7 @@ function renderKeeps(){
    const card=el('div','blank');
    card.append(glyph('lock'),el('h3','',tr('本机加密收藏')),el('p','muted',tr('用口令打开，退出应用后会自动锁上。')),button(tr('打开收藏夹'),()=>unlockShelf(),'primary'));
    list.append(card);
-   $('archiveHint').textContent=windows?tr('保存在当前浏览器 · 移动文件前请备份'):android?tr('本机加密 · 卸载前请导出备份'):tr('收藏保存在这台 Mac 上 · 不自动同步');
+   $('archiveHint').textContent=windows?tr('保存在当前浏览器 · 移动文件前请备份'):handheld?tr('本机加密 · 卸载前请导出备份'):tr('收藏保存在这台 Mac 上 · 不自动同步');
    for(const {save} of log){
      save.textContent=tr('收藏');save.disabled=false;save.classList.remove('saved');
    }

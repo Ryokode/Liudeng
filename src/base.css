@@ -198,8 +198,8 @@ body[data-size^=large] .primary,body[data-size^=large] .secondary{font-size:calc
 .entry.api .bubble{border:1px dashed var(--blue2)}
 
 
-html[data-host=android] .letterActions{row-gap:12px}
-html[data-host=android] .letter textarea{font-size:var(--reading)}
+html:is([data-host=android],[data-host=ios]) .letterActions{row-gap:12px}
+html:is([data-host=android],[data-host=ios]) .letter textarea{font-size:var(--reading)}
 .ioStrip{flex-wrap:wrap}
 #ioNote,#infoText{overflow-wrap:anywhere;min-width:0}
 #online[aria-pressed=true]{background:#285e59;color:white}

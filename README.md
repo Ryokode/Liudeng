@@ -1,6 +1,6 @@
 # Liudeng · 留灯
 
-**English** · [简体中文](README.zh-CN.md) · [Download v1.1.0](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0)
+**English** · [简体中文](README.zh-CN.md) · [Download v1.1.1](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1)
 
 A quiet room you can open offline. Write down something you wanted to share, leave a letter unsent, or watch the snow fall for a few minutes.
 
@@ -26,7 +26,7 @@ In **Settings**, try seven palettes, follow system colors or let the room change
 
 ## Choose a download
 
-Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0) and expand **Assets**. Choose the Android, Mac or Windows package that matches your device. If you installed a previous build under the same version number, export an encrypted backup before updating.
+Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1) and expand **Assets**. Choose the Android, iOS, Mac or Windows package that matches your device. If you installed a previous build under the same version number, export an encrypted backup before updating.
 
 | Home on Android | Mood calendar | Phone settings |
 | --- | --- | --- |
@@ -34,11 +34,12 @@ Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0) and expa
 
 | Platform | How to start | Saved entries |
 | --- | --- | --- |
+| iPhone and iPad · iOS 16+ | Experimental unsigned IPA. Requires compatible signing and provisioning before installation. No device testing yet. | Passphrase-encrypted in private WKWebView storage |
 | Android 10+ | Install the universal APK. Use an up-to-date Android System WebView. | Passphrase-encrypted in the app’s private WebView storage |
 | Apple silicon Mac | Open the DMG or extract the Mac ZIP, then open 留灯.app. | Passphrase-encrypted in the app container |
 | Windows x64 / ARM64 | Extract the complete matching ZIP and open Liudeng.exe. Microsoft Edge is required for the app window. | Passphrase-encrypted in the local Edge profile |
 
-**v1.1.0 is a test build.** Android was tested on an Android 15 ARM64 emulator. Physical phones and the Windows launchers still need device testing. The Windows launchers are unsigned. The Mac build is ad hoc signed and has not been notarized by Apple. Keep operating system protections enabled.
+**v1.1.1 is a test build.** Android was tested on an Android 15 ARM64 emulator. Physical phones and the Windows launchers still need device testing. The Windows launchers are unsigned. The Mac build is ad hoc signed and has not been notarized by Apple. Keep operating system protections enabled.
 
 ## Spend a few minutes in the room
 
@@ -54,7 +55,7 @@ Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0) and expa
 
 ## Before you leave
 
-Conversations and unsaved letters normally disappear when you close or reload the window. Esc covers the screen, but anyone can uncover it. Use 锁上 to lock the encrypted collection on Android, Mac, and Windows. Keep your passphrases safe. They cannot be recovered.
+Conversations and unsaved letters normally disappear when you close or reload the window. Esc covers the screen, but anyone can uncover it. Use 锁上 to lock the encrypted collection on Android, iOS, Mac, and Windows. Keep your passphrases safe. They cannot be recovered.
 
 Collections do not sync automatically. Before changing devices, browsers, file locations, or versions, export an encrypted backup and check that you can restore it. Keep the old copy until you finish checking.
 
@@ -71,7 +72,7 @@ python3 -B dev.py
 
 Edit the interface and local replies in `src/`, then rerun the build. The default command compiles the Windows client resource and runs reply and architecture tests when Node is installed. Use `python3 -B dev.py --test` with Node.js 22+ and Chromium to test the shared client. Set `LIUDENG_CHROMIUM` to the browser executable if needed.
 
-For Android, install a JDK, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Run `python3 -B dev.py --android` to build `out/Liudeng-Android-dev.apk`. This uses a separate app ID, storage and local development key. No release key is needed. Native sources live in `android/`, `mac/` and `win/`. Build the Mac app on Apple silicon with Xcode Command Line Tools and `zsh mac/build.zsh release`. For Windows EXEs, use Go 1.23+ and `python3 -B win/build.py --exe`. Never commit signing material or personal data.
+For Android, install a JDK, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Run `python3 -B dev.py --android` to build `out/Liudeng-Android-dev.apk`. This uses a separate app ID, storage and local development key. No release key is needed. Build the unsigned iOS preview with Xcode and `python3 -B ios/build.py`. Native sources live in `ios/`, `android/`, `mac/` and `win/`. Build the Mac app on Apple silicon with Xcode Command Line Tools and `zsh mac/build.zsh release`. For Windows EXEs, use Go 1.23+ and `python3 -B win/build.py --exe`. Never commit signing material or personal data.
 
 ## Documentation
 

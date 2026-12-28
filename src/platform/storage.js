@@ -2,7 +2,7 @@
 // data store. Only encrypted envelopes go through this tightly scoped bridge.
 let shelf=null,shelfBusy=false,opening=false;
 async function nativeRequest(action,box=''){
- if(windows||android)return browserShelf(action,box);
+ if(windows||handheld)return browserShelf(action,box);
  const host=globalThis.webkit?.messageHandlers?.ldShelf;
  if(!macHost||!host||!['read','commit','export','draftRead','draftWrite'].includes(action))throw Error('no storage bridge');
  return host.postMessage({action,box});
@@ -19,6 +19,7 @@ async function persistShelf(items){
  }finally{shelfBusy=false}
 }
 async function downloadBackup(data){
+ if(ios)return window.webkit.messageHandlers.ldBackup.postMessage(data);
  if(android)return new Promise((resolve,reject)=>{
    window.roomSaved=status=>{
      delete window.roomSaved;

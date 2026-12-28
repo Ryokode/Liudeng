@@ -1,4 +1,4 @@
-Liudeng for Windows · v1.1.0
+Liudeng for Windows · v1.1.1
 
 Extract the entire matching ZIP to a local drive. Open Liudeng.exe. Leave the client resource Liudeng.html beside the launcher. Both files must come from the same ZIP. The window requires Microsoft Edge. The launcher is unsigned and still awaits Windows device testing. Keep system protections enabled.
 
@@ -6,7 +6,7 @@ Choose 设置 in the navigation bar, then 语言 · English. Local replies and t
 
 Saved items and check-ins share one passphrase. A private draft uses a separate passphrase. Local storage belongs to your Edge profile. Export an encrypted backup before an update, move or profile change. Drafts are excluded. Lost passphrases cannot be recovered.
 
-留灯 · Windows 客户端 1.1.0
+留灯 · Windows 客户端 1.1.1
 
 把对应架构的 ZIP 完整解压到本地磁盘，双击 Liudeng.exe。请保留同一压缩包中的界面资源 Liudeng.html，勿单独移动或混用文件。窗口需要 Microsoft Edge。启动器尚未签名，待 Windows 实机验收。请保持系统防护开启。
 

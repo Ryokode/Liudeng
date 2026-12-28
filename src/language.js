@@ -62,7 +62,7 @@ function languageButton(){
      $('ioNote').textContent=showReplies?tr('本地短句 · ')+styleNames()[chosenStyle]:tr('仅写下文字 · 不自动回应');
      $('infoText').textContent=tr(apiEnabled?'放在这里仍离线 · 问 API 需单独确认':'仅在此窗口 · 确认收藏才会保存');
    }
-   $('sendHelp').textContent=android||onlineChat?tr('回车换行'):(windows?'Ctrl':'⌘')+tr(' ↵ 放下 · 回车换行');
+   $('sendHelp').textContent=handheld||onlineChat?tr('回车换行'):(windows?'Ctrl':'⌘')+tr(' ↵ 放下 · 回车换行');
    msg.oninput();if(current==='keeps')renderKeeps();
    renderSettings();renderHomeFaces();refreshClock();updateRail();
    if(current==='preferences')$('language').focus({preventScroll:true});

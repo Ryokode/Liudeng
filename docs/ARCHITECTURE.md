@@ -1,6 +1,6 @@
 # Client architecture
 
-Liudeng adapts three ideas from Kazumi's [core registration](https://github.com/Predidit/Kazumi/blob/7f32341/lib/core_module.dart), [page modules](https://github.com/Predidit/Kazumi/blob/7f32341/lib/pages/index_module.dart) and [collection repository](https://github.com/Predidit/Kazumi/blob/7f32341/lib/repositories/collect_crud_repository.dart). The build compiles a self-contained interface for Android WebView, Mac WKWebView or the Windows Edge app window. Each host uses encrypted collection storage. There is no Flutter runtime or JavaScript package installation.
+Liudeng adapts three ideas from Kazumi's [core registration](https://github.com/Predidit/Kazumi/blob/7f32341/lib/core_module.dart), [page modules](https://github.com/Predidit/Kazumi/blob/7f32341/lib/pages/index_module.dart) and [collection repository](https://github.com/Predidit/Kazumi/blob/7f32341/lib/repositories/collect_crud_repository.dart). The build compiles a self-contained interface for Android WebView, iOS or Mac WKWebView or the Windows Edge app window. Each host uses encrypted collection storage. There is no Flutter runtime or JavaScript package installation.
 
 ## Where to make changes
 
@@ -33,7 +33,7 @@ Run `python3 -B dev.py` for a rebuild and Node checks when available. Run `pytho
 
 ## 中文说明
 
-三个客户端分别使用 Android WebView、Mac WKWebView 和 Windows Edge 应用窗口，内部界面资源按平台生成，收藏统一加密保存。页面交互按功能放在 src/pages，导航集中在 navigation.js，平台差异放在 platform。新增文件先登记到 src/modules.json，构建与源码打包共用这份清单。各文件共享作用域，目录划分不提供安全隔离。
+四个客户端分别使用 Android WebView、iOS 和 Mac WKWebView 和 Windows Edge 应用窗口，内部界面资源按平台生成，收藏统一加密保存。页面交互按功能放在 src/pages，导航集中在 navigation.js，平台差异放在 platform。新增文件先登记到 src/modules.json，构建与源码打包共用这份清单。各文件共享作用域，目录划分不提供安全隔离。
 
 外观与窗景分别按本机时间更新，偏好仅接受预设值。心情记录沿用收藏结构，首行的本地日期决定日历归属，独立的时间戳用于排序。切换时区不会重排记录所属日期。
 
