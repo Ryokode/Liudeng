@@ -69,55 +69,6 @@ $('scene').addEventListener('animationend',event=>{
 for(const [id,cls] of [['light','lampOff'],['rain','dry']]){
  click(id,()=>{setAppearance(cls,isOn($(id)));if(current==='preferences')syncRoomSwitches()});
 }
-let audio=null,volume=null,source=null,soundEpoch=0;
-function mute(){
- soundEpoch++;
- if(source){try{source.stop()}catch{}source.disconnect();source=null}
- if(audio){audio.close().catch(()=>{});audio=null}
- volume=null;press($('sound'),false);$('volume').hidden=true;
-}
-function updateVolume(){
- const level=Number($('volume').value)/100;
- $('volume').style.setProperty('--level',$('volume').value+'%');
- if(!volume||!audio)return;
- const now=audio.currentTime,gain=volume.gain,amplitude=.15*level*level;
- gain.cancelScheduledValues(now);
- const remain=rest?(rest.ends-Date.now())/1000:Infinity;
- const tail=12;
- const target=amplitude*Math.max(0,Math.min(1,remain/tail));
- gain.setTargetAtTime(target,now,.15);
- if(rest&&remain>0){
-    const start=now+Math.max(Math.min(.55,remain*.15),remain-tail);
-    gain.setValueAtTime(target,start);
-    gain.linearRampToValueAtTime(0,now+remain);
- }
-}
-$('volume').oninput=updateVolume;
-click('sound',async()=>{
- if(audio)return mute();
- const epoch=++soundEpoch;
- try{
-   const ctx=audio=new (window.AudioContext||window.webkitAudioContext)();
-   await ctx.resume();
-   if(epoch!==soundEpoch)return;
-   const buf=ctx.createBuffer(2,ctx.sampleRate*8,ctx.sampleRate);
-   for(let channel=0;channel<2;channel++){
-     const data=buf.getChannelData(channel);
-     let smooth=0,drip=0;
-     for(let i=0;i<data.length;i++){
-       const noise=Math.random()*2-1;
-       smooth=.9*smooth+.1*noise;
-       drip=(Math.random()<.00048 ? .4*Math.random():drip*.992);
-       data[i]=.82*smooth+(.12+drip)*noise;
-     }
-   }
-   const s=source=ctx.createBufferSource();s.buffer=buf;s.loop=true;
-   const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=3800;
-   volume=ctx.createGain();volume.gain.value=0;
-   s.connect(filter).connect(volume).connect(ctx.destination);
-   s.start();updateVolume();press($('sound'),true);$('volume').hidden=false;
- }catch{if(epoch===soundEpoch){mute();toast(tr('当前窗口无法播放雨声'))}}
-});
 document.addEventListener('visibilitychange',()=>{
  document.body.classList.toggle('sleeping',document.hidden);
  if(document.hidden){mute();if(autoCover)conceal()}

@@ -17,7 +17,7 @@ FILES = {
     "mac": "Icon.swift Info.plist Privacy.entitlements ShelfFile.swift Window.swift build.zsh dmg.zsh main.swift",
     "win": "README.txt build.py",
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
-    "tests": ("FileCheck.swift MacCheck.swift android.cjs architecture.cjs appearance.cjs scroll.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
+    "tests": ("FileCheck.swift MacCheck.swift ambience.cjs android.cjs architecture.cjs appearance.cjs scroll.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
               "features.cjs gallery.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
               "options.cjs smoke.cjs windows.cjs"),
 }

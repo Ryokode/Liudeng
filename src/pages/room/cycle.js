@@ -10,7 +10,7 @@ function syncSeason(date){
 }
 function landscape(scene){
  $('scene').dataset.view=scene.id;
- syncSeason(new Date());
+ syncSeason(new Date());syncSoundscape();
  $('caption').textContent=scene.caption;
  $('roomTitle').textContent=scene.alt;
  document.querySelector('.artViewport').setAttribute('aria-label',scene.alt);

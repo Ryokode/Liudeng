@@ -1,0 +1,90 @@
+// The test profile is muted. Observe generated buffers and routing, never device input.
+const run=require('./browser.cjs'),assert=require('node:assert/strict');
+run(async({call,ev,load,waitFor,resize,fit,wait})=>{
+ await call('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
+   window.voices=[];
+   const master=AudioContext.prototype.createGain;
+   AudioContext.prototype.createGain=function(){
+     const node=master.call(this),probe=this.createAnalyser();
+     node.connect(probe);
+     window.rms=()=>{
+       const data=new Float32Array(probe.fftSize);
+       probe.getFloatTimeDomainData(data);
+       return Math.sqrt(data.reduce((sum,v)=>sum+v*v,0)/data.length);
+     };
+     return node;
+   };
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args){
+     const data=this.buffer.getChannelData(0);
+     let energy=0;
+     for(let i=0;i<data.length;i+=32)energy+=data[i]*data[i];
+     const v={energy,src:this,ended:false,began:this.context.currentTime-(args[1]||0)};
+     this.addEventListener('ended',()=>v.ended=true);
+     voices.push(v);return start.apply(this,args);
+   };
+ })()`});
+ const hit=q=>ev('document.querySelector('+JSON.stringify(q)+').click()');
+ const state=()=>ev('[scene.dataset.view,scene.dataset.ambience]');
+ const motion=value=>call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
+ const aligned=async(selector,index,seconds)=>{
+   await wait(150);
+   const delta=await ev(`(()=>{
+     const animation=document.querySelector("${selector}").getAnimations()[0];
+     const v=voices.at(${index});
+     const visual=animation.effect.getComputedTiming().progress*${seconds};
+     return Math.abs(visual-(v.src.context.currentTime-v.began)%${seconds});
+   })()`);
+   assert.ok(Math.min(delta,seconds-delta)<.35,selector+' out of sync by '+delta);
+ };
+ await load('out/Windows/Liudeng.html');await resize(360,740);
+ await hit('#mix');await fit();
+ const pairs={night:['rain','eaves'],dawn:['surf','breeze'],dusk:['train','reeds'],snow:['snow','hearth']};
+ assert.equal(await ev('document.querySelectorAll("[data-track]").length'),8);
+ await hit('[data-track="breeze"]');assert.deepEqual(await state(),['dawn','breeze']);
+ await hit('#purr');assert.equal(await ev('voices.length'),0);
+ await hit('#mixPlay');await waitFor('voices.length===2');
+ assert.equal(await ev('scene.dataset.purring'),'true');
+ await aligned('.sleepcat',1,4.8);
+ for(const [view,tracks] of Object.entries(pairs)){
+   for(const id of tracks){
+     await hit('[data-track="'+id+'"]');
+     assert.deepEqual(await state(),[view,id]);
+     if(id==='surf')await aligned('.viewDawn .waterShine',-1,6);
+     if(id==='train'){
+       await aligned('.train',-1,30);
+       await motion('reduce');await waitFor('document.body.classList.contains("reduced")');
+       assert.equal(await ev('document.querySelector(".train").getAnimations().length'),0);
+       await motion('no-preference');await waitFor('!document.body.classList.contains("reduced")');
+       await aligned('.train',-1,30);
+     }
+     assert.equal(await ev('document.querySelector("[data-track][aria-pressed=true]").dataset.track'),id);
+   }
+ }
+ assert.equal(await ev('voices.length'),10);
+ assert.ok(await ev('voices.every(v=>v.src.loop&&Number.isFinite(v.energy)&&v.energy>0)'));
+ await ev('mixBed.value="0";mixBed.oninput()');
+ assert.deepEqual(await ev('[scene.dataset.sounding,scene.dataset.purring]'),['false','true']);
+ await waitFor('voices.filter(v=>!v.ended).length===2');
+ await waitFor('rms()>0.00001');
+ await hit('#purr');assert.equal(await ev('scene.dataset.purring'),'false');
+ await waitFor('voices.filter(v=>!v.ended).length===1&&rms()<0.000001');
+ await ev('mixBed.value="60";mixBed.oninput()');await hit('#x');
+ await hit('#changeView');await hit('[data-landscape=night]');
+ assert.deepEqual(await state(),['night','eaves']);
+ await wait(850);await hit('#cover');
+ await waitFor('voices.every(v=>v.src.context.state==="closed")');
+ assert.equal(await ev('sound.ariaPressed'),'false');
+ await hit('#returnRoom');await hit('#settings');await hit('#language');
+ await hit('[data-page=now]');await hit('#mix');
+ assert.equal(await ev('document.getElementById("dialogTitle").textContent'),'Window sounds');
+ for(const [w,h] of [[320,600],[390,800],[1280,810]]){
+   await resize(w,h);await fit();
+   assert.ok(await ev('content.scrollWidth<=content.clientWidth+1 && mixPlay.getBoundingClientRect().bottom<=innerHeight'));
+ }
+ await hit('#x');await load('out/Windows/Liudeng.html');
+ await waitFor('voices.length===0');
+ assert.deepEqual(await state(),['night','rain']);
+ assert.equal(await ev('sound.ariaPressed'),'false');
+ console.log('OK 8 local soundscapes, non-silent buffers, two-way scene selection, cat solo, privacy mute and English');
+}).catch(e=>{console.error(e.message.slice(0,500));process.exitCode=1});

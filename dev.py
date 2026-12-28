@@ -61,6 +61,6 @@ elif args.test:
 else:
     print('Node.js not found. Skipping optional reply tests.')
 if args.test:
-    for suite in ['smoke', 'features', 'options', 'language', 'appearance', 'scroll', 'mood', 'backup', 'windows']:
+    for suite in ['smoke', 'features', 'options', 'language', 'appearance', 'scroll', 'mood', 'backup', 'windows', 'ambience']:
         run('node', 'tests/'+suite+'.cjs')
 print('Client resources built. See docs/BUILD.md to package Windows, Android or Mac.')

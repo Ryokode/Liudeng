@@ -32,7 +32,18 @@ Each check-in is a saved item. The 400-item limit, passphrase, backups, removal 
 
 ## Take a break
 
-Select Scene for the rainy window, morning sea, evening train or snowy cabin. Sound stays off until you turn it on. Rest offers 1–60 minutes with a quiet fade. You can end early or use the view-only button. Esc or Android Back leaves view-only mode.
+Select Scene for the rainy window, morning sea, evening train or snowy cabin. Tap **Sound** to listen. Tap the sliders beside it or open **Settings → Window & motion → Ambience & sleeping cat** to mix the sounds. The room starts silent. Choose a listening spot and press **Play**.
+
+| Window | Local sounds |
+| --- | --- |
+| Rainy night | Soft rain or rain on the eaves |
+| Morning sea | Rolling surf or sea breeze |
+| Evening train | A distant train or rustling reeds |
+| Snowy cabin | Snowfall or a crackling hearth |
+
+Changing the view changes the sound. Selecting a sound from another window switches to that view. Choose **By time** again to resume automatic scenery. The mixer remembers each window’s sound for this session. Set **Ambience** to zero and enable **Soft cat snores** to listen to the cat alone. The room generates these sounds locally without a microphone or an internet connection.
+
+Rest offers 1–60 minutes. Both layers fade together over the final 12 seconds. Covering the room or hiding the page stops playback. Tap **Sound** to resume. You can end early or use the view-only button. Esc or Android Back leaves view-only mode.
 
 ## Keep your writing
 

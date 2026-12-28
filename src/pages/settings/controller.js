@@ -125,6 +125,7 @@ function renderSettings(){
    setting(english?'Weather effects':'窗外天气动效',!appearance.dry,v=>setAppearance('dry',!v),'weatherSwitch'),
    motionControl(),el('p','preferenceHint',stillMedia.matches?(english?'Reduced motion is enabled on your device.':'系统已开启减少动态效果。'):
     (english?'Low power keeps gentle movement. Still stops all animation.':'省电模式只保留轻微动态，静止模式关闭动画。')));
+ room.append(button(english?'Ambience & sleeping cat':'环境声与猫咪鼾声',openMixer,'secondary'));
  const reading=settingsCard('text',english?'Reading':'阅读与显示',sizes(),
     setting(tr('增强文字与按钮对比度'),appearance.contrast,v=>setAppearance('contrast',v),'contrastSwitch'));
  const local=settingsCard('pen',english?'Local replies':'本地短句',

@@ -43,7 +43,7 @@ Open [Releases](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.0) and expa
 ## Spend a few minutes in the room
 
 - **Write (此刻).** Switch between writing only and local replies (短句). Enter starts a new line. Cmd/Ctrl + Enter adds your text to the room. Choose one of six reply styles in Settings. If a line feels off, use 没说到点上 to replace it, remove it, or pause replies.
-- **Take a break (小歇).** Pet the cat, pick a note, read a short story, or set a timer for 1–60 minutes. Rain fades out if you turned it on. There is no alarm or automatic reminder.
+- **Take a break (小歇).** Pet the cat, pick a note, read a short story, or set a timer for 1–60 minutes. Sound fades out if you turned it on. There is no alarm or automatic reminder.
 - **Unsent letters (未寄信).** Start with a prompt or practice opening and ending a conversation in fictional situations. The app never reads contacts or sends messages to them. You can protect one draft with a separate passphrase. Drafts are excluded from collection backups.
 - **Collection (收藏夹).** Search, tag, filter by date, or continue a saved letter while keeping the original. You have 30 seconds to undo the latest removal.
 - **Continue elsewhere (接着聊).** Review what to copy. Only your last message is selected by default. Drafts, saved entries, notes, and local replies are excluded.

@@ -23,7 +23,7 @@ function beginRest(minutes,onlyWindow){
 click('restOpen',()=>{
  if(rest){
     const stop=button(tr('现在结束'),()=>{dismiss();finishRest(false)},'primary');stop.id='restStop';
-    modal(tr('正在小歇'),tr('这次选了 ')+rest.minutes+tr(' 分钟。时间到了只会收住雨声，不响铃，也不打断你。'));
+    modal(tr('正在小歇'),tr('这次选了 ')+rest.minutes+tr(' 分钟。时间到了只会收住声音，不响铃，也不打断你。'));
     bottom(button(tr('继续休息'),dismiss,'secondary'),stop);return;
  }
  const choice=el('div','pills restChoices'),row=el('label','restInput'),minutes=el('input');
@@ -44,7 +44,7 @@ click('restOpen',()=>{
    const b=button(n+tr(' 分钟'),()=>{minutes.value=String(n);sync()},'');b.dataset.min=String(n);choice.append(b);
  }
  minutes.oninput=sync;sync();row.append(el('span','',tr('自选时长')),minutes,el('span','',tr('分钟')));
- const hint=el('small','',tr('可选 1 到 60 分钟，只在这个窗口内计时。不会自动开启雨声，已开启的雨声会在最后 12 秒淡出。没有闹铃、通知或打卡。'));
+ const hint=el('small','',tr('可选 1 到 60 分钟，只在这个窗口内计时。不会自动开启声音，已开启的声音会在最后 12 秒淡出。没有闹铃、通知或打卡。'));
  modal(tr('留几分钟给自己'),choice,row,setting(tr('开始时只看窗景'),true,v=>{onlyWindow=v}),hint);
  bottom(button(tr('取消'),dismiss),start);
 });
