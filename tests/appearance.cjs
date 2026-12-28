@@ -6,6 +6,7 @@ run(async({ev,call,load,wait,resize,fit})=>{
  const clock=async(h,theme,view)=>{
    await ev('window.fakeHour='+h+';dispatchEvent(new Event("pageshow"))');
    assert.deepEqual(await ev('[document.documentElement.dataset.palette,scene.dataset.view]'),[theme,view]);
+   assert.equal(await ev('Number(sunPanes.getAttribute("opacity"))>0'),h>=6&&h<20);
  };
  await call('Page.addScriptToEvaluateOnNewDocument',{source:`
   const ActualDate=Date;

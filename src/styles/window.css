@@ -147,3 +147,4 @@ body[data-motion=full] #scene.lampOff:not([data-pet]) .catTail{transform:rotate(
 body[data-motion=full] #scene.lampOff:not([data-pet]) :is(.yawn,.catEar){animation:none}
 @keyframes washFace{20%,47%,75%{transform:translate(8px,-6px) rotate(27deg)}34%,61%{transform:translate(4px,-3px) rotate(13deg)}}
 @keyframes nuzzle{20%,47%,75%{transform:rotate(-4deg) translateY(2px)}34%,61%{transform:rotate(2deg)}}
+body[data-motion=full]:not(.reduced) #sunPanes{transition:opacity 1.2s,fill 1.2s}

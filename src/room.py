@@ -100,6 +100,10 @@ def draw():
 <g fill="#ffda91"><circle cx="187" cy="51" r="4"/><circle cx="268" cy="62" r="5"/><circle cx="428" cy="37" r="4"/><circle cx="552" cy="22" r="5"/></g>
 <path d="M0 619h720v47H0Z" fill="#293b5c"/><path d="M0 620h720v6H0Z" fill="#8795b4"/>
 <path d="M0 665h720v236H0Z" fill="url(#desk)"/>
+<g id="sunPanes" opacity="0" fill="#ffe8ac" pointer-events="none">
+<path d="M96 666H307L411 891H104Z M325 666H634L785 891H436Z"/>
+<path d="M93 622H307L310 641H96Z M325 622H634L652 641H328Z"/>
+</g>
 <ellipse class="soundReflection" cx="429" cy="673" rx="280" ry="50" fill="url(#halo)"/>
 <path d="M0 666h720M0 747h720M0 868h720" stroke="#231f38" opacity=".5" stroke-width="3"/>
 <path d="M0 680h265M586 730h126M74 735h92M30 832h458M418 711h241" fill="none" stroke="#d59985" stroke-width="2" opacity=".26"/>

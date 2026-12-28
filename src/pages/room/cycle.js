@@ -10,6 +10,7 @@ function syncSeason(date){
 }
 function landscape(scene){
  $('scene').dataset.view=scene.id;
+ updateDaylight(new Date());
  syncSeason(new Date());syncSoundscape();
  $('caption').textContent=scene.caption;
  $('roomTitle').textContent=scene.alt;
@@ -66,6 +67,7 @@ function refreshClock(){
  syncSeason(date);
  if(appearance.theme==='clock'&&currentPalette()!==document.documentElement.dataset.palette)applyAppearance();
  const minute=date.getMinutes();
+ updateDaylight(date);
  if(watching){
    $('quietClock').dateTime=date.toISOString();
    $('quietClock').textContent=String(time).padStart(2,'0')+':'+String(minute).padStart(2,'0')+' · '+dateLabel(today,{month:'short',day:'numeric',weekday:'short'});
@@ -81,3 +83,12 @@ function refreshClock(){
 document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(clockTask):refreshClock());
 addEventListener('pageshow',refreshClock);
 addEventListener('pagehide',()=>clearTimeout(clockTask));
+
+function updateDaylight(date){
+ const sun=(date.getHours()+date.getMinutes()/60-5.5)/14;
+ const daylight=['dawn','dusk','summer'].includes($('scene').dataset.view);
+ const panes=$('sunPanes');
+ panes.setAttribute('opacity',daylight&&sun>0&&sun<1?String(.19*Math.sin(Math.PI*sun)):'0');
+ panes.setAttribute('fill',sun>.7?'#ffb47a':'#fff0c6');
+ panes.setAttribute('transform','translate(0 666) skewX('+Math.round(14-38*sun)+') translate(0 -666)');
+}
