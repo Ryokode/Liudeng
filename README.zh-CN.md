@@ -1,6 +1,6 @@
 # 留灯 · Liudeng
 
-[English](README.md) · **简体中文**　 |　 [下载 v1.1.1](#下载) · [使用手册](使用说明.md) · [版本变化](CHANGELOG.md)
+[English](README.md) · **简体中文**　 |　 [下载 v1.2.0](#下载) · [使用手册](使用说明.md) · [版本变化](CHANGELOG.md)
 
 有些话，写到一半，就不想发出去了。
 
@@ -8,7 +8,7 @@
 
 首次打开默认使用简体中文。在「设置 → 语言 · English」里可以切换到英文。留灯会在这台设备上记住你的选择，写过的内容保留原文。
 
-## 四扇窗，八种声音
+## 六扇窗，十六种声音
 
 | 雨夜窗边 · 窗边细雨 / 檐下滴答 | 晨光海边 · 潮起潮落 / 清晨海风 |
 | --- | --- |
@@ -20,7 +20,7 @@
 | ![黄昏时分，列车驶过海湾](docs/images/dusk.png) | ![雪山脚下的小木屋亮着灯](docs/images/snow.png) |
 | *黄昏买了一张靠窗的票。* | *雪藏起了路，灯还记得。* |
 
-点「声音」开始听。换一扇窗，声音也会跟着变。选中另一扇窗的声音，窗外就换成了那片风景。八种声音都在设备上合成，无需联网，也不用麦克风。
+点「声音」开始听。试试新窗景「夏日乡间」与「深夜都市」。声音默认跟随窗景，开启「自由混音」可以独立调节十六种声音，保存一份喜欢的组合。所有声音都在设备上合成，无需联网，也不用麦克风。
 
 - **摸摸小猫。** 它有时会把尾巴往爪子底下收一收，有时会打个哈欠，伸伸爪子。打开「小猫轻轻打鼾」，把「窗边声音」调到零，就只剩小猫的鼾声。
 - **小歇一会儿。** 选 1 到 60 分钟。最后 12 秒，窗外的声音和猫咪的轻鼾会一起慢慢淡去。结束时没有铃声。遮住房间或切到后台，声音也会停下。
@@ -47,14 +47,14 @@
 
 ## 下载
 
-[v1.1.1 测试版](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1) · [源码 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Source-v1.1.1.zip) · [SHA-256 校验值](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/SHA256SUMS.txt)
+[v1.2.0 测试版](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.0) · [源码 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Source-v1.2.0.zip) · [SHA-256 校验值](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/SHA256SUMS.txt)
 
 | 设备 | 下载 | 安装前请留意 |
 | --- | --- | --- |
-| Android 10 及以上 | [通用 APK](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Android-v1.1.1.apk) | 请更新 Android System WebView。测试范围包括 Android 15 模拟器。 |
-| iPhone 和 iPad · iOS 16 及以上 | [未签名 IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-iOS-v1.1.1-no-sign.ipa) | arm64 实验版。安装前需自行签名并配置描述文件，尚未经过真机验证。 |
-| Apple 芯片 Mac · macOS 13 及以上 | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Mac-arm64.dmg) 或 [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Mac.zip) | 打开磁盘映像或解压，再打开「留灯.app」。仅做了临时签名，未经 Apple 公证。 |
-| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Windows-x64.zip) 或 [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Windows-ARM64.zip) | 完整解压后运行 Liudeng.exe，需要安装 Edge。两个启动器均未签名，待实机验证。 |
+| Android 10 及以上 | [通用 APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Android-v1.2.0.apk) | 请更新 Android System WebView。测试范围包括 Android 15 模拟器。 |
+| iPhone 和 iPad · iOS 16 及以上 | [未签名 IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-iOS-v1.2.0-no-sign.ipa) | arm64 实验版。安装前需自行签名并配置描述文件，尚未经过真机验证。 |
+| Apple 芯片 Mac · macOS 13 及以上 | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Mac-arm64.dmg) 或 [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Mac.zip) | 打开磁盘映像或解压，再打开「留灯.app」。仅做了临时签名，未经 Apple 公证。 |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Windows-x64.zip) 或 [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Windows-ARM64.zip) | 完整解压后运行 Liudeng.exe，需要安装 Edge。两个启动器均未签名，待实机验证。 |
 
 请保留系统安全防护。此次 iOS 预览版在没有 iPhoneOS SDK 的环境下交叉构建，仅用模拟宿主测试了包内界面。详见[测试记录](docs/测试记录.md)。
 

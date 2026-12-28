@@ -1,7 +1,7 @@
 // Exercise the packaged page with a simulated share sheet in a disposable profile.
 const run=require('./browser.cjs'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
-const ipa='out/Liudeng-iOS-v1.1.1-no-sign.ipa';
+const ipa='out/Liudeng-iOS-v1.2.0-no-sign.ipa';
 const page=execFileSync('unzip',['-p',ipa,'Payload/Liudeng.app/Room.html']);
 assert.deepEqual(page,fs.readFileSync('out/client/ios.html'));
 fs.mkdirSync(path.join(__dirname,'build'),{recursive:true});

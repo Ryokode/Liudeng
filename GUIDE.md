@@ -59,7 +59,7 @@ Open Saved to search, tag or continue a letter. Undo applies to the most recent 
 
 On Android, optional app lock accepts system authentication. Collection and draft passphrases remain separate. On Mac and Windows, use Lock before leaving a shared device. The screen cover alone can be dismissed by anyone.
 
-## Storage in 1.1.2
+## Storage in 1.2.0
 
 Use **Private copy** before submitting to keep the input. Unlock it there to restore, replace or clear it. Wait for the encrypted confirmation. Submission leaves the copy intact. Letter drafts and backups are separate.
 

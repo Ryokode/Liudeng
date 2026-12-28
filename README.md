@@ -1,6 +1,6 @@
 # Liudeng · 留灯
 
-**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.1.1](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
+**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.2.0](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
 
 A quiet place to put the words you almost sent.
 
@@ -8,7 +8,7 @@ Write a line, leave a letter unsent, or listen to the last train cross the bay. 
 
 **First launch is in Simplified Chinese.** Choose **设置 → 语言 · English** to switch. Liudeng remembers your choice on this device and leaves your writing as you wrote it.
 
-## Four windows, eight sounds
+## Six windows, sixteen sounds
 
 | Rainy night · Soft rain or rain on the eaves | Morning sea · Rolling surf or sea breeze |
 | --- | --- |
@@ -20,7 +20,7 @@ Write a line, leave a letter unsent, or listen to the last train cross the bay. 
 | ![A train crossing the bay at dusk](docs/images/en-dusk.png) | ![A cabin lit against the snowy mountains](docs/images/en-snow.png) |
 | *Dusk takes the window seat.* | *Snow hides the way. A light remembers.* |
 
-Tap **Sound** to listen. Change the view and the sound follows. Pick a sound from another scene and the view changes too. The room makes all eight sounds on your device, without using a microphone.
+Tap **Sound** to listen. Try Summer fields or Midnight city. By default, sounds follow the view. Switch on **Mix independently of the view** to blend sixteen sounds and save a favorite combination. All sounds are generated locally without a microphone.
 
 - **Pet the cat.** It might tuck its tail under a paw or yawn and stretch. Turn on **Soft cat snores** and lower **Ambience** to zero to hear just the cat.
 - **Take a break.** Set a timer for 1–60 minutes. Both sounds fade over the last 12 seconds and end without an alarm. Hiding the room stops playback.
@@ -47,14 +47,14 @@ On a phone, switch pages along the bottom. On a larger screen, collapse the side
 
 ## Downloads
 
-[v1.1.1 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.1.1) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Source-v1.1.1.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/SHA256SUMS.txt)
+[v1.2.0 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.0) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Source-v1.2.0.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/SHA256SUMS.txt)
 
 | Device | Download | Before you install |
 | --- | --- | --- |
-| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Android-v1.1.1.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
-| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-iOS-v1.1.1-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
-| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
-| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.1.1/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
+| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Android-v1.2.0.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
+| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-iOS-v1.2.0-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
+| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
 
 Keep system protections enabled. The iOS preview was cross-built without the iPhoneOS SDK. Only its packaged interface was tested with a simulated host. See [test coverage](docs/TESTING.md).
 

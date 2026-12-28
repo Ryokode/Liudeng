@@ -1,16 +1,15 @@
 # Changelog
 
-## 1.2.0 · In development
+## 1.2.0 · A quieter room
 
 - Hide idle controls, show an optional clock and offer screen wake lock on supported devices.
 - Add summer fields and midnight city. Vary cat poses and daylight without reading text.
 - Blend 16 local sounds independently of the window. Save one local mix and start silent.
 
-## 1.1.2 · In development
+### Writing and storage
 
 - Pin and archive entries, sort, batch edit and optionally retain removed items for 7 or 30 days. Trash is excluded from exports.
 - Preview capacity before merging backups and configure local reminders and idle timeouts.
-
 - Save up to 2,000 entries within the existing 1,800,000-byte limit. Browse 50 at a time and search the full collection.
 - Keep one encrypted copy of the Write input on request, separately from letters and exports.
 - Lock Saved and Mood after 15 idle minutes by default. Unfinished text editors defer locking and use the screen cover.
