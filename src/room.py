@@ -1,7 +1,7 @@
 """Render the vector room at build time. Deterministic geometry; no remote assets."""
 import random, math
 from .interior import extension
-from .views import weather_defs, morning, winter, dusk, glass_drops, seasons
+from .views import weather_defs, morning, winter, dusk, glass_drops, seasons, summer_fields, midnight_city
 rng = random.Random(1318)
 pick=rng.choice
 def draw():
@@ -83,7 +83,7 @@ def draw():
 <g class="rain">'''+''.join(rain)+'''</g>
 '''+glass_drops()+'''
 </g>
-''' + morning() + winter() + dusk() + seasons() + '''
+''' + morning() + winter() + dusk() + summer_fields() + midnight_city() + seasons() + '''
 <rect width="720" height="633" fill="url(#glass)"/>
 </g>
 <path d="M0 0h93v641H0zm640 0h80v641h-80z" fill="#172845"/>

@@ -218,3 +218,64 @@ def seasons():
             bits.append(f'<g transform="translate({x} {y}) scale({rng.randint(6,10)/10})"><g class="speck" style="animation-duration:{rng.randrange(8,15)}s;animation-delay:-{rng.randrange(1,24)}s">{shape}</g></g>')
         bits.append('</g>')
     return ''.join(bits)
+
+
+def summer_fields():
+    rng = Random(420)
+    paddies = ''.join(f'<path d="M{318+i*9} 438 L{92+i*31} 644" stroke="#f5db74" stroke-width="3" opacity=".54"/>' for i in range(-10,28))
+    trees = ''.join(f'<circle cx="{x}" cy="{rng.randint(402,416)}" r="{rng.randint(8,21)}" fill="{rng.choice(["#397569","#4d9274","#36776c"])}"/>' for x in range(0,730,11))
+    return """
+<g class="view viewSummer">
+<defs><linearGradient id="julySky" x2="0" y2="1"><stop stop-color="#388ac5"/><stop offset=".65" stop-color="#ace6e8"/><stop offset="1" stop-color="#fff4bd"/></linearGradient>
+<linearGradient id="julyField" x2=".2" y2="1"><stop stop-color="#e4dc76"/><stop offset="1" stop-color="#75a25a"/></linearGradient></defs>
+<path fill="url(#julySky)" d="M0 0H720V455H0Z"/>
+<g class="julyCloud" fill="#fff9e5">
+<path d="M275 276Q296 249 354 248Q349 202 404 204C392 173 420 140 455 150C467 79 554 87 566 146Q642 116 646 193Q711 195 720 252L720 278Z"/>
+<path fill="#dae9ef" d="M286 273Q329 254 371 257Q365 220 422 218Q438 171 493 198Q529 148 569 198Q631 187 624 236L720 253V279Z"/>
+<path d="M33 184Q75 163 122 172Q160 144 202 173L266 182Z"/>
+</g>
+<path fill="#7eb2af" d="M0 307L120 349L193 328L291 368L420 319L532 361L637 322L720 341V435H0Z"/>
+<path fill="#50968a" d="M0 383Q114 324 236 388T500 371Q595 342 720 392V445H0Z"/>
+""" + trees + """
+<path fill="url(#julyField)" d="M0 414H720V640H0Z"/>
+""" + paddies + """
+<path stroke="#679259" fill="none" stroke-width="5" d="M0 434L720 432M0 484L720 458M0 574L720 517"/>
+<path fill="#ffe0aa" d="M368 417L391 417L708 637H564Z"/>
+<path fill="#387575" d="M399 417H405L720 586V614Z"/>
+<path fill="#fff0c3" d="M413 383H505V417H413Z"/><path fill="#5f6472" d="M398 386L425 360H487L520 386Z"/>
+<path stroke="#5a7778" stroke-width="12" d="M432 395V417M458 395V409M482 395V409"/>
+<g stroke="#34475a" fill="none"><path stroke-width="8" d="M207 189L215 535"/><path stroke-width="5" d="M164 206L249 202M176 231L245 229"/>
+<path d="M0 163Q133 222 179 204Q381 312 616 235T800 230M0 192Q124 245 234 203Q411 302 728 222M0 221Q138 269 227 230Q406 330 726 245" stroke-width="2"/></g>
+<g class="julyBirds" fill="none" stroke="#213b56" stroke-width="3" stroke-linecap="round"><path d="M369 143q10-4 17 5q4-10 15-11M402 158q5-4 12 3q4-8 9-8"/></g>
+</g>"""
+
+
+def midnight_city():
+    rng = Random(105)
+    skyline = []
+    for layer, step in enumerate([29, 55, 89]):
+        for x in range(-14,720,step):
+            y = rng.randint(245,355)+layer*65
+            color = ['#494379','#282f61','#171f42'][layer]
+            skyline.append(f'<path fill="{color}" d="M{x} {y}h{step-3}V636H{x}Z"/>')
+            for yy in range(y+9,min(607,y+153),16):
+                for xx in range(x+6,x+step-8,13):
+                    if rng.random() < .42:
+                        lamp = rng.choice(['#ffc18d','#75cce0','#ae98ff','#fe9ca9'])
+                        cls = 'cityPulse' if rng.random()<.1 else ''
+                        skyline.append(f'<rect class="{cls}" x="{xx}" y="{yy}" width="7" height="5" fill="{lamp}" opacity=".72"/>')
+    return """
+<g class="view viewCity">
+<defs><linearGradient id="midnightSky" x2="0" y2="1"><stop stop-color="#101632"/><stop offset=".56" stop-color="#443c81"/><stop offset="1" stop-color="#e17a9b"/></linearGradient></defs>
+<path fill="url(#midnightSky)" d="M0 0H720V431H0Z"/>
+<circle cx="206" cy="178" r="65" fill="url(#halo)" opacity=".45"/>
+<path fill="#fff6ce" d="M211 149A30 30 0 1 0 231 199A31 31 0 0 1 211 149"/>
+<path fill="#9081b5" opacity=".35" d="M80 208L295 196L156 213ZM363 176L682 165L526 184Z"/>
+<g stroke="#fa92a1" fill="none"><path d="M437 370L471 159L493 380M448 300L488 271L457 232L477 210" stroke-width="4"/>
+<path d="M470 191V118M444 247H494" stroke-width="3"/><circle class="cityPulse" cx="470" cy="117" r="4" fill="#ffc3a1"/></g>
+""" + ''.join(skyline) + """
+<path d="M-10 541L733 406" stroke="#111833" stroke-width="32"/>
+<path d="M-10 532L733 397" stroke="#74d6ef" stroke-width="3"/>
+<g class="nightBus" transform="translate(0 0)"><path fill="#e37e89" d="M18 509l94-17 3 16-94 17Z"/><path stroke="#fff1bb" stroke-dasharray="8 3" stroke-width="6" d="M24 515l84-15"/></g>
+<path d="M523 377V491" stroke="#111a38" stroke-width="32"/><path d="M523 384V483" stroke="#ff7caf" stroke-width="16" stroke-dasharray="11 6"/>
+</g>"""

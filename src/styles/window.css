@@ -126,8 +126,8 @@ body[data-motion=full] #scene[data-sounding=true][data-ambience=surf] .soundRefl
 body[data-motion=full] #scene:not(.dry)[data-sounding=true][data-ambience=train] .soundReflection{animation:trainLight 30s linear infinite}
 @keyframes tideLight{0%,100%{opacity:.2}50%{opacity:.49}}
 @keyframes trainLight{0%,52%,100%{opacity:.34}26%{opacity:.62}}
-#quietTools{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-#quietTools button{font-size:13px;padding:6px 12px;border-radius:20px;color:white;background:#132334aa}
+#quietTools{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#quietTools button{position:static;width:auto;height:auto;min-height:34px;font-size:13px;padding:6px 12px;border-radius:20px;color:white;background:#132334aa}
 #quietTools button[aria-pressed=true]{color:#24202a;background:#ffe4ae}
 #quietClock{position:absolute;top:12%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff8ea;font:500 clamp(15px,2.2vw,28px)/1.5 system-ui;letter-spacing:.04em;padding:.24em .85em;border-radius:2em;background:#17213572;font-variant-numeric:tabular-nums;pointer-events:none}
 body.watch :is(.brand,.sceneMenu,.sceneBottom){transition:opacity .4s}
@@ -148,3 +148,14 @@ body[data-motion=full] #scene.lampOff:not([data-pet]) :is(.yawn,.catEar){animati
 @keyframes washFace{20%,47%,75%{transform:translate(8px,-6px) rotate(27deg)}34%,61%{transform:translate(4px,-3px) rotate(13deg)}}
 @keyframes nuzzle{20%,47%,75%{transform:rotate(-4deg) translateY(2px)}34%,61%{transform:rotate(2deg)}}
 body[data-motion=full]:not(.reduced) #sunPanes{transition:opacity 1.2s,fill 1.2s}
+#scene[data-view=summer] .viewSummer,#scene[data-view=city] .viewCity{display:inline}
+.summer .swatch{background:linear-gradient(#5cacdf,#e0faef 60%,#649988 61%,#c5d86d 70%,#80a958)}
+.city .swatch{background:linear-gradient(#171b41,#815595 62%,#303560 63%,#121837)}
+.city .swatch:after{background:repeating-linear-gradient(90deg,#3e396d 0 10px,#fcaa95 10px 13px);height:24%}
+.julyCloud{animation:clouds 48s ease-in-out infinite alternate}
+.julyBirds{animation:glide 27s linear infinite}
+.cityPulse{animation:litWindow 13s ease-in-out infinite alternate}
+.cityPulse:nth-child(3n){animation-delay:-9s}
+.nightBus{animation:lastBus 24s linear infinite}
+@keyframes lastBus{0%{transform:translate(-115px,21px)}52%,100%{transform:translate(730px,-133px)}}
+@keyframes litWindow{0%,52%{opacity:.14}56%,100%{opacity:.81}}

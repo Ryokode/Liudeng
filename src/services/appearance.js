@@ -17,7 +17,7 @@ const themeNames=()=>[
 const appearanceKey='Liudeng.look.1.'+document.documentElement.dataset.host;
 const lookOptions={
  theme:['system','clock','device',...Object.keys(palettes)],
- view:['night','dawn','dusk','snow','auto'],
+ view:['night','dawn','dusk','snow','summer','city','auto'],
  brightness:Array.from({length:10},(_,i)=>String(10*(i+1))),
  motion:['full','gentle','off'],
  size:['regular','large','larger']

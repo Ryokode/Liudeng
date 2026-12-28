@@ -12,7 +12,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     private lazy var draftFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("Draft"))
     // Only fixed identifiers and small numeric options cross the appearance bridge.
     private func validLook(_ value:String) -> Bool {
-        let pattern = #"^(system|clock|device|sea|night|spring|amber|moss|snow|oled)\|(night|dawn|dusk|snow|auto)\|([1-9]0|100)\|(full|gentle|off)\|(regular|large|larger)(\|[01]){4}\z"#
+        let pattern = #"^(system|clock|device|sea|night|spring|amber|moss|snow|oled)\|(night|dawn|dusk|snow|summer|city|auto)\|([1-9]0|100)\|(full|gentle|off)\|(regular|large|larger)(\|[01]){4}\z"#
         return value.utf8.count < 80 && value.range(of:pattern,options:.regularExpression) != nil
     }
     private var english: Bool { UserDefaults.standard.bool(forKey:"RoomEnglish") }

@@ -1,6 +1,6 @@
 // The test profile is muted. Observe generated buffers and routing, never device input.
 const run=require('./browser.cjs'),assert=require('node:assert/strict');
-run(async({call,ev,load,waitFor,resize,fit,wait})=>{
+run(async({call,ev,load,waitFor,resize,fit,wait,shot})=>{
  await call('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
    window.voices=[];
    const master=AudioContext.prototype.createGain;
@@ -40,7 +40,7 @@ run(async({call,ev,load,waitFor,resize,fit,wait})=>{
  await load('out/Windows/Liudeng.html');await resize(360,740);
  await hit('#mix');await fit();
  const pairs={night:['rain','eaves'],dawn:['surf','breeze'],dusk:['train','reeds'],snow:['snow','hearth']};
- assert.equal(await ev('document.querySelectorAll("[data-track]").length'),8);
+ assert.equal(await ev('document.querySelectorAll("[data-track]").length'),12);
  await hit('[data-track="breeze"]');assert.deepEqual(await state(),['dawn','breeze']);
  await hit('#purr');assert.equal(await ev('voices.length'),0);
  await hit('#mixPlay');await waitFor('voices.length===2');
@@ -97,6 +97,15 @@ run(async({call,ev,load,waitFor,resize,fit,wait})=>{
  await hit('#cover');await waitFor('voices.every(v=>v.src.context.state==="closed")');
  await load('out/Windows/Liudeng.html');await hit('#mix');await hit('#freeMix');await hit('#recallMix');
  assert.ok(await ev('Array.from(document.querySelectorAll(".mixCustom input")).every(e=>e.value==="24")&&voices.length===0'));
+ require('node:fs').mkdirSync(require('node:path').join(__dirname,'build'),{recursive:true});
+ await hit('#x');await resize(900,800);await hit('#focus');
+ assert.ok(await ev('Array.from(quietTools.children).every(b=>getComputedStyle(b).position==="static")'));
+ for(const [view,cls] of [['summer','Summer'],['city','City']]){
+   await hit('#changeView');await hit('[data-landscape='+view+']');await wait(250);
+   assert.equal(await ev('getComputedStyle(document.querySelector(".view'+cls+'")).display'),'inline');
+   await shot('build/'+view,.6);
+ }
+ await load('out/Windows/Liudeng.html');assert.deepEqual(await state(),['city','traffic']);
  console.log('OK independent 16-channel mixer, saved levels, silent restart');
  console.log('OK 8 local soundscapes, non-silent buffers, two-way scene selection, cat solo, privacy mute and English');
 }).catch(e=>{console.error(e.message.slice(0,500));process.exitCode=1});

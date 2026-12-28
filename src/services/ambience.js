@@ -1,7 +1,7 @@
 // Local, non-musical sound textures. No samples, microphone, requests or recurring timers.
 // Each loop has an integer number of slow swells. The small overlap joins the random bed.
 const soundPairs={
- night:['rain','eaves'], dawn:['surf','breeze'], dusk:['train','reeds'], snow:['snow','hearth']
+ night:['rain','eaves'], dawn:['surf','breeze'], dusk:['train','reeds'], snow:['snow','hearth'],summer:['cicada','brook'],city:['traffic','fan']
 };
 const soundNames={
  thunder:['远雷','Distant thunder'],traffic:['城市车流','Traffic'],chime:['风铃','Wind chime'],cicada:['蝉鸣','Cicadas'],

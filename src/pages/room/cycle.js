@@ -2,6 +2,8 @@ const views=()=>([
  {id:'night',name:tr('雨夜窗边'),motion:tr('细雨'),caption:tr('雨在窗上，写了又擦。'),alt:tr('月光洒在窗台和蜷着的白猫身上，桌上有一盏橘色的小灯')},
  {id:'dawn',name:tr('晨光海边'),motion:tr('飞鸟'),caption:tr('白帆把晨光缝进海里。'),alt:tr('晨光下的海面有白帆，远处是灯塔，猫在窗边睡着了')},
  {id:'dusk',name:english?'Evening train':'黄昏列车',motion:english?'Breeze':'晚风',caption:tr('黄昏买了一张靠窗的票。'),alt:english?'An orange train crossing a bay beneath a peach sky':'橘色列车穿过晚霞下的海湾，水面映着落日'},
+ {id:'summer',name:english?'Summer fields':'夏日乡间',motion:english?'Birds':'飞鸟',caption:english?'A small road winds through the rice fields.':'田埂尽头，云又长高了一点。',alt:english?'Green paddies below a bank of summer clouds':'白云、稻田与电线杆，远处一座小屋'},
+ {id:'city',name:english?'Midnight city':'深夜都市',motion:english?'Traffic':'车流',caption:english?'A bus crosses the last pool of light.':'最后一班车驶过天桥。',alt:english?'Crescent moon over neon rooftops and a passing bus':'弯月下的霓虹街区与高架上的巴士'},
  {id:'snow',name:tr('雪夜小屋'),motion:tr('细雪'),caption:tr('雪藏起了路，灯还记得。'),alt:tr('雪山前有亮灯的小木屋，白猫蜷在台灯旁')}
 ]);
 function syncSeason(date){
