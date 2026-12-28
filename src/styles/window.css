@@ -133,3 +133,4 @@ body[data-motion=full] #scene:not(.dry)[data-sounding=true][data-ambience=train]
 body.watch :is(.brand,.sceneMenu,.sceneBottom){transition:opacity .4s}
 body.watch.quietIdle :is(.brand,.sceneMenu,.sceneBottom){opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){body.watch :is(.brand,.sceneMenu,.sceneBottom){transition:none}}
+#content .mixCustom .soundLevel{white-space:normal;grid-template-columns:minmax(0,1fr) minmax(65px,1.2fr) 3.3em;overflow-wrap:anywhere}

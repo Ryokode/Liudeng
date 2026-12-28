@@ -4,6 +4,8 @@ const soundPairs={
  night:['rain','eaves'], dawn:['surf','breeze'], dusk:['train','reeds'], snow:['snow','hearth']
 };
 const soundNames={
+ thunder:['远雷','Distant thunder'],traffic:['城市车流','Traffic'],chime:['风铃','Wind chime'],cicada:['蝉鸣','Cicadas'],
+ cricket:['夏夜虫鸣','Crickets'],page:['翻书','Turning pages'],brook:['溪流','Brook'],fan:['空调','Air conditioner'],
  rain:['窗边细雨','Soft rain'],eaves:['檐下滴答','Rain on the eaves'],
  surf:['潮起潮落','Rolling surf'],breeze:['清晨海风','Sea breeze'],
  train:['远处列车','Distant train'],reeds:['河岸芦苇','Rustling reeds'],
@@ -34,6 +36,34 @@ function soundTexture(ctx,id){
      }
      let x=0;
      switch(id){
+       case 'thunder':{
+         const s=Math.max(0,t-1);
+         x=sub*(.18+6*Math.min(1,9*s)*Math.exp(-.52*s)*(1+.25*Math.sin(17*s)))+deep*.11;break;
+       }
+       case 'traffic':{
+         const car=1/(1+((t-5-.65*ch)*.88)**2);
+         x=sub*(.85+1.5*car)+deep*.38+low*(.07+.7*car)+mid*.09*car;break;
+       }
+       case 'chime':{
+         const s=t%6;
+         x=deep*.15+.13*Math.sin(2*pi*(t<6?1357:1814)*s)*Math.min(1,90*s)*Math.exp(-1.3*s);break;
+       }
+       case 'cicada':
+         x=(noise-mid)*.065*(.4+.6*swell)*(.6+.4*Math.sin(2*pi*74*t))+low*.12;break;
+       case 'cricket':{
+         const s=t%1.5;
+         x=.084*Math.sin(2*pi*(3540+ch*25)*t)*(s<.42?Math.sin(pi*s/.07)**4:0)*(.5+.5*draft)+deep*.17;break;
+       }
+       case 'page':{
+         const s=t%6;
+         x=(s<.7?Math.sin(pi*s/.7)**2*(.5*mid+.16*noise)*(.7+.3*Math.cos(40*s)):0)+low*.08;break;
+       }
+       case 'brook':
+         if(Math.random()<.00063){drip=.14;dropPhase=0;dropSpeed=.17+Math.random()*.25}
+         drip*=.997;dropPhase+=dropSpeed*(1+drip);
+         x=.45*low+.14*mid+drip*Math.sin(dropPhase);break;
+       case 'fan':
+         x=deep*.7+low*.21+.026*Math.sin(2*pi*92*t);break;
        case 'rain':
        case 'eaves':{
          const near=id==='eaves';

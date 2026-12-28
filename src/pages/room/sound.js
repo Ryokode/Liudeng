@@ -17,10 +17,25 @@ function updateVolume(){
 // Preferences last for this window. No playback state is restored at launch.
 let audio=null,volume=null,ambientVoice=null,catVoice=null,soundEpoch=0;
 const sessionTracks={};
+const mixIds=Object.keys(soundNames),layers=new Map();
+const presetKey='liudeng.mix.1.'+document.documentElement.dataset.host;
+let freeMix=false,mixLevels={},favoriteMix='';
+try{favoriteMix=(macHost?window.ldMix:localStorage.getItem(presetKey))||''}catch{}
+function blendLabel(){return freeMix?(english?'Custom mix':'自由混音'):soundLabel(selectedSound)}
+function blendVoices(){
+ const total=Object.values(mixLevels).reduce((a,b)=>a+b,0);
+ for(const id of mixIds){
+   const gain=(mixLevels[id]||0)/Math.max(total,100);
+   const voice=layers.get(id);
+   if(!gain){if(voice){retire(voice);layers.delete(id)}}
+   else if(voice)voice.level.gain.setTargetAtTime(gain,audio.currentTime,.09);
+   else layers.set(id,voiceFor(id,gain));
+ }
+}
 let selectedSound='rain',purrLevel=22,bedLevel=80,purring=false;
 const soundLabel=id=>soundNames[id][english?1:0];
 function mute(){
- ++soundEpoch;
+ ++soundEpoch;layers.clear();
  if(audio)audio.close().catch(()=>{});
  audio=volume=ambientVoice=catVoice=null;
  syncSoundButtons();
@@ -28,10 +43,10 @@ function mute(){
 function syncSoundButtons(){
  const playing=!!volume,scene=$('scene'),audible=playing&&Number($('volume').value)>0;
  scene.dataset.ambience=selectedSound;
- scene.dataset.sounding=String(audible&&bedLevel>0);
+ scene.dataset.sounding=String(audible&&(freeMix?Object.values(mixLevels).some(Boolean):bedLevel>0));
  scene.dataset.purring=String(audible&&purring&&purrLevel>0);
  press($('sound'),playing);$('volume').hidden=!playing;
- $('sound').title=(playing?(english?'Mute':'静音'):(english?'Play':'播放'))+' · '+soundLabel(selectedSound);
+ $('sound').title=(playing?(english?'Mute':'静音'):(english?'Play':'播放'))+' · '+blendLabel();
  $('sound').setAttribute('aria-label',$('sound').title);
  if($('mixPlay')){
    $('mixPlay').textContent=playing?(english?'Mute':'静音'):(english?'Play':'播放');
@@ -39,7 +54,7 @@ function syncSoundButtons(){
    for(const b of all('[data-track]'))press(b,b.dataset.track===selectedSound);
    const quiet=scene.dataset.sounding==='false'&&scene.dataset.purring==='false';
    const state=!playing?(english?'Off':'未播放'):quiet?(english?'Volume at zero':'音量为零'):(english?'Playing':'播放中');
-   const name=bedLevel===0&&purring?(english?'Cat only':'只听小猫'):soundLabel(selectedSound);
+   const name=!freeMix&&bedLevel===0&&purring?(english?'Cat only':'只听小猫'):blendLabel();
    const status=state+' · '+name;
    if($('mixNow').textContent!==status)$('mixNow').textContent=status;
  }
@@ -83,10 +98,16 @@ function syncSoundscape(){
  selectedSound=sessionTracks[view]||soundPairs[view][0];
  if(volume){
    try{
-     if(ambientVoice?.id!==selectedSound){
+     if(freeMix){
+       retire(ambientVoice);ambientVoice=null;blendVoices();
+     }else{
+       for(const voice of layers.values())retire(voice);
+       layers.clear();
+       if(ambientVoice?.id!==selectedSound){
        const next=voiceFor(selectedSound,bedLevel/100);
        retire(ambientVoice);ambientVoice=next;
      }else ambientVoice.level.gain.setTargetAtTime(bedLevel/100,audio.currentTime,.06);
+     }
      if(purring){
        if(!catVoice)catVoice=voiceFor('cat',purrLevel/100);
        else catVoice.level.gain.setTargetAtTime(purrLevel/100,audio.currentTime,.06);
@@ -147,8 +168,40 @@ function openMixer(){
  },'purr');
  const play=button('',toggleSound,'primary');play.id='mixPlay';
  const panel=el('div','soundPanel');
- panel.append(status,grid,master,bed,toggle,cat,
-   el('small','',english?'Sound and view change together. Set ambience to zero to hear just the cat.':'声音和窗景一起切换。把窗边声音调到零，就可以只听小猫。'));
+ const custom=el('div','mixCustom');
+ const presets=el('div','libraryRow');
+ function refreshMix(){
+   custom.replaceChildren(presets);
+   for(const id of mixIds)custom.append(slider(soundLabel(id),'layer-'+id,mixLevels[id]||0,v=>{mixLevels[id]=v;syncSoundscape()}));
+ }
+ function loadMix(values){mixLevels=values;refreshMix();syncSoundscape()}
+ const recall=button(english?'My mix':'我的组合',()=>{
+   const values=favoriteMix.split(',').map(Number);
+   if(values.length!==mixIds.length+1||values.some(v=>!Number.isInteger(v)||v<0||v>100))return;
+   purrLevel=values.pop();purring=purrLevel>0;
+   mixLevels=Object.fromEntries(mixIds.map((id,i)=>[id,values[i]]));
+   openMixer();syncSoundscape();
+ });
+ recall.id='recallMix';recall.disabled=!favoriteMix;
+ const save=button(english?'Save mix':'保存组合',async()=>{
+   const box=[...mixIds.map(id=>mixLevels[id]||0),purring?purrLevel:0].join(',');
+   try{
+     if(macHost)await window.webkit.messageHandlers.ldShelf.postMessage({action:'mix',box});
+     else localStorage.setItem(presetKey,box);
+     favoriteMix=box;recall.disabled=false;toast(english?'Mix saved locally':'声音组合已保存在本机');
+   }catch{toast(english?'Cannot save this mix':'无法保存组合')}
+ });
+ save.id='saveMix';
+ presets.append(button(english?'Midnight':'城市凌晨',()=>loadMix({rain:58,traffic:21,thunder:12})),
+   button(english?'Summer':'夏日海边',()=>loadMix({surf:50,chime:18,cicada:16})),
+   button(english?'Reading':'夜读',()=>loadMix({hearth:48,page:21,fan:20})),save,recall);
+ const independent=setting(english?'Mix independently of the view':'自由混音 · 不跟随窗景',freeMix,v=>{
+   freeMix=v;if(v&&!Object.keys(mixLevels).length)mixLevels[selectedSound]=bedLevel;
+   openMixer();syncSoundscape();
+ },'freeMix');
+ if(freeMix)refreshMix();
+ panel.append(status,independent,freeMix?custom:grid,master,...(freeMix?[]:[bed]),toggle,cat,
+   el('small','',freeMix?(english?'One local preset. Master volume and playback stay separate.':'本机保留一组预设，不保存总音量与播放状态。'):english?'Sound and view change together. Set ambience to zero to hear just the cat.':'声音和窗景一起切换。把窗边声音调到零，就可以只听小猫。'));
  modal(english?'Window sounds':'窗边的声音',panel);
  bottom(button(english?'Done':'完成',dismiss,'secondary'),play);syncSoundButtons();
 }

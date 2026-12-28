@@ -86,5 +86,17 @@ run(async({call,ev,load,waitFor,resize,fit,wait})=>{
  await waitFor('voices.length===0');
  assert.deepEqual(await state(),['night','rain']);
  assert.equal(await ev('sound.ariaPressed'),'false');
+ await hit('#mix');await hit('#freeMix');await resize(320,640);await fit();
+ assert.equal(await ev('document.querySelectorAll(".mixCustom input").length'),16);
+ await ev('document.querySelectorAll(".mixCustom input").forEach(e=>{e.value=24;e.oninput()})');
+ await hit('#saveMix');await hit('#mixPlay');
+ await waitFor('voices.length===16');
+ assert.ok(await ev('voices.every(v=>v.energy>0&&Number.isFinite(v.energy))'));
+ await hit('#x');await hit('#changeView');await hit('[data-landscape=dawn]');
+ assert.equal(await ev('voices.length'),16);
+ await hit('#cover');await waitFor('voices.every(v=>v.src.context.state==="closed")');
+ await load('out/Windows/Liudeng.html');await hit('#mix');await hit('#freeMix');await hit('#recallMix');
+ assert.ok(await ev('Array.from(document.querySelectorAll(".mixCustom input")).every(e=>e.value==="24")&&voices.length===0'));
+ console.log('OK independent 16-channel mixer, saved levels, silent restart');
  console.log('OK 8 local soundscapes, non-silent buffers, two-way scene selection, cat solo, privacy mute and English');
 }).catch(e=>{console.error(e.message.slice(0,500));process.exitCode=1});
