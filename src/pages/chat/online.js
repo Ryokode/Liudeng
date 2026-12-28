@@ -10,7 +10,7 @@ function addApiButton(entry){
 }
 function toggleApi(value){
  apiEnabled=value;
- $('infoText').textContent=value?tr('放在这里仍离线 · 问 API 需单独确认'):tr('仅在此窗口 · 确认收藏才会保存');
+ $('infoText').textContent=value?tr('放在这里仍离线 · 问 API 需单独确认'):tr('仅手动暂存或收藏才会保存');
  all('.askApi').forEach(b=>b.remove());
  if(value)log.filter(e=>e.type==='user').forEach(addApiButton);
  else forgetApi();

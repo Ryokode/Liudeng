@@ -70,7 +70,7 @@ function editMood(day,initial,original=null){
    try{
      const items=collection.read();
      if(items.length>=countMax&&!original){
-       error.textContent=english?'Collection full (400). Back up and remove a few entries first.':'收藏已满 400 条，请先备份并整理。';return;
+       error.textContent=english?'Collection full (2000). Back up and remove a few entries first.':'收藏已满 2000 条，请先备份并整理。';return;
      }
      let time=original?.time??Date.now();
      if(!original)while(items.some(r=>r.kind===moodKind&&r.time===time))time++;

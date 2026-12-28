@@ -20,7 +20,7 @@ In **Settings → Appearance**, choose a palette or let the device or time of da
 
 Choose a face on the first page or open **Mood** and select today or a past day. Add a word, tags or a note of up to 600 characters if you like, then save. You can record more than one feeling a day. Tap the month heading to jump to a date. Review weekly or monthly counts, edit a check-in, or open saved items for the selected day.
 
-Each check-in is a saved item. The 400-item limit, passphrase, backups, removal and undo are shared with **Saved**. Older exports keep their original contents. The app never sends calendar entries to a model on its own.
+Each check-in is a saved item. The 2000-item limit, passphrase, backups, removal and undo are shared with **Saved**. Older exports keep their original contents. The app never sends calendar entries to a model on its own.
 
 ## Write or chat
 
@@ -52,3 +52,9 @@ Use Letters to start a draft, try fictional conversation practice or save a lett
 Open Saved to search, tag or continue a letter. Undo applies to the most recent removal for 30 seconds. Use Back up to export an encrypted .liudeng file and Import to review and merge entries. Drafts stay separate. Verify a restore before uninstalling or moving your files. To migrate from a retired build, export an encrypted backup there first. The new clients do not read or delete old browser data.
 
 On Android, optional app lock accepts system authentication. Collection and draft passphrases remain separate. On Mac and Windows, use Lock before leaving a shared device. The screen cover alone can be dismissed by anyone.
+
+## Storage in 1.1.2
+
+Use **Private copy** before submitting to keep the input. Unlock it there to restore, replace or clear it. Wait for the encrypted confirmation. Submission leaves the copy intact. Letter drafts and backups are separate.
+
+After 15 idle minutes Saved and Mood lock. Open text editors defer locking and use the dismissible cover. Finish editing and lock manually on shared devices. The collection still has a 1,800,000-byte ceiling. Before upgrading, keep a backup. Versions through 1.1.1 cannot open collections or backups over 400 entries.

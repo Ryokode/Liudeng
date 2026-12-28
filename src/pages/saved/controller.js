@@ -5,6 +5,7 @@ function keep(item){
    try{
      const items=collection.read();
      if(items.some(x=>same(x,item))){renderKeeps();return toast(tr('已经收藏了这一段'))}
+     if(items.length>=countMax)return toast(english?"Collection full. Back up and remove some entries.":"收藏已满，请先备份并整理。");
      items.unshift({...item,time:Date.now()});await collection.save(items);toast(tr('已收藏这一段'));
    }catch{toast(tr('未保存。请检查本机存储权限或剩余空间'))}
  });
@@ -37,30 +38,42 @@ function renderKeeps(){
  }
  draftStatus(items.some(r=>r.kind==='未寄信'&&r.text===letterText()));
  $('backup').disabled=!items.length;
- $('archiveHint').textContent=items.length+tr(' 条 · 本机加密存放，退出后锁上');
+ $('archiveHint').textContent=items.length+' / '+countMax+tr(' 条 · 本机加密存放，退出后锁上');
  const query=$('query').value.trim().toLowerCase();
  const category=$('kindFilter').value,daySelected=$('dayFilter').value;
  const filtered=items.filter(r=>
     (entryText(r)+' '+tr(r.kind)+' '+(r.tag||'')).toLowerCase().includes(query)
     &&(!category||category===r.kind)&&(!daySelected||entryDay(r)===daySelected));
- for(const record of filtered){
-   const row=el('article','kept'),meta=el('div','between'),tools=el('div','tools');
-   const mood=moodDetails(record);
-   const day=(mood?noon(mood.day):new Date(record.time)).toLocaleDateString(english?'en':'zh-CN');
-   const info=el('span','tiny',tr(record.kind)+' · '+day);
-   info.prepend(mood?face(mood.index):glyph(record.kind==='未寄信'?'mail':'bookmark'));meta.append(info);
-   if(record.tag)meta.append(el('span','tag',record.tag));
-   if(mood)tools.append(button(english?'Calendar':'看这一天',()=>openDay(mood.day)));
-   tools.append(button(tr('复制'),()=>copyText(entryText(record))),button(record.tag?tr('改标签'):tr('加标签'),()=>tagKept(record),'textBtn tagNote'));
-   if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
-   tools.append(button(tr('移除'),()=>{
-     confirmAction(tr('从收藏中移除？'),tr('只移除这一条。30 秒内可撤销最近一次移除，锁定或退出后失效，已经导出的备份不受影响。'),tr('移除这条'),async()=>{
-        try{await collection.save(collection.read().filter(a=>!(same(a,record)&&a.time===record.time)));offerUndo(record);toast(tr('已移除，30 秒内可撤销'))}
-        catch{toast(tr('未能移除。原记录保留'))}
-     },true);
-   },'textBtn deleteNote'));
-   row.append(meta,el('div','body',entryText(record)),tools);list.append(row);
+ let shown=0;
+ function nextBatch(){
+   const batch=filtered.slice(shown,shown+50);
+   shown+=batch.length;
+   for(const record of batch){
+     const row=el('article','kept'),meta=el('div','between'),tools=el('div','tools');
+     const mood=moodDetails(record);
+     const day=(mood?noon(mood.day):new Date(record.time)).toLocaleDateString(english?'en':'zh-CN');
+     const info=el('span','tiny',tr(record.kind)+' · '+day);
+     info.prepend(mood?face(mood.index):glyph(record.kind==='未寄信'?'mail':'bookmark'));meta.append(info);
+     if(record.tag)meta.append(el('span','tag',record.tag));
+     if(mood)tools.append(button(english?'Calendar':'看这一天',()=>openDay(mood.day)));
+     tools.append(button(tr('复制'),()=>copyText(entryText(record))),button(record.tag?tr('改标签'):tr('加标签'),()=>tagKept(record),'textBtn tagNote'));
+     if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
+     tools.append(button(tr('移除'),()=>{
+       confirmAction(tr('从收藏中移除？'),tr('只移除这一条。30 秒内可撤销最近一次移除，锁定或退出后失效，已经导出的备份不受影响。'),tr('移除这条'),async()=>{
+          try{await collection.save(collection.read().filter(a=>!(same(a,record)&&a.time===record.time)));offerUndo(record);toast(tr('已移除，30 秒内可撤销'))}
+          catch{toast(tr('未能移除。原记录保留'))}
+       },true);
+     },'textBtn deleteNote'));
+     row.append(meta,el('div','body',entryText(record)),tools);list.append(row);
+   }
+   if(shown<filtered.length){
+     const more=button((english?'Show more':'查看更多')+' ('+(filtered.length-shown)+')',()=>{
+       more.remove();nextBatch();
+     },'secondary');
+     list.append(more);
+   }
  }
+ nextBatch();
  if(!list.children.length){
    const filtering=!!(query||category||daySelected);
    const card=el('div','blank');

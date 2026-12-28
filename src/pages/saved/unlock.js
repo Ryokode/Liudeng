@@ -1,8 +1,9 @@
 function closeShelf(){
  if(shelfBusy){toast(tr('正在保存，请稍后再锁上'));return}
- forgetRemoval();shelf=null;
+ clearTimeout(idleTask);forgetRemoval();shelf=null;
  $('query').value='';$('kindFilter').value='';$('dayFilter').value='';
  if($('modal').open)dismiss();
+ if(current!=='calendar')$('calendarBody').replaceChildren();
  refreshLibrary();
 }
 async function unlockShelf(then){
@@ -48,7 +49,7 @@ async function unlockShelf(then){
        if(await nativeRequest('commit',data)!=='saved')throw Error('create failed');
      }else fresh=await readSealed(envelope,password.value);
      if(!valid())return;
-     shelf=fresh;
+     shelf=fresh;resetIdleLock();
      password.value=again.value='';
      dismiss();refreshLibrary();
      if(then)then();else toast(create?tr('已启用本机加密收藏'):tr('已解锁'));
@@ -62,3 +63,36 @@ async function unlockShelf(then){
  password.focus();
 }
 click('lockShelf',()=>{closeShelf();if(!shelf)toast(tr('收藏已锁上。当前对话和草稿仍在。'))});
+
+// Check the deadline on resume too, as WebViews can suspend timers.
+const idleLimit=15*60*1000;
+let idleTask,idleDeadline=0;
+function resetIdleLock(){
+ if(!shelf)return;
+ idleDeadline=Date.now()+idleLimit;
+ clearTimeout(idleTask);
+ idleTask=setTimeout(checkIdleLock,idleLimit);
+}
+function checkIdleLock(){
+ if(!shelf)return;
+ clearTimeout(idleTask);
+ const remaining=idleDeadline-Date.now();
+ if(remaining>0){idleTask=setTimeout(checkIdleLock,remaining);return}
+ // Preserve unfinished edits and let an in-flight commit finish.
+ if(shelfBusy||$('moodNote')||$('content').querySelector('textarea,input[type=text]')){
+   if(!veil.open)conceal();
+   idleTask=setTimeout(checkIdleLock,1000);
+   return;
+ }
+ closeShelf();
+ toast(english?'Saved items locked after 15 minutes of inactivity.':'已闲置 15 分钟，收藏和心情已锁上。');
+}
+for(const event of ['pointerdown','keydown','input','wheel','touchmove']){
+ document.addEventListener(event,()=>{
+   if(!shelf)return;
+   if(Date.now()>=idleDeadline)checkIdleLock();
+   if(shelf)resetIdleLock();
+ },{capture:true,passive:true});
+}
+document.addEventListener('visibilitychange',checkIdleLock);
+window.addEventListener('focus',checkIdleLock);

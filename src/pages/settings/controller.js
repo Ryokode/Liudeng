@@ -20,7 +20,7 @@ function replySwitch(v){
  if(onlineChat){
    onlineChat=null;chatService.disconnect();press($('online'),false);
    $('say').firstChild.nodeValue=tr('放在这里 ');
-   $('infoText').textContent=tr('仅在此窗口 · 确认收藏才会保存');
+   $('infoText').textContent=tr('仅手动暂存或收藏才会保存');
    $('sendHelp').textContent=handheld?tr('回车换行'):(windows?'Ctrl':'⌘')+tr(' ↵ 放下 · 回车换行');
  }
  showReplies=v;
@@ -140,7 +140,7 @@ function renderSettings(){
    lock.id='appLock';privacy.append(lock);
  }
  const archive=button(english?'Saved items & encrypted backups':'管理收藏与加密备份',()=>page('keeps'),'secondary');
- privacy.append(archive,el('p','preferenceHint',english?'Saved items and moods share one passphrase. Drafts are separate. Back up before moving or uninstalling.':'心情与收藏共用口令，草稿单独加密。迁移或卸载前请先备份。'));
+ privacy.append(archive,el('p','preferenceHint',english?'Saved items and moods lock after 15 idle minutes unless editing. They share one passphrase. Drafts are separate. Back up before moving or uninstalling.':'心情与收藏共用口令，闲置 15 分钟后锁定，编辑中暂缓。草稿单独加密。迁移或卸载前请先备份。'));
  const model=button(onlineChat?tr('联网模型 · 更换或断开'):tr('配置联网聊天模型'),configureChat,'secondary');
  model.id='modelSetup';
  const online=settingsCard('cloud',english?'Online services':'联网服务',model,

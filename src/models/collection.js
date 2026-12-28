@@ -1,5 +1,5 @@
 // Only confirmed selections enter storage. No messages, drafts or searches are saved automatically.
-const sizeMax=1800000,countMax=400,encoder=new TextEncoder();
+const sizeMax=1800000,countMax=2000,encoder=new TextEncoder();
 function checked(a){
  if(!Array.isArray(a)||a.length>countMax)throw Error('length');
  for(const v of a){

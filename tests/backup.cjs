@@ -43,6 +43,21 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    assert.equal(await ev('document.querySelector(".kept .body").textContent'),testText);
    await hit('#import');await upload(g);await enter(pwd);await ok();
    await check(()=>ev('!document.querySelector("#modal").open'));assert.equal(await count(),1);
+   // A synthetic liudeng-1 file generated independently of the client.
+   const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12);
+   const key=crypto.pbkdf2Sync(pwd,salt,600000,32,'sha256');
+   const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+   const rows=Array.from({length:401},(_,time)=>({time,kind:'你',text:'fixture-'+time+'!'}));
+   const bytes=Buffer.concat([cipher.update(JSON.stringify(rows)),cipher.final(),cipher.getAuthTag()]);
+   const large=path.join(dir,'large.liudeng');
+   fs.writeFileSync(large,JSON.stringify({format:'liudeng-1',salt:salt.toString('base64'),iv:iv.toString('base64'),data:bytes.toString('base64')}));
+   await hit('#import');await upload(large);await enter(pwd);await ok();
+   await waitFor('dialogTitle.textContent.includes("401")');await ok();
+   await waitFor('document.querySelectorAll(".kept").length===50');
+   await hit('#list > button');assert.equal(await count(),100);
+   await ev('query.value="fixture-0!";query.oninput()');
+   assert.equal(await count(),1);
+   assert.equal(await ev('document.querySelector(".kept .body").textContent'),'fixture-0!');
    assert.deepEqual(errors,[]);
    console.log('OK two exports, local browser download, different files, incorrect password, invalid backup, confirmed merge, exact Unicode, deduplication');
  }finally{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})}

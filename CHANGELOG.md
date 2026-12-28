@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 · In development
+
+- Save up to 2,000 entries within the existing 1,800,000-byte limit. Browse 50 at a time and search the full collection.
+- Keep one encrypted copy of the Write input on request, separately from letters and exports.
+- Lock Saved and Mood after 15 idle minutes. Unfinished text editors defer locking and use the screen cover.
+
 ## 1.1.1 · Quiet writing and window sounds
 
 - Each window starts in Write mode. Local replies and online chat are optional.

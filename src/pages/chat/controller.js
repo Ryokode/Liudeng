@@ -120,3 +120,69 @@ function emptyLog(){
 }
 click('end',()=>confirmAction(tr('放下这段？'),tr('清空当前对话和输入框，已收藏的内容和未寄信会保留。'),tr('清空这段'),()=>{emptyLog();toast(tr('这一页空出来了'))},true));
 function ownWords(){return log.filter(x=>x.type==='user').map(x=>x.text)}
+
+// A manual snapshot of the composer only. No history, automatic saves or sends.
+const noteKey='liudeng.write.1.'+document.documentElement.dataset.host;
+async function storeNote(raw,box){
+ if(macHost){
+   if(await nativeRequest('noteWrite',box)!=='saved')throw Error('write');
+   return;
+ }
+ const commit=()=>{
+   if((localStorage.getItem(noteKey)||'')!==raw)throw Error('changed');
+   localStorage.setItem(noteKey,box);
+ };
+ if(navigator.locks)await navigator.locks.request(noteKey,commit);
+ else commit();
+}
+click('noteDraft',async()=>{
+ let raw;
+ try{raw=macHost?await nativeRequest('noteRead'):localStorage.getItem(noteKey)||''}
+ catch{return toast(tr('无法读取草稿，未覆盖原内容'))}
+ if(veil.open||$('modal').open)return;
+ const snapshot=msg.value;
+ const failure=english?'Check your passphrase, free space and other windows.':'请检查口令、存储空间和其他窗口。';
+ const pass=field(tr('草稿口令，至少 10 个字符'),'password'),again=field(tr('再次输入口令'),'password');
+ const hint=el('p','muted');
+ hint.setAttribute('role','alert');
+ modal(tr('加密暂存'),english?
+   'One manual copy of the input only. Separate from letters and backups. Sending or closing keeps this copy. Clearing it keeps the passphrase, which cannot be recovered.':
+   '仅手动暂存输入框中的一份文字，不含对话，与信件草稿和备份分开。提交或退出后副本仍在。清除副本后保留口令，口令无法找回。',
+   pass,...(raw?[]:[again]),hint);
+ const go=button(raw?tr('解锁'):tr('加密暂存'),async()=>{
+   if(!pass.value.trim()||Array.from(pass.value).length<10||(!raw&&pass.value!==again.value))return hint.textContent=tr('请检查口令长度和两次输入。');
+   const writable=snapshot.trim()&&!chatService.containsKey(snapshot);
+   if(!raw&&!writable)return hint.textContent=english?'Enter text without a session key first.':'请先填写文字，不要包含会话密钥。';
+   go.disabled=true;
+   try{
+     const salt=crypto.getRandomValues(new Uint8Array(16));
+     const session=raw?await readSealed(raw,pass.value):{key:await backupKey(pass.value,salt),salt,items:[]};
+     if(!go.isConnected||veil.open)return;
+     const [saved]=session.items;
+     if(session.items.length>1||(saved&&(saved.kind!=='write'||saved.text.length>msg.maxLength)))throw Error('invalid');
+     const save=async clear=>{
+       try{
+         const box=await sealWithKey(clear?[]:[{text:snapshot,kind:'write',time:Date.now()}],session.key,session.salt);
+         await storeNote(raw,box);
+         toast(clear?(english?'Copy cleared':'已清除暂存副本'):tr('已加密暂存'));
+       }catch{toast(failure)}
+     };
+     if(!raw){dismiss();return save(false)}
+     modal(tr('加密暂存'),saved?el('p','copy',saved.text):(english?'No copy yet.':'还没有暂存文字。'));
+     const actions=[button(tr('取消'),dismiss)];
+     if(saved){
+       actions.push(button(tr('清除副本'),()=>confirmAction(tr('删除加密草稿？'),english?'Your input stays.':'输入框内容保留。',tr('删除'),()=>save(true),true)));
+       actions.push(button(english?'Restore to input':'恢复到输入框',()=>{
+         const restore=()=>{msg.value=saved.text;msg.oninput();msg.focus()};
+         if(msg.value)confirmAction(english?'Replace your input?':'替换输入框内容？',english?'Your current input will be lost.':'当前输入框里的文字将丢失。',tr('替换并恢复'),restore);
+         else{dismiss();restore()}
+       },'primary'));
+     }
+     if(writable)actions.push(button(english?'Save current input':'暂存当前输入',()=>confirmAction(tr('加密暂存'),english?'Replace the previous copy?':'用当前输入替换暂存副本？',tr('加密暂存'),()=>save(false))));
+     bottom(...actions);
+   }catch{hint.textContent=failure}
+   finally{go.disabled=false}
+ },'primary');
+ bottom(button(tr('取消'),dismiss),go);
+ pass.focus();
+});

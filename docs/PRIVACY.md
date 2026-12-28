@@ -11,9 +11,9 @@ The app starts in Chinese and offline. Local preferences remember language, pale
 
 ## Local data
 
-Mac uses an app container. Android and iOS use private web view storage. On iOS, export opens the system share sheet with a temporary encrypted file. Liudeng removes the temporary copy when sharing completes or is cancelled. Windows uses the Edge profile associated with its app window. Collections on all four platforms are encrypted with a passphrase. All platforms support encrypted exports. One optional draft uses its own passphrase and stays outside collection exports. Back up before uninstalling, moving files or clearing data. Passphrases cannot be recovered.
+Mac uses an app container. Android and iOS use private web view storage. On iOS, export opens the system share sheet with a temporary encrypted file. Liudeng removes the temporary copy when sharing completes or is cancelled. Windows uses the Edge profile associated with its app window. Collections on all four platforms are encrypted with a passphrase. All platforms support encrypted exports. Write and Letters each have a separate optional encrypted copy outside collection exports. Write saves only on request. Its copy persists after submission until cleared. Back up before uninstalling, moving files or clearing data. Passphrases cannot be recovered.
 
-A check-in is saved only after you press Save. Its date, selected feeling, optional label, note and tags are part of your collection. Check-ins share its 400-item limit and are included in encrypted backups. No mood is inferred from a conversation. Neither API mode includes calendar entries automatically.
+A check-in is saved only after you press Save. Its date, selected feeling, optional label, note and tags are part of your collection. Check-ins share its 2000-item limit and are included in encrypted backups. No mood is inferred from a conversation. Neither API mode includes calendar entries automatically.
 
 The liudeng-1 envelope uses PBKDF2-SHA-256 with 600,000 iterations, a random 16-byte salt and AES-GCM with a fresh 12-byte IV. Restore previews new entries before merging. Removal can be undone for the latest item for 30 seconds, until locking or quitting. Other copies, filesystem snapshots and cloud folders are outside the app’s control.
 
@@ -27,7 +27,7 @@ Android uses system authentication for optional app lock and the system file pic
 
 留灯在本机展示文字和矢量插画，雨声在本机合成。程序没有账号、埋点、广告、云同步。不会后台读取聊天记录、扫描联系人、调用麦克风或自动发送内容。所有练习都使用虚构的例子。
 
-默认情况下，本次对话、未收藏的信、声音和回应偏好只放在当前窗口。语言、主题、窗景、灯光、动效、侧栏和阅读选项单独保存在本机，不进入收藏备份。自动窗景只用设备日期和时间，不请求定位。启用加密收藏时会建立空的加密容器。手动保存或编辑心情也会更新收藏。日期、心情、可选描述、备注和标签与其他收藏共用 400 条容量，一起进入加密备份。独立 HTML 以明文存储，使用同一浏览器配置的人可能读到。留灯不会自动推断心情，两种 API 模式均不会自动附加日历记录。开启加密暂存后，信纸编辑会更新独立副本。操作系统和浏览器仍可能管理自己的缓存、窗口快照和故障日志。
+默认情况下，本次对话、未收藏的信、声音和回应偏好只放在当前窗口。语言、主题、窗景、灯光、动效、侧栏和阅读选项单独保存在本机，不进入收藏备份。自动窗景只用设备日期和时间，不请求定位。启用加密收藏时会建立空的加密容器。手动保存或编辑心情也会更新收藏。日期、心情、可选描述、备注和标签与其他收藏共用 2000 条容量，一起进入加密备份。独立 HTML 以明文存储，使用同一浏览器配置的人可能读到。留灯不会自动推断心情，两种 API 模式均不会自动附加日历记录。信纸可开启加密自动暂存。普通输入框仅手动暂存，提交后副本仍保留。两份草稿独立加密，均不随收藏导出。Mac 在容器的 WriteCopy 目录保存输入框副本，其他端使用 liudeng.write.1. 加平台名。操作系统和浏览器仍可能管理自己的缓存、窗口快照和故障日志。
 
 ## 可选的外部请求
 

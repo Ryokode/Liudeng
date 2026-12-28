@@ -21,6 +21,13 @@ async function test(){
  assert.equal(events,1);
  unsubscribe();fail=false;
  await records.save([]);
+ const many=Array.from({length:2000},(_,time)=>({...row,time,text:'fixture '+time}));
+ await records.save(many);
+ assert.equal(records.read().length,2000);
+ await assert.rejects(records.save([...many,row]),/length/);
+ await assert.rejects(records.save(many.map(r=>({...r,text:'x'.repeat(1000)}))),/capacity/);
+ assert.equal(records.read().length,2000);
+ await records.save([]);
  assert.equal(events,1);
 
  const requests=[];

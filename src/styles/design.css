@@ -289,3 +289,4 @@ body.contrast{--muted:var(--ink);--faint:var(--ink);--line:var(--ink);--blue:var
  body:not(.watch) #home:has(#now:not(.hasText)) #scene{height:clamp(170px,calc(100svh - 636px),25svh);min-height:170px}
  #now:not(.hasText){gap:8px;padding-block:9px}
 }
+@media(max-width:600px){#sendHelp{display:none}#noteDraft,#say{padding-inline:8px}}

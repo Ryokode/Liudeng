@@ -34,7 +34,7 @@ Tap **Sound** to listen. Change the view and the sound follows. Pick a sound fro
 
 On a phone, switch pages along the bottom. On a larger screen, collapse the side rail for more writing space. Press Enter for a new line and Cmd/Ctrl + Enter to add your words to the room.
 
-**Write and save.** Choose **Save** for anything you want to keep. Unsaved writing normally disappears when you close or reload the window. In **Mood**, pick a face for today or an earlier day and look back over a week or a month. You choose the feeling yourself. Check-ins and other saved items share a limit of 400.
+**Write and save.** Choose **Save** for anything you want to keep. Unsaved writing normally disappears when you close or reload the window. In **Mood**, pick a face for today or an earlier day and look back over a week or a month. You choose the feeling yourself. Check-ins and other saved items share a limit of 2000.
 
 **Leave a letter unsent.** Start with a prompt or try out a difficult conversation in a fictional scene. Liudeng never contacts the recipient. You can protect one draft with a separate passphrase. Collection backups exclude that draft.
 

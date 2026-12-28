@@ -8,6 +8,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     var web: WKWebView!
     private var page: URL!
     var shelf: ShelfFile!
+    private lazy var noteFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("WriteCopy"))
     private lazy var draftFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("Draft"))
     // Only fixed identifiers and small numeric options cross the appearance bridge.
     private func validLook(_ value:String) -> Bool {
@@ -153,6 +154,11 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
                 installMenu()
                 window.title=english ? "Liudeng":"\u{7559}\u{706f}"
                 replyHandler("saved",nil)
+            case "noteRead":
+                replyHandler(try noteFile.read(),nil)
+            case "noteWrite":
+                try noteFile.commit(box)
+                replyHandler("saved",nil)
             case "draftRead":
                 replyHandler(try draftFile.read(),nil)
             case "draftWrite":
@@ -192,7 +198,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         panel.beginSheetModal(for:window){ [weak self] result in
             self?.isSheet=false
             guard result == .OK, let url=panel.url else {reply("cancel",nil);return}
-            guard url.isFileURL,url.standardizedFileURL != self?.draftFile.file.standardizedFileURL,url.standardizedFileURL != self?.shelf.file.standardizedFileURL else{
+            guard url.isFileURL,url.standardizedFileURL != self?.noteFile.file.standardizedFileURL,url.standardizedFileURL != self?.draftFile.file.standardizedFileURL,url.standardizedFileURL != self?.shelf.file.standardizedFileURL else{
                 reply(nil,"invalid destination");return
             }
             do{try bytes.write(to:url,options:.atomic);reply("saved",nil)}
