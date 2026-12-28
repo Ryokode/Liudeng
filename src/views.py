@@ -22,7 +22,8 @@ def morning():
         c=rng.choice(['#fffadb','#ccdee1','#f1e5c4','#9ec9dc','#225774'])
         texture.append(f'<path d="M{x} {y}h{rng.randint(7,60)}" opacity="{rng.randint(18,55)/100}" stroke="{c}" stroke-width="{rng.choice([1,1,2])}" stroke-linecap="round"/>')
     for i in range(45):
-        x,y=rng.randrange(409,506),rng.randrange(398,616)
+        y=rng.randrange(398,616)
+        x=round(rng.gauss(462,8+(y-398)*.24))
         texture.append(f'<path d="M{x} {y}h{rng.randint(5,51)}" stroke="#fff3cb" stroke-width="{rng.randint(1,4)}" opacity="{rng.randint(4,9)/10}" stroke-linecap="round"/>')
     return """
 <g class="view viewDawn">
@@ -37,11 +38,24 @@ def morning():
 <path d="M0 409V349Q12 347 70 320Q123 323 150 355L187 343Q208 337 238 359Q301 354 351 388L473 427L6 466Z" fill="#7892ab"/>
 <path d="M720 345L676 312Q622 294 581 340Q551 339 535 364Q500 378 488 402L715 445Z" fill="#97a6b2"/>
 <rect y="397" width="720" height="233" fill="url(#ocean)"/><path d="M309 399H612" stroke="#eeeace" stroke-width="3"/>
-<path d="M0 421L218 407L244 381L210 342L184 357L139 332L117 341L85 322L0 339Z" fill="#577981"/>
-<path d="M720 467L584 429L562 412L572 372Q585 363 597 366L600 334L640 357L721 342Z" fill="#4c7a85"/>
-<g transform="translate(194 374)"><path d="M-11 19L-6-31H6L12 19Z" fill="#fff2d9"/><path d="M-9 1H10L9-9H-8ZM-6-24H7L6-30H-6Z" fill="#b9563f"/><path d="M-8-31V-45H8V-31Z" fill="#facc70"/><path d="M-12-44L0-56L12-44ZM-11-32H11V-29H-11Z" fill="#343f5c"/><path d="M0-45V-32" stroke="#505879" stroke-width="2"/></g>
 <g class="waterShine">""" + ''.join(texture)+"""</g>
-<g transform="translate(391 470)"><g class="sail"><path d="M-33 0H28L18 10H-21Z" fill="#8b4c42"/><path d="M-5-74V-3H-33Z" fill="#ffefd3"/><path d="M0-62L25-4H0Z" fill="#f7c398"/><path d="M-3-77V3" stroke="#675b67" stroke-width="2"/></g></g>
+<path d="M0 434L125 405L170 388L211 386L238 374L273 381L283 401L302 413L264 417L173 419L126 438Z" fill="#446577"/>
+<path d="M109 401L155 373L183 380L205 370L231 374L243 368L272 377L279 386L233 382L197 397L155 391Z" fill="#5c9286"/>
+<path d="M201 396L233 382L221 406L186 414ZM242 387L267 385L278 399L249 411Z" fill="#68868b"/>
+<path d="M720 467L584 429L562 412L572 372Q585 363 597 366L600 334L640 357L721 342Z" fill="#4c7a85"/>
+<path d="M122 421Q215 414 249 419L307 414M264 426h32m-67 5h43M552 417l50 20" stroke="#e1f6e9" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<g transform="translate(243 379)">
+<path d="M-16 2L-9-42H9L16 2Z" fill="#fffae6"/><path d="M-13-11H14L12-21H-12ZM-10-32H10L9-41H-9Z" fill="#db694f"/>
+<path d="M-16 2L-9-42H-3L-4 2Z" fill="#384765" opacity=".24"/>
+<path d="M-3 2V-7H3V2M-12-42V-58H12V-42Z" fill="#394964"/>
+<path d="M-9-45V-55H9V-45Z" fill="#ffe298"/>
+<path d="M-15-57L0-67L15-57ZM-16-43H16V-39H-16Z" fill="#ab5146"/>
+<path d="M0-68V-72M0-55V-45M-16-41V-48H16V-41" fill="none" stroke="#374967" stroke-width="1.7"/>
+<circle cy="-50" r="25" fill="url(#halo)" opacity=".74"/>
+<path d="M-46 4V-10H-19V3Z" fill="#f5dfc4"/><path d="M-50-9L-43-17H-23L-15-9Z" fill="#b85743"/><path d="M-39-5H-34V1H-39ZM-29-5H-24V1H-29Z" fill="#446577"/>
+</g>
+<path d="M341 483Q382 487 423 483M373 491h36m-27 6h14" stroke="#e1f3dc" stroke-width="2.6" opacity=".74" fill="none" stroke-linecap="round"/>
+<g transform="translate(391 470)"><g class="sail"><path d="M-3-77L14-73L-3-69Z" fill="#ce6450"/><path d="M-33 0H28L18 10H-21Z" fill="#8b4c42"/><path d="M-5-74V-3H-33Z" fill="#ffefd3"/><path d="M0-62L25-4H0Z" fill="#f7c398"/><path d="M-3-77V3" stroke="#675b67" stroke-width="2"/></g></g>
 <g class="drift"><use href="#bird" transform="translate(251 115) rotate(-13) scale(.77)"/><use href="#bird" transform="translate(273 145) scale(.5)"/><use href="#bird" transform="translate(365 158) rotate(9) scale(.92)"/></g>
 <path d="M720 554Q631 534 607 551Q559 518 537 550Q471 551 408 640H720Z" fill="#376f6c"/>
 <path d="M22 452Q144 461 180 495Q273 474 354 552L452 642H11Z" fill="#3f7774"/>
@@ -73,9 +87,13 @@ def winter():
 <path d="M64 244Q237 270 291 205Q431 67 514 112T719 101V4H24Z" fill="url(#northern)" opacity=".65"/>
 """ + ''.join(spark) + """
 <circle cx="201" cy="170" r="95" fill="url(#moonFog)"/><circle cx="201" cy="170" r="34" fill="#f7f4e7"/>
+<path d="M72 213Q190 264 311 162T539 116T701 43" stroke="#8ff9db" stroke-width="5" opacity=".18" fill="none"/>
+<path d="M72 219Q190 270 311 168T539 122T701 49V-15H72Z" fill="url(#northern)" opacity=".7"/>
 <path d="M0 373L115 260L199 316L288 218L382 301L473 191L512 234L530 230L645 330L720 276V510H0Z" fill="#7182a3"/>
 <path d="M105 275L115 260L160 289L122 281L96 307ZM245 266L288 218L331 256L298 246L290 260L279 251ZM384 301L473 191L512 234L530 230L564 260L508 248L482 233L472 254L455 233L444 269L431 262Z" fill="#c6d8ea"/>
+<path d="M473 191L512 234L530 230L645 330L530 296L500 268L529 319L468 280L482 234ZM288 218L382 301L354 338L312 287L318 307L286 280Z" fill="#445e85" opacity=".54"/>
 <path d="M0 324L109 303Q227 329 281 383L443 332L537 368L661 265L741 303V510H0Z" fill="#496281"/>
+<path d="M120 358L192 340L255 372L302 386L411 348L468 359L432 356L389 376L397 364L299 402Z" fill="#91abc6" opacity=".45"/>
 <path d="M0 394Q203 347 363 419Q590 467 720 353V632H0Z" fill="#88a4bd"/>
 <path d="M0 461Q110 438 319 485Q493 434 720 468V634H0Z" fill="#ccdeed"/>
 """ + ''.join(woods) + """
@@ -87,6 +105,11 @@ def winter():
 <path d="M106-4V-46H123V4" fill="#443645"/><path d="M103-45H126" stroke="#e0effb" stroke-width="8" stroke-linecap="round"/>
 <path d="M-20 51L40-27L121-18L174 39L94 49L45-8L0 55Z" fill="#263753"/>
 <path d="M-17 42L41-31L123-23L175 32L98 39L44-18L-12 48Z" fill="#e0e8fa"/>
+<path d="M7 53H97M7 64H97M7 76H97M7 88H97M7 100H97M102 51H151M102 63H151M102 75H151M102 87H151M102 99H151" stroke="#432f40" stroke-width="2" opacity=".34"/>
+<path d="M96 37L102 53L105 37L109 46L113 37L146 35L152 48L155 34Z" fill="#e0e8fa"/>
+<circle cx="48" cy="34" r="32" fill="url(#halo)" opacity=".58"/>
+<circle cx="22" cy="76" r="40" fill="url(#halo)" opacity=".64"/>
+<circle cx="78" cy="76" r="40" fill="url(#halo)" opacity=".64"/>
 <path d="M9 60H35V90H9ZM66 60H88V89H66ZM35 22H60V42H35Z" fill="#ffda82"/>
 <path d="M110 54H138V83H110Z" fill="#ffb767"/>
 <path d="M42 111V65H60V110Z" fill="#503636"/><path d="M21 60V91M77 60V91M123 54V84M10 74H35M66 74H88M110 68H138M47 22V42" stroke="#8b5148" stroke-width="2.6"/>
@@ -94,6 +117,11 @@ def winter():
 </g>
 <path d="M23 504Q192 529 312 511Q504 486 659 540L751 576V644H-20Z" fill="#d8e3f5"/>
 <path d="M421 504Q470 523 416 542Q385 551 447 566L521 620L569 631H358Q267 557 388 532Q431 515 408 504Z" fill="#9caac7"/>
+<ellipse cx="420" cy="511" rx="81" ry="19" fill="url(#halo)" opacity=".54"/>
+<g fill="#7388a8" opacity=".79" transform="rotate(-19 420 513)">
+<ellipse cx="419" cy="510" rx="2" ry="1.4"/><ellipse cx="426" cy="514" rx="2.4" ry="1.6"/><ellipse cx="419" cy="519" rx="3" ry="1.8"/></g>
+<path d="M280 520L374 507M281 531L374 518M301 511V540M342 505V531M372 499V525" stroke="#67576a" stroke-width="5" stroke-linecap="round"/>
+<path d="M280 517L374 504M281 528L374 515M297 510H305M338 504H346M368 498H376" stroke="#f4faff" stroke-width="3.5" stroke-linecap="round"/>
 <use href="#fir" transform="translate(570 570) scale(1.65)" fill="#203b58"/><use href="#fir" transform="translate(268 563) scale(1.4)" fill="#22344f"/>
 <path d="M0 562Q255 570 317 593Q455 581 650 550L732 567V651H0Z" fill="#9fb6d4"/>
 """ + ''.join(snow) + '</g>'
@@ -127,28 +155,37 @@ def dusk():
  <linearGradient id="inlet" x2="0" y2="1"><stop stop-color="#e6a28a"/><stop offset="1" stop-color="#655786"/></linearGradient>
 </defs>
 <rect width="720" height="445" fill="url(#peachSky)"/>
-<circle cx="465" cy="327" r="164" fill="url(#sunny)" opacity=".63"/>
-<circle cx="465" cy="327" r="50" fill="#fff4c3"/>
+<circle cx="465" cy="346" r="164" fill="url(#sunny)" opacity=".63"/>
+<circle cx="465" cy="346" r="38" fill="#fff4c3"/>
 <g class="eveningClouds">
  <path d="M-30 145Q73 123 117 130T210 124Q243 98 289 113L386 134L244 139L181 151Z" fill="#f6a4a2" opacity=".52"/>
  <path d="M359 201Q429 166 461 178Q509 143 549 169T667 157L761 196L486 194Z" fill="#ffc7ab" opacity=".67"/>
  <path d="M82 232Q201 187 284 221L347 230L200 228Z" fill="#ffd4ad"/>
  <path d="M116 157h143m44-53h55M384 207h126m-20 4h68M196 247h41m196 92h157" stroke="#ffe2b9" stroke-width="3" fill="none" stroke-linecap="round" opacity=".72"/>
 </g>
+<path d="M100 260Q162 244 198 255Q231 237 276 259L357 272L177 269ZM359 253L437 243Q479 227 529 247L621 258L509 260Z" fill="#ffd5aa" opacity=".53"/>
+<path d="M127 267h137m114-8h86m38 4h76M396 334h89m-20 9h72" stroke="#fff0be" stroke-width="2" stroke-linecap="round" opacity=".7"/>
 <g class="swifts"><use href="#bird" transform="translate(169 187) scale(.68)"/><use href="#bird" transform="translate(203 171) scale(.51)"/><use href="#bird" transform="translate(241 191) scale(.35)"/></g>
 <path d="M0 366L134 302L175 316L213 286L388 377L461 363L562 339L597 314L713 307V447H0Z" fill="#bf7585"/>
 <path d="M0 388Q149 291 298 365L399 397L536 358Q654 301 720 342V428H0Z" fill="#916585"/>
 """ + ''.join(homes) + """
 <rect y="425" width="720" height="207" fill="url(#inlet)"/>
 <g class="waterShine" stroke="#ffe7a3" stroke-width="2.5" stroke-linecap="round">""" + ''.join(glints) + """</g>
+<path d="M160 433H596M198 440h115m31 2h52m102 2h52M243 509h74m36 9h58m72-9h86m-234 16h37m103 6h48" stroke="#ffd1a3" opacity=".56" stroke-width="2" stroke-linecap="round"/>
 <g fill="#524263">
  <path d="M0 463H720V476H0ZM130 475h23v139h-23ZM284 475h20v150h-20ZM519 475h20v126h-20ZM646 475h23v123h-23Z"/>
  <path d="M0 461H720M159 460v-75h43m146 75v-75h43m147 75v-75h43" stroke="#483856" stroke-width="4" fill="none"/>
  <path d="M0 402Q71 403 159 385Q253 407 348 385Q448 407 538 385Q628 403 720 387" stroke="#613c5c" stroke-width="2" fill="none"/>
 </g>
+<path d="M0 462H720M0 476H720" stroke="#392f50" stroke-width="3"/>
+<path d="M0 466H720" stroke="#e49276" stroke-width="2"/>
+<path d="M150 475l25 23h84l25-23m20 0 24 23h166l25-23m20 0 22 23h64l21-23" fill="none" stroke="#524263" stroke-width="5"/>
+<path d="M351 476l24 21 24-21 24 21 24-21 24 21 23-21M176 476l21 21 21-21 21 21 21-21" fill="none" stroke="#524263" stroke-width="3"/>
 <g transform="translate(182 425)"><g class="train">
  <path d="M-2 26L-74 9V49Z" fill="#fff0af" opacity=".23"/>
 """ + ''.join(train) + """
+ <path d="M131-2L143-16L162-26L181-16L157-2M154-27H173" fill="none" stroke="#45354e" stroke-width="2.5"/>
+ <circle cx="3" cy="24" r="19" fill="url(#halo)"/>
  <circle cx="3" cy="24" r="3" fill="#fff3ad"/>
 </g></g>
 <path d="M0 515Q86 469 226 521L354 572L479 548L647 486L720 526V634H0Z" fill="#483753"/>

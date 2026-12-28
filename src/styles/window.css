@@ -57,7 +57,7 @@ body[data-motion=gentle] #scene.dry .rain{opacity:0}
 .auto .swatch{background:linear-gradient(140deg,#77b8ce 15%,#ffd898 46%,#bd7390 55%,#324572 80%)}
 .auto .swatch:after{background:#293958}
 .artViewport{position:absolute;inset:0}
-body:not(.watch) .surround{display:none}
+body:not(.watch) .room:not(.wideCrop) .surround{display:none}
 body.watch #home,body.watch #scene{height:100dvh;min-height:0;overflow:hidden}
 .season{display:none}
 #scene:not(.dry)[data-season=blossom] .blossom,

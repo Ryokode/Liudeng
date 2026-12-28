@@ -37,6 +37,16 @@ run(async({ev,call,load,wait,resize,fit})=>{
  for(const row of [[0,'night','night'],[6,'moss','dawn'],[11,'sea','dawn'],[16,'sea','dusk'],[17,'amber','dusk'],[20,'night','night']])await clock(...row);
  await tap('#changeView');await tap('#content [data-value=full]');await tap('#content [data-landscape=dusk]');
  assert.ok(await ev('getComputedStyle(document.querySelector(".train")).animationName==="crossing"'));
+ // In the short home crop the horizon and the cat must both stay in frame.
+ for(const [w,h] of [[320,682],[390,844],[768,1024]]){
+   await resize(w,h);
+   assert.ok(await ev(`(()=>{
+     const box=scene.querySelector('.room').viewBox.baseVal;
+     const pet=cat.getBoundingClientRect(),frame=scene.getBoundingClientRect();
+     return box.y<=300 && box.y+box.height>=700 && pet.width>=44 &&
+       pet.top>=frame.top && pet.bottom<=frame.bottom;
+   })()`),'window crop '+w);
+ }
  await tap('#cat');assert.ok(await ev('!!scene.dataset.pet'));
  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await wait(180);
  assert.ok(await ev('document.body.classList.contains("reduced")'));

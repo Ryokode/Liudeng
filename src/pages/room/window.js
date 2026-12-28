@@ -38,13 +38,18 @@ function fitArt(){
  if(!r.width||!r.height)return;
  const ratio=r.width/r.height;
  // Keep the sill and sleeping cat reachable when the window becomes very wide.
- const compact=ratio>1.05,shift=compact?Math.max(0,Math.min(495,Math.round(636-395/ratio))):0;
+ const compact=ratio>1.05;
+ art.classList.toggle('wideCrop',compact);
  if(watching){
    // The continuing walls and desk leave space for controls without losing the sky.
    const height=Math.max(850,Math.min(1360,560/ratio));
    const width=height*ratio;
    art.setAttribute('viewBox',[(720-width)/2,Math.min(30,(900-height)*.42),width,height].join(' '));
- }else art.setAttribute('viewBox',compact?'0 '+shift+' 720 '+720/ratio:'0 0 720 900');
+ }else if(compact){
+   // Include the horizon above the cat and leave the lower strip for controls.
+   const height=Math.max(620,720/ratio),width=height*ratio;
+   art.setAttribute('viewBox',[(720-width)/2,900-height,width,height].join(' '));
+ }else art.setAttribute('viewBox','0 0 720 900');
  const a=scene.querySelector('.catBody').getBoundingClientRect();
  const l=Math.max(0,a.left-r.left),t=Math.max(0,a.top-r.top);
  const w=Math.min(r.width-l,a.width),h=Math.min(r.height-t,a.height);

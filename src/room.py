@@ -59,14 +59,27 @@ def draw():
 <g class="twinkle">''' + ''.join(sky)+'''</g>
 <circle cx="454" cy="180" r="164" fill="url(#moonFog)"/>
 <path d="M495 158A47 47 0 1 1 441 115A46 46 0 0 0 495 158Z" fill="#fff7dc"/>
-<g class="eveningClouds" fill="#cfd3ff" opacity=".13">
+<g class="eveningClouds" fill="#cfd3ff" opacity=".18">
+<path d="M90 242Q124 221 156 223Q172 207 202 218Q228 188 261 217Q284 209 306 228L372 238L214 245Z"/>
+<path d="M353 214Q397 201 425 208Q448 194 483 204Q505 183 543 191L625 207L506 213Z" opacity=".6"/>
 <path d="M-10 321C84 295 164 339 206 322C254 290 271 327 288 329C324 320 365 351 408 345L-10 343Z"/>
 <path d="M738 260C669 254 656 270 623 260C601 239 560 261 544 263C529 255 495 287 418 280L738 280Z"/>
 <path d="M759 374C680 371 620 352 571 363C506 335 478 375 393 391L742 387Z"/></g>
 <g stroke="#b2b2ec" stroke-width="2" opacity=".43"><path d="M240 362h169m-36-11h60m-92 21h99M504 301h100m-167 0h42"/></g>
 <path d="M-5 431q41-26 95-22q61-29 115-6q76-23 144 15q36 22 100-1q104-41 128-16q65-20 146-10v157H0Z" fill="#7b80b6"/>
+<path d="M90 442L167 413L204 420L261 388L304 403L377 377L430 394L510 369L615 401V503H90Z" fill="#6e72ae"/>
+<g transform="translate(409 0)">
+<circle cy="348" r="84" fill="url(#halo)" opacity=".19"/>
+<path d="M-30 431Q-8 401 -5 338H5Q8 401 30 431M0 339V274" fill="none" stroke="#4a477e" stroke-width="4"/>
+<path d="M-19 410L12 387L-7 366L5 346M19 410L-12 387L7 366L-5 346" fill="none" stroke="#655582" stroke-width="3"/>
+<path d="M-15 337H15L10 349H-10ZM-21 382H21V389H-21Z" fill="#494976"/>
+<path d="M-11 341H11M-17 385H17M0 331V311" stroke="#ffbf8b" stroke-width="3" stroke-dasharray="4 2"/>
+<circle cy="274" r="13" fill="url(#halo)"/><circle cy="274" r="2.7" fill="#ff9989"/>
+</g>
 <g opacity=".97">''' + ''.join(buildings)+'''</g>
 <g fill="none" stroke="#172f50" stroke-width="2.2" opacity=".77"><path d="M-5 318Q206 485 740 360M-5 328Q259 492 740 373M-20 359Q259 495 740 393"/><path d="M506 449l2-99m-34 10h68m-54 13h40" stroke-width="5"/><path d="M484 365v-16m52 15v-13m-41 25v-11m24 12v-12" stroke-width="3"/></g>
+<g fill="#ffbe84" opacity=".18">
+<circle cx="382" cy="481" r="6"/><circle cx="367" cy="492" r="4"/><circle cx="416" cy="471" r="7"/><circle cx="465" cy="505" r="5"/></g>
 <g class="rain">'''+''.join(rain)+'''</g>
 '''+glass_drops()+'''
 </g>
