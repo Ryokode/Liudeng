@@ -172,9 +172,7 @@ function renderCalendar(){
  const addNote=button(english?'Add a note':selectedDay===today?'给今天留一句':'给那天补一句',()=>addDayNote(selectedDay),'secondary');
  addNote.id='addDayNote';addNote.prepend(glyph('pen'));actions.append(addNote);
  if(entries.length>moods.length){
-   const see=button(english?'See saved items for this day':'查看这一天的收藏',()=>{
-     savedView='all';$('dayFilter').value=selectedDay;$('kindFilter').value=$('query').value='';page('keeps');
-   },'textBtn');
+   const see=button(english?'See saved items for this day':'查看这一天的收藏',()=>openCalendarItems(selectedDay),'textBtn');
    see.id='seeDaySaved';see.append(glyph('right'));actions.append(see);
  }
  section.append(actions);

@@ -51,7 +51,12 @@ run(async({openCollection,waitFor,load,ev,call,wait,fit,resize})=>{
  await tap('#x');assert.equal(await ev('document.querySelectorAll(".dayNote").length'),1);
  await tap('.removeDayNote');await ok();await waitFor('!undoMood.hidden&&!document.querySelector(".dayNote")');
  await tap('#undoMood');await waitFor('!!document.querySelector(".dayNote")');
+ await tap('.dayNote .tag');assert.ok(await ev('clearTag.textContent.includes("TagFixture")&&!dayFilter.value&&list.querySelectorAll(".kept").length===1'));
+ await tap('.kept .tools button');
+ await tap('.moodRow .tag');assert.equal(await ev('list.querySelectorAll(".kept").length'),2);
+ await tap('.kept .tools button');
  await tap('#seeDaySaved');assert.equal(await ev('dayFilter.value'),'2024-02-29');
+ assert.ok(await ev('!document.querySelector("#clearTag")&&list.querySelectorAll(".kept").length===3'));
  await input('kindFilter','日历补记');await ev('kindFilter.onchange()');
  assert.equal(await ev('document.querySelectorAll(".kept").length'),1);
  await tap('.kept .tools button');assert.equal(await count(),2);await avoidSecrets();

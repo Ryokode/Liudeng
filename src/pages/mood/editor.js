@@ -11,7 +11,7 @@ function moodRow(record){
  const info=el('div','moodInfo');
  info.append(el('strong','',title),el('small','',localDay(when)===detail.day?stamp:(english?'Added ':'补记于 ')+dateLabel(localDay(when),{month:'short',day:'numeric'})));
  summary.append(face(detail.index),info);
- if(record.tag)summary.append(el('span','tag',record.tag));
+ if(record.tag)summary.append(rowTags(record.tag));
  const actions=el('div','moodActions');
  const edit=button(english?'Edit':'编辑',()=>editMood(detail.day,detail.index,record),'textBtn editMood');
  const remove=button(tr('移除'),()=>removeSaved([record]),'textBtn removeMood');
@@ -28,16 +28,17 @@ function calendarFields(placeholder,body='',tag=''){
  const suggestions=el('div','tagSuggestions');
  for(const t of english?['Sleep','Work','Friends','Family','Hobbies']:['睡眠','工作','朋友','家人','爱好']){
    const option=button(t,()=>{
-     const values=tags.value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean);
-     const next=(values.includes(t)?values.filter(x=>x!==t):[...values,t]).join(english?', ':'、');
+     const values=tagLabels(tags.value),key=tagKey(t);
+     if(values.has(key))values.delete(key);else values.set(key,t);
+     const next=[...values.values()].join(english?', ':'、');
      if(next.length>tags.maxLength)return;
      tags.value=next;syncTags();
    },'');
    suggestions.append(option);
  }
  function syncTags(){
-   const chosen=tags.value.split(/[,，、]/).map(x=>x.trim());
-   for(const option of suggestions.children)press(option,chosen.includes(option.textContent));
+   const chosen=tagLabels(tags.value);
+   for(const option of suggestions.children)press(option,chosen.has(tagKey(option.textContent)));
  }
  tags.oninput=syncTags;syncTags();
  return {note,tags,suggestions};
@@ -47,7 +48,7 @@ function dayNoteRow(record){
  const added=dateLabel(localDay(record.time),{year:'numeric',month:'short',day:'numeric'});
  info.append(el('strong','',tr(dayNoteKind)),el('small','',(english?'Written on ':'写于 ')+added));
  summary.append(glyph('pen'),info);
- if(record.tag)summary.append(el('span','tag',record.tag));
+ if(record.tag)summary.append(rowTags(record.tag));
  const actions=el('div','moodActions');
  actions.append(button(tr('移除'),()=>removeSaved([record]),'textBtn removeDayNote'));
  row.append(summary,el('p','moodNote',dayNoteDetails(record).body),actions);

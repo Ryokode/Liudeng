@@ -113,7 +113,7 @@ function renderKeeps({preserve=false}={}){
  list.replaceChildren();
  const locked=!shelf;
  $('organize').replaceChildren();$('organize').hidden=locked;
- if(locked){savedView='all';batchMode=false}
+ if(locked){savedView='all';batchMode=false;savedTag=''}
  $('filters').hidden=$('searchBox').hidden=$('archiveActions').hidden=locked;
  $('lockShelf').hidden=locked;
  if(locked){
@@ -143,7 +143,7 @@ function renderKeeps({preserve=false}={}){
  $('archiveHint').textContent=items.length+' / '+countMax+tr(' 条 · 本机加密存放，退出后锁上');
  const query=$('query').value.trim().toLowerCase();
  const category=$('kindFilter').value,daySelected=$('dayFilter').value;
- const filtering=!!(query||category||daySelected);
+ const filtering=!!(query||category||daySelected||savedTag);
  const firstSave=!items.length&&!filtering&&(savedView==='active'||savedView==='all');
  $('archiveActions').classList.toggle('firstSave',firstSave);
  if(firstSave){
@@ -155,11 +155,13 @@ function renderKeeps({preserve=false}={}){
  }
  if(backupDue()&&!$('backup').disabled)$('organize').append(el('small','',english?'Time for a local backup.':'可以备份一次本机收藏了。'));
  const selected=new Set();
- const syncSelection=organizeSaved(items,selected);
- const filtered=items.filter(r=>
+ const scope=items.filter(r=>
     (savedView==='bin'?r.expires>Date.now():!r.expires&&(savedView==='all'||(savedView==='pinned'?r.pinned:savedView==='archive'?r.archived:!r.archived)))&&
     (entryText(r)+' '+tr(r.kind)+' '+(r.tag||'')).toLowerCase().includes(query)
     &&(!category||category===r.kind)&&(!daySelected||entryDay(r)===daySelected));
+ const key=tagKey(savedTag);
+ const filtered=key?scope.filter(r=>r.tag&&tagLabels(r.tag).has(key)):scope;
+ const syncSelection=organizeSaved(items,selected,scope,filtered.length);
  filtered.sort((a,b)=>(savedView==='bin'?0:Number(!!b.pinned)-Number(!!a.pinned))||(oldestFirst?1:-1)*(a.time-b.time));
  let shown=0;
  function nextBatch(size=50){
@@ -171,7 +173,7 @@ function renderKeeps({preserve=false}={}){
      const day=(calendar?noon(calendar.day):new Date(record.time)).toLocaleDateString(english?'en':'zh-CN');
      const info=el('span','tiny',tr(record.kind)+' · '+day);
      info.prepend(mood?face(mood.index):glyph(record.kind==='未寄信'?'mail':'bookmark'));meta.append(info);
-     if(record.tag)meta.append(el('span','tag',record.tag));
+     if(record.tag)meta.append(rowTags(record.tag));
      if(batchMode){
        const check=el('input');check.type='checkbox';check.setAttribute('aria-label',english?'Select '+day:'选择 '+day);
        check.onchange=()=>{if(check.checked)selected.add(record);else selected.delete(record);syncSelection()};
@@ -247,6 +249,9 @@ function tagKept(r,follow){
  const hint=el('small','muted');hint.role='alert';
  modal(tr('给这一条加个标签'),tr('标签会和这条收藏一起保存在本机、随备份导出。留空就能移除标签。'),field,hint);
  const save=button(tr('保存标签'),async()=>{
+    if(chatService.containsKey(field.value)){
+      hint.textContent=english?'Remove the session key before saving.':'请先移除会话密钥再保存。';return;
+    }
     save.disabled=true;
     try{
      const a=collection.read(),target=a.find(x=>sameSavedRow(x,r));
@@ -276,7 +281,7 @@ function continueLetter(r){
 $('query').oninput=renderKeeps;
 $('kindFilter').onchange=$('dayFilter').onchange=renderKeeps;
 function clearSavedFilters(){
- $('query').value=$('kindFilter').value=$('dayFilter').value='';renderKeeps();
+ savedTag='';$('query').value=$('kindFilter').value=$('dayFilter').value='';renderKeeps();
 }
 click('clearFilters',()=>{savedView='active';clearSavedFilters()});
 let removed=null,undoTimer,undoFollow=null,undoUntil=0;
@@ -318,7 +323,7 @@ click('undo',async()=>{
 });
 
 let savedView='active',oldestFirst=false,batchMode=false,binDays=0;
-function organizeSaved(items,selected){
+function organizeSaved(items,selected,scope,count){
  const panel=$('organize'),tabs=el('div','libraryRow'),bar=el('div','libraryRow');
  const bytes=collectionBytes(items);
  const meter=el('progress');meter.max=1;meter.value=Math.max(items.length/countMax,bytes/sizeMax);
@@ -327,7 +332,10 @@ function organizeSaved(items,selected){
  panel.append(el('small','',capacity),meter,tabs,bar);
  const labels=english?['Inbox','All','Pinned','Archive','Trash']:['未归档','全部','置顶','已归档','回收站'];
  ['active','all','pinned','archive','bin'].forEach((key,i)=>{
-   const tab=button(labels[i],()=>{savedView=key;batchMode=false;renderKeeps()});
+   const tab=button(labels[i],()=>{
+     if((savedView==='bin')!==(key==='bin'))savedTag='';
+     savedView=key;batchMode=false;renderKeeps();
+   });
    tab.dataset.viewKey=key;press(tab,savedView===key);tabs.append(tab);
  });
  const retention=el('select');retention.id='retention';
@@ -336,6 +344,7 @@ function organizeSaved(items,selected){
  retention.value=String(binDays);retention.onchange=()=>{binDays=Number(retention.value);renderKeeps()};
  bar.append(retention,button(oldestFirst?(english?'Oldest first':'从旧到新'):(english?'Newest first':'从新到旧'),()=>{oldestFirst=!oldestFirst;renderKeeps()}),
    button(batchMode?(english?'Done':'完成'):(english?'Select':'批量选择'),()=>{batchMode=!batchMode;renderKeeps()},'textBtn batchToggle'));
+ tagControls(bar,scope,count);
  if(binDays||savedView==='bin')panel.append(el('small','',english?'Window only. Trash counts toward storage, stays out of backups and expires on unlock. Changing this setting affects future removals only.':'仅本窗口生效。回收站占用容量，不随备份导出，到期后解锁时清理。更改只影响之后的移除。'));
  const actions=el('div','libraryRow');
  if(batchMode)panel.append(actions);

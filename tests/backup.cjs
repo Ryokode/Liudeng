@@ -203,6 +203,32 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
    fs.writeFileSync(trial,fixture([verifyRows[1],{...verifyRows[0],tag:'another'}]));
    await verifyFile(trial);await waitFor('content.textContent.includes("有差异")');await ok();
    assert.equal(await state(),withTags);
+   const tagged=Array.from({length:75},(_,i)=>({kind:'你',text:'Tag row '+i,time:i+10,tag:'topic '+i}));
+   tagged.push({kind:'你',text:'Coffee',time:100,tag:'Walk，WALK, Work、午后'},
+     {kind:'你',text:'Hidden',time:101,tag:'walk',archived:true},
+     {kind:'你',text:'Walk',time:102,tag:'Walking、<script>'},
+     {kind:'你',text:'Trash only',time:103,tag:'OnlyInTrash',expires:Date.now()+600000});
+   await seed(tagged);await hit('[data-page=keeps]');await hit('[data-view-key=active]');
+   await hit('#browseTags');
+   assert.equal(await ev('content.querySelectorAll(".tagOption").length'),48);
+   await hit('.tagChoices > .textBtn');
+   assert.ok(await ev('content.textContent.includes("topic 74")&&!content.textContent.includes("OnlyInTrash")&&!content.querySelector("script")'));
+   await ev('findTag.value="wAlK";findTag.oninput()');
+   assert.deepEqual(await ev('Array.from(content.querySelectorAll(".tagOption"),e=>e.textContent)'),['Walk1','Walking1']);
+   await hit('.tagOption');assert.equal(await count(),1);
+   assert.ok(await ev('list.textContent.includes("Coffee")&&list.querySelectorAll(".tag").length===3&&document.activeElement===clearTag'));
+   await hit('[data-view-key=all]');assert.equal(await count(),2);
+   await ev('query.value="Coffee";query.oninput()');assert.equal(await count(),1);
+   await hit('#clearTag');assert.equal(await ev('query.value'),'Coffee');
+   await hit('.tag');await hit('.tagNote');await ev('content.querySelector("input").value="New"');await ok();
+   await waitFor('!!document.querySelector(".savedMoved button")');
+   await hit('.savedMoved button');assert.ok(await ev('!document.querySelector("#clearTag")&&document.activeElement.closest(".kept").textContent.includes("Coffee")'));
+   await hit('.tag');await hit('[data-view-key=bin]');
+   assert.ok(await ev('!document.querySelector("#clearTag")&&list.textContent.includes("OnlyInTrash")'));
+   await hit('.tag');await hit('#lockShelf');
+   assert.ok(await ev('!document.querySelector("#clearTag,#browseTags")&&!document.body.textContent.includes("OnlyInTrash")'));
+   await openCollection(pwd);assert.ok(!await ev('!!document.querySelector("#clearTag")'));
+   console.log('OK exact tags, mixed separators, pagination, archive, filter intersections, edit, trash and lock');
    await seed(pair);await hit('[data-page=keeps]');await hit('#import');await upload(earlier);await enter(pwd);await ok();
    await waitFor('!!document.querySelector("#moodVersion")');
    await ev('moodVersion.value="backup";moodVersion.onchange()');await hit('.reviewNav button:last-child');
