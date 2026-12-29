@@ -4,12 +4,14 @@ The app starts in Chinese and offline. Local preferences remember language, pale
 
 ## External requests
 
-- In the development build, [WebDAV sync](SYNC.md) is off by default. **Connect & read** sends the login and app password to the selected HTTPS service and requests a single file. The service sees the account, IP address, path, transfer sizes and timing. Only confirming changes can upload the encrypted collection. The sync passphrase and local key stay on the device. The provider may retain prior versions and access logs.
-- Optionally keep the WebDAV credential and non-exportable sync key in memory until disconnect, lock or exit. No app password is stored in preferences or exported. Local removals do not erase server copies. A request already sent may finish after cancellation. Keep a separate backup and review the server's retention settings.
+- In the development build, [WebDAV sync](SYNC.md) is off by default. **Connect & read** sends the login and app password to the selected HTTPS service and requests a single file. The service sees the account, IP address, path, transfer sizes and timing. The sync passphrase and local key stay on the device. The provider may retain prior versions and access logs.
+- Manual sync requires confirmation for each transfer. You can keep the WebDAV login and sync key in memory until disconnect, lock or exit.
+- **Auto-sync** requires a separate opt-in on each device. After the first review, new saved entries, imports, moods and calendar notes can upload without another prompt while Saved is unlocked and the app is in front. The app also checks for new cloud entries. Locking, covering the screen and backgrounding pause automatic checks. Requests already sent may complete.
+- An opted-in device uses the collection key to encrypt a separate local profile containing the server address, account, app password, sealed sync key, salt and entry creation times. Mac stores it in `auto-sync.ldprofile` next to the collection. Other clients use the collection storage key with `.auto.1` appended. Anyone who unlocks the local collection can use this connection. It is excluded from sync files and backups. Turn off auto-sync or disconnect to remove this profile, even while locked. To revoke a credential, use the provider's account settings. Local removal leaves server copies intact. Keep a separate backup.
 
 - Online chat sends a submitted message and up to six completed online exchanges. Ask API sends one message after a separate preview. Neither automatically reads saved entries, earlier offline messages or letters. The chosen service receives your IP address, model name and bearer credential. It may bill you and retain requests.
 - Use a trusted HTTPS endpoint with a short-lived, scoped credential, preferably through your own gateway. Keep long-lived provider keys on your server. Client-side software cannot hide a key from a compromised device, browser extensions or the selected provider.
-- The app uses the Authorization header, omits cookies, refuses redirects and suppresses replies containing the exact key. This cannot detect every encoded or partial disclosure. Keys are excluded from app storage and backups. Disconnecting releases the chat configuration. A cancelled request may already have reached the provider.
+- Chat uses the Authorization header, omits cookies, refuses redirects and suppresses replies containing the exact key. This cannot detect every encoded or partial disclosure. Chat keys are excluded from app storage and backups. Disconnecting releases the chat configuration. A cancelled request may already have reached the provider.
 - No shared provider key is shipped. Do not put a secret in the URL, model name or ordinary message text. See [API key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety).
 
 ## Local data
@@ -30,7 +32,7 @@ Android uses system authentication for optional app lock and the system file pic
 
 ## 默认行为
 
-留灯在本机展示文字和矢量插画，雨声在本机合成。无需注册留灯账号，没有埋点或广告。不会后台读取聊天记录、扫描联系人、调用麦克风或自动发送内容。所有练习都使用虚构的例子。
+留灯在本机展示文字和矢量插画，雨声在本机合成。无需注册留灯账号，没有埋点或广告。不会后台读取聊天记录、扫描联系人或调用麦克风。默认不自动发送内容。所有练习都使用虚构的例子。
 
 默认情况下，本次对话、未收藏的信、声音和回应偏好只放在当前窗口。语言、主题、窗景、灯光、动效、侧栏和阅读选项单独保存在本机，不进入收藏备份。自动窗景只用设备日期和时间，不请求定位。
 
@@ -40,9 +42,13 @@ Android uses system authentication for optional app lock and the system file pic
 
 ## 可选的外部请求
 
-开发版提供可选的 [WebDAV 云同步](SYNC.md#webdav-云同步)，默认关闭。点「连接并读取」时，会把账号和应用密码发给用户选择的 HTTPS 网盘，读取指定文件。服务端能看到账号、IP 地址、文件路径、传输时间和大小。只有确认同步后才可能上传加密收藏。同步口令和本机密钥留在设备上。服务商可能保留历史版本和访问日志。
+开发版提供可选的 [WebDAV 云同步](SYNC.md#webdav-云同步)，默认关闭。点「连接并读取」时，会把账号和应用密码发给用户选择的 HTTPS 网盘，读取指定文件。服务端能看到账号、IP 地址、文件路径、传输时间和大小。同步口令和本机密钥留在设备上。服务商可能保留历史版本和访问日志。
 
-可选择在内存中暂留登录凭据和不可导出的同步密钥，断开、锁定或退出后清除。应用密码不会写入偏好设置或备份。取消无法撤回已发出的请求。本机移除不会删除云端副本，请另存备份并检查服务端的保留规则。
+手动同步每次都要核对确认。可选择在内存中暂留登录凭据和同步密钥，断开、锁定或退出后清除。
+
+「自动同步」需要每台设备单独开启。确认首次同步后，留灯在前台且收藏夹已解锁时会自动接收新增记录，也会上传新增的收藏、导入记录、心情和日历补记，此后不再逐次询问。锁定、遮挡或离开应用会暂停检查。已发出的请求可能完成。
+
+开启后，网盘地址、账号、应用密码、封装后的同步密钥、盐值和记录创建时间会用本机收藏密钥单独加密保存。Mac 放在收藏文件旁的 `auto-sync.ldprofile`，其他端的存储键在收藏键后追加 `.auto.1`。能解锁本机收藏夹的人也能使用该连接。配置不随收藏备份或同步。关闭开关或断开连接会清除本机配置，收藏锁定时也可关闭。需要撤销应用密码时请到网盘操作。本机移除不会删除云端副本，请另存备份并检查服务端的保留规则。
 
 「联网模型」默认关闭。启用后每次提交会直接发送当前输入、模型名、授权密钥和本次联网最近 6 轮成功的问答。不会自动附加启用前的对话、信纸或收藏。密钥只在当前会话内使用，切回本地、清空对话、更换配置或退出会清除旧配置。停止等待无法撤回请求。服务商可能保留内容并收费。
 

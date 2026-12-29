@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Offer per-device auto-sync, off by default. Show the local encryption notice and first preview before enabling. Sync additions in the foreground after unlocking Saved. Keep exclusions, conflicts and deletions for review. Turning off removes the saved connection.
 - Animate the sleeping cat's yawn with a head lift, squint, moving jaw and tongue, staggered paws and a soft return. Interrupt on touch, cover or reduced motion.
 - Add manual encrypted WebDAV sync with a Nutstore preset, selectable additions, per-entry conflict choices, conditional writes and read-back verification. Drafts, trash and deletion actions stay local.
 
@@ -76,6 +77,7 @@ The original offline page included the window illustration, unsent letters, manu
 
 - 重做窗边小猫的哈欠。抬头、眯眼、张嘴、卷舌和伸爪依次发生，收尾后回到睡姿。再次点按、遮挡或减少动态效果会中断动作。
 - 增加手动加密云同步，支持坚果云预设和自定义 WebDAV。可以逐条选新增记录、核对版本冲突，写入前检查版本，写入后回读。草稿、回收站和删除操作保留在本机。
+- 自动同步按设备选择，默认关闭。启用前说明本机加密保存方式，首次核对确认后生效。解锁收藏夹后在前台同步新增记录，跳过的内容、版本差异和删除留待手动核对。关闭开关会清除本机连接。
 
 - 在设置里单独验证备份。解锁收藏夹后，还能核对所选文件和当前收藏是否一致。
 - 给选中的日期补一句，原文和心情统计都保留。

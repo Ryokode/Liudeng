@@ -65,9 +65,9 @@ Keep system protections enabled. The iOS preview was cross-built without the iPh
 
 ## What stays on your device
 
-The **local development build** adds optional [encrypted WebDAV sync](docs/SYNC.md) for Saved and moods. Choose your provider, review each direction and confirm before writing. The v1.2.1 downloads above predate this feature.
+The **local development build** adds optional [encrypted WebDAV sync](docs/SYNC.md) for Saved and moods. Choose your provider and review the first transfer. Auto-sync is off by default. If enabled, it resumes after you unlock Saved. The v1.2.1 downloads above predate this feature.
 
-**Back up before updating or moving devices.** Saved collections are encrypted with your passphrase and do not sync automatically. Export an encrypted backup and verify that it restores before removing the original. Lost passphrases cannot be recovered. Esc covers the screen for a moment of privacy. Use **Lock** to protect the collection.
+**Back up before updating or moving devices.** Saved collections are encrypted with your passphrase and sync only if you opt in. Export an encrypted backup and verify that it restores before removing the original. Lost passphrases cannot be recovered. Esc covers the screen for a moment of privacy. Use **Lock** to protect the collection.
 
 <details>
 <summary>Optional replies and what leaves the room</summary>

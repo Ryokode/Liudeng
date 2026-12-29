@@ -14,6 +14,7 @@ Liudeng adapts three ideas from Kazumi's [core registration](https://github.com/
 | Services | src/services/ | Allowlisted appearance values, backup encryption and chat sessions |
 | Hosts | src/platform/ | Detect the shell and adapt storage and lifecycle events |
 | Cloud sync | src/models/sync.js, src/services/sync.js, src/platform/webdav.js | Plan changes, enforce file preconditions and route requests through a native or CORS transport |
+| Auto-sync | src/pages/saved/autosync.js, src/services/autoqueue.js, src/services/autoprofile.js | Consent, foreground scheduling, cancellation and a separate encrypted local profile |
 
 The build and source archive both read src/modules.json. Files share one function scope in manifest order. Register new files before their first use and keep startup in main.js. These boundaries are conventions, not a security sandbox.
 
@@ -29,6 +30,7 @@ A mood uses an ordinary collection entry with a date in its first line. Its time
 
 - The cat's idle stretch and fourth tap share one SVG timeline in src/pages/room/yawn.js. Its frame callback only runs during the gesture. The room scheduler owns idle poses and cancellation.
 - Sync reuses the collection envelope with a separate key. The preview selects additions and resolves paired edits. The client checks the collection revision and remote snapshot before a conditional PUT, then verifies the file before committing local changes. The Mac and Android bridges accept a single filename and encrypted writes only. See [the service contract](SYNC.md).
+- An authenticated `liudeng-auto-1` profile is the device opt-in. The collection key encrypts the profile and wraps the sync key in distinct AES-GCM contexts. Store no raw key or passphrase. Creation times from both sides only veto additions. They never select a replacement. Read the file unconditionally after unlock or a local edit. A foreground check may reuse the last strong ETag only while the local revision is unchanged. Stop transfers and drop live keys at lock.
 
 - A saved item passes through collection.save and the selected store. Only a successful write triggers subscribers. Use collection.merge to preview an import before committing. Keep the existing storage key and encrypted format.
 - The online page previews the provider and obtains consent. The chat service owns the active controller and up to six completed turns. Disconnect cancels the request and clears the session. A late response cannot populate a replacement session. Never log request options or persist credentials.
@@ -40,6 +42,8 @@ Run `python3 -B dev.py` for a rebuild and Node checks when available. Run `pytho
 窗边猫的主动伸展和第四次点按共用 yawn.js 中的 SVG 动画，房间调度器负责触发和中断。
 
 同步复用收藏文件格式，单独派生密钥。预览列出新增项和待核对的编辑。写入前复查本机与云端版本，按条件写入，再回读密文，最后提交本机改动。Mac 和安卓分别使用原生桥接，固定文件名且只接受加密数据写入。详见[接口约定](SYNC.md#webdav-云同步)。
+
+本机单独保存 `liudeng-auto-1` 加密配置。收藏密钥分别加密同步密钥和配置，使用不同的附加认证数据。两端的创建时间只用于排除旧记录，不能用来决定替换。解锁或本机有更新后完整读取文件。仅本机版本未变时，前台检查才可复用上次核实的强 ETag。锁定后中止传输并释放会话密钥。
 
 四个客户端分别使用 Android WebView、iOS 和 Mac WKWebView 和 Windows Edge 应用窗口，内部界面资源按平台生成，收藏统一加密保存。页面交互按功能放在 src/pages，导航集中在 navigation.js，平台差异放在 platform。新增文件先登记到 src/modules.json，构建与源码打包共用这份清单。各文件共享作用域，目录划分不提供安全隔离。
 
