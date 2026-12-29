@@ -50,7 +50,7 @@ click('moodLock',closeShelf);
 function openDay(day){selectedDay=day;page('calendar')}
 function refreshLibrary(){
  if(current==='preferences')renderSettings();
- renderKeeps();
+ renderKeeps({preserve:current==='keeps'&&!!shelf});
  if(current==='calendar')renderCalendar();
 }
 function selectDay(day,focus=false){

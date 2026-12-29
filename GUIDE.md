@@ -75,6 +75,8 @@ After 15 idle minutes Saved and Mood lock. Open text editors defer locking and u
 
 Inbox hides archived entries. All includes them. Pins appear first, then items follow the selected time order. Archiving leaves mood history intact. Select entries to archive, unarchive or remove together. Changing filters clears selection. The meter shows whichever limit is closer, entries or serialized bytes.
 
+When you edit a tag, pin or archive an entry, the list keeps its expanded rows and follows the item. If it leaves the current filter, choose **Show all** to find it again.
+
 Trash is off in each new window. Single removal then allows 30 seconds to undo, while confirmed bulk removal is permanent. Choose 7 or 30 days before removing to retain entries inside the encrypted collection. Trash uses capacity and is excluded from exports. Unlocking clears expired entries. Changing the setting leaves existing deadlines alone. Restore or permanently remove trashed items before downgrading. Older apps ignore organization flags and may display trashed entries as ordinary records.
 
 If only some selected entries can be restored, review the counts before confirming. Duplicates stay in Trash with their tags and original expiration dates. Among matching copies in the selection, the first one selected is eligible if no copy is already saved.

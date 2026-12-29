@@ -59,8 +59,47 @@ function keep(item){
    }
  });
 }
-function renderKeeps(){
- const list=$('list');list.replaceChildren();
+// Only writes in the same view retain the expanded batches. Drop the lookup
+// (and its unlocked records) whenever the list is replaced or locked.
+let locateSaved=null,savedFilterVersion=0;
+function savedViewport(){
+ return matchMedia('(max-width:820px)').matches?$('home'):document.querySelector('.paper');
+}
+function followSavedEdit(control,selector){
+ const version=savedFilterVersion,old=control.closest('.kept');
+ const top=control.getBoundingClientRect().top,bodyTop=old.querySelector('.body').scrollTop;
+ const position=[...$('list').querySelectorAll('.kept')].indexOf(old);
+ return updated=>{
+   if(!shelf||current!=='keeps'||version!==savedFilterVersion||!locateSaved)return;
+   const target=checked([updated])[0];
+   function align(button){
+     const panel=savedViewport(),bounds=panel.getBoundingClientRect();
+     const y=Math.max(bounds.top+8,Math.min(top,bounds.bottom-button.offsetHeight-8));
+     panel.scrollTop+=button.getBoundingClientRect().top-y;
+     button.focus({preventScroll:true});
+   }
+   function reveal(){
+     const row=locateSaved(target);
+     if(!row)return false;
+     row.querySelector('.body').scrollTop=bodyTop;align(row.querySelector(selector));return true;
+   }
+   if(reveal())return;
+   const list=$('list'),notice=el('div','libraryRow savedMoved');
+   notice.role='status';
+   const reset=button(english?'Show all':'查看全部',()=>{
+     savedView='all';batchMode=false;clearSavedFilters();reveal();
+   },'secondary');
+   notice.append(el('span','',english?'Saved. This item no longer matches the current filters.':'已保存。这一条不再符合当前筛选条件。'),reset);
+   if(list.querySelector('.blank'))list.replaceChildren();
+   list.insertBefore(notice,list.children[position]||null);align(reset);
+ };
+}
+function renderKeeps({preserve=false}={}){
+ locateSaved=null;
+ if(!preserve)savedFilterVersion++;
+ const list=$('list'),panel=preserve&&savedViewport();
+ const scroll=panel&&panel.scrollTop,limit=preserve?Math.max(50,list.querySelectorAll('.kept').length):50;
+ list.replaceChildren();
  const locked=!shelf;
  $('organize').replaceChildren();$('organize').hidden=locked;
  if(locked){savedView='all';batchMode=false}
@@ -102,8 +141,8 @@ function renderKeeps(){
     &&(!category||category===r.kind)&&(!daySelected||entryDay(r)===daySelected));
  filtered.sort((a,b)=>(savedView==='bin'?0:Number(!!b.pinned)-Number(!!a.pinned))||(oldestFirst?1:-1)*(a.time-b.time));
  let shown=0;
- function nextBatch(){
-   const batch=filtered.slice(shown,shown+50);
+ function nextBatch(size=50){
+   const batch=filtered.slice(shown,shown+size);
    shown+=batch.length;
    for(const record of batch){
      const row=el('article','kept'),meta=el('div','between'),tools=el('div','tools');
@@ -123,10 +162,10 @@ function renderKeeps(){
          button(english?'Delete permanently':'彻底删除',()=>removeSaved([record]),'textBtn deleteNote'));
      }else{
      if(mood)tools.append(button(english?'Calendar':'看这一天',()=>openDay(mood.day)));
-     tools.append(button(tr('复制'),()=>copyText(entryText(record))),button(record.tag?tr('改标签'):tr('加标签'),()=>tagKept(record),'textBtn tagNote'));
+     tools.append(button(tr('复制'),()=>copyText(entryText(record))),button(record.tag?tr('改标签'):tr('加标签'),e=>tagKept(record,followSavedEdit(e.currentTarget,'.tagNote')),'textBtn tagNote'));
      if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
-     tools.append(button(record.pinned?(english?'Unpin':'取消置顶'):(english?'Pin':'置顶'),()=>changeSaved([record],'pin'),'textBtn pinNote'),
-       button(record.archived?(english?'Unarchive':'取消归档'):(english?'Archive':'归档'),()=>changeSaved([record],'archive'),'textBtn archiveNote'),
+     tools.append(button(record.pinned?(english?'Unpin':'取消置顶'):(english?'Pin':'置顶'),e=>changeSaved([record],'pin',followSavedEdit(e.currentTarget,'.pinNote')),'textBtn pinNote'),
+       button(record.archived?(english?'Unarchive':'取消归档'):(english?'Archive':'归档'),e=>changeSaved([record],'archive',followSavedEdit(e.currentTarget,'.archiveNote')),'textBtn archiveNote'),
        button(tr('移除'),()=>removeSaved([record]),'textBtn deleteNote'));
      }
      row.append(meta,el('div','body',entryText(record)),tools);list.append(row);
@@ -138,7 +177,17 @@ function renderKeeps(){
      list.append(more);
    }
  }
- nextBatch();
+ nextBatch(limit);
+ locateSaved=target=>{
+   const index=filtered.findIndex(r=>sameSavedRow(r,target));
+   if(index<0)return null;
+   if(index>=shown){
+     list.querySelector(':scope > button')?.remove();
+     nextBatch(Math.ceil((index+1-shown)/50)*50);
+   }
+   return list.querySelectorAll('.kept')[index];
+ };
+ if(panel)panel.scrollTop=scroll;
  if(!list.children.length){
    const filtering=!!(savedView!=='active'||query||category||daySelected);
    const card=el('div','blank');
@@ -147,7 +196,7 @@ function renderKeeps(){
    list.append(card);
  }
 }
-function tagKept(r){
+function tagKept(r,follow){
  const field=el('input');field.type='text';field.maxLength=32;field.autocomplete='off';field.spellcheck=false;
  field.setAttribute('aria-label',tr('给这条收藏加标签'));field.placeholder=tr('比如  散步、想记得的话');field.value=r.tag||'';
  const hint=el('small','muted');hint.role='alert';
@@ -159,7 +208,9 @@ function tagKept(r){
      if(!target)throw Error('moved');
      const text=field.value.trim();
      if(text)target.tag=text;else delete target.tag;
-     await collection.save(a);if(save.isConnected)dismiss();toast(text?tr('已保存标签'):tr('已移除标签'));
+     await collection.save(a);
+     if(save.isConnected){dismiss();follow(target)}
+     toast(text?tr('已保存标签'):tr('已移除标签'));
     }catch(error){save.disabled=false;hint.textContent=collectionError(error)}
  },'primary');
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save.click()}};
@@ -179,7 +230,10 @@ function continueLetter(r){
 }
 $('query').oninput=renderKeeps;
 $('kindFilter').onchange=$('dayFilter').onchange=renderKeeps;
-click('clearFilters',()=>{savedView='active';$('query').value=$('kindFilter').value=$('dayFilter').value='';renderKeeps()});
+function clearSavedFilters(){
+ $('query').value=$('kindFilter').value=$('dayFilter').value='';renderKeeps();
+}
+click('clearFilters',()=>{savedView='active';clearSavedFilters()});
 let removed=null,undoTimer;
 function forgetRemoval(){
  clearTimeout(undoTimer);removed=null;$('undo').hidden=true;if($('undoMood'))$('undoMood').hidden=true;
@@ -225,13 +279,14 @@ function organizeSaved(items,selected){
  function sync(){
    const rows=[...selected];actions.replaceChildren(el('small','',String(rows.length)+(english?' selected':' 项已选')));
    if(!rows.length)return;
+   actions.append(el('small','muted',english?'Changing filters clears this selection.':'切换筛选会清空选择。'));
    if(savedView==='bin')actions.append(button(english?'Restore':'恢复',()=>changeSaved(rows,'restore')));
    else actions.append(button(english?'Archive':'归档',()=>changeSaved(rows,'archiveAll')),button(english?'Unarchive':'取消归档',()=>changeSaved(rows,'unarchive')));
    actions.append(button(savedView==='bin'?(english?'Delete permanently':'彻底删除'):tr('移除'),()=>removeSaved(rows),'textBtn batchDelete'));
  }
  sync();return sync;
 }
-async function changeSaved(rows,action){
+async function changeSaved(rows,action,follow){
  try{
    const items=collection.read(),targets=new Set();
    for(const row of rows){
@@ -258,6 +313,7 @@ async function changeSaved(rows,action){
      for(const item of restore)delete item.expires;
    }
    await collection.save(action==='delete'?items.filter(x=>!targets.has(x)):items);
+   if(follow)follow(targets.values().next().value);
    if(action==='restore')toast(english?'Restored: '+rows.length:'已恢复 '+rows.length+' 条收藏');
    if(action==='delete'&&!rows[0].expires&&rows.length===1){
      offerUndo(rows[0]);toast(tr('已移除，30 秒内可撤销'));

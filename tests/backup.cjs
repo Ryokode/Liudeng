@@ -1,7 +1,7 @@
 // Use only a private temporary profile, generated keys and disposable test notes.
 const browser=require('./browser.cjs'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
-browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
+browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ld-backup-test-'));
  const pwd=crypto.randomBytes(24).toString('base64');
  const testText='收藏临时测试 A != <svg onload=...> ☔️';
@@ -58,6 +58,38 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    await waitFor('dialogTitle.textContent.includes("401")');await ok();
    await waitFor('document.querySelectorAll(".kept").length===50');
    await hit('#list > button');assert.equal(await count(),100);
+   const tag=async value=>{
+     await hit('#list .kept:nth-child(80) .tagNote');
+     await ev('document.querySelector("#content input").value='+JSON.stringify(value));await ok();
+     await waitFor('!modal.open');
+   };
+   for(const [w,h] of [[1280,810],[390,844]]){
+     await resize(w,h);await wait(150);
+     const y=await ev('(()=>{const b=list.children[79].querySelector(".tagNote");b.scrollIntoView({block:"center"});b.focus({preventScroll:true});return b.getBoundingClientRect().top})()');
+     const text=await ev('list.children[79].querySelector(".body").textContent');
+     await tag('散步-'+w);await wait(80);
+     assert.equal(await count(),100);
+     assert.equal(await ev('document.activeElement.closest(".kept")?.querySelector(".body").textContent'),text);
+     assert.ok(Math.abs(await ev('document.activeElement.getBoundingClientRect().top')-y)<2);
+     await hit('#list .kept:nth-child(80) .pinNote');
+     await waitFor('document.activeElement===list.firstElementChild.querySelector(".pinNote")');
+     assert.equal(await ev('list.firstElementChild.querySelector(".body").textContent'),text);
+     assert.ok(await ev('document.activeElement.getBoundingClientRect().bottom<innerHeight'));
+     await hit('.pinNote');await waitFor('document.activeElement===list.children[79]?.querySelector(".pinNote")');
+     assert.equal(await count(),100);
+   }
+   await ev('query.value="散步-390";query.oninput()');assert.equal(await count(),1);
+   await hit('.tagNote');await ev('document.querySelector("#content input").value="傍晚"');await ok();
+   await waitFor('!!document.querySelector(".savedMoved button")');assert.equal(await count(),0);
+   await hit('.savedMoved button');
+   assert.equal(await ev('document.activeElement.closest(".kept")?.querySelector(".tag").textContent'),'傍晚');
+   assert.equal(await count(),100);
+   await ev('query.value="fixture-";query.oninput()');assert.equal(await count(),50);
+   await hit('.batchToggle');await hit('.kept input');
+   assert.ok(await ev('organize.textContent.includes("切换筛选会清空选择")'));
+   await ev('query.value="fixture";query.oninput()');assert.ok(!await ev('document.querySelector(".kept input:checked")'));
+   await hit('.batchToggle');
+   console.log('OK row 80, scroll and focus after tagging, pin and unpin, filtered edit, batch reset');
    await ev('query.value="fixture-0!";query.oninput()');
    assert.equal(await count(),1);
    assert.equal(await ev('document.querySelector(".kept .body").textContent'),'fixture-0!');
