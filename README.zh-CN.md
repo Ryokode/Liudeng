@@ -1,6 +1,6 @@
 # 留灯 · Liudeng
 
-[English](README.md) · **简体中文**　 |　 [下载 v1.2.0](#下载) · [使用手册](使用说明.md) · [版本变化](CHANGELOG.md)
+[English](README.md) · **简体中文**　 |　 [下载 v1.2.1](#下载) · [使用手册](使用说明.md) · [版本变化](CHANGELOG.md)
 
 有些话，写到一半，就不想发出去了。
 
@@ -32,11 +32,11 @@
 | --- | --- | --- |
 | ![手机上的窗景和输入区](docs/images/phone.png) | ![按月查看心情记录](docs/images/calendar.png) | ![手机上的外观设置](docs/images/phone-settings.png) |
 
-手机上从底部切换页面。电脑上可以收起侧栏，多留一点地方写字。按 Enter 换行，按 Cmd/Ctrl + Enter 把这段话放进房间。
+手机上打开就能在窗景下方写字。点「只写」切换回应方式，想找点灵感时再展开「找一句开头」。电脑上可以收起侧栏，多留一点地方写字。按 Enter 换行，按 Cmd/Ctrl + Enter 把这段话放进房间。
 
-**想留下的，记得收藏。** 关闭或重新加载窗口后，未保存的文字通常会消失。你可以为今天或过去的某一天选个表情，写几个字，再回头看看这一周、这一个月。心情由你自己选，留灯不会从文字里猜。心情记录和其他收藏合计最多 2000 条。
+**想留下的，记得收藏。** 关闭或重新加载窗口后，未保存的文字通常会消失。你可以为今天或过去的某一天选个表情，写几个字，再回头看看这一周、这一个月。心情由你自己选，留灯不会从文字里猜。心情和其他收藏合计最多 2000 条，总容量上限为 1800 KB，先达到哪项就以哪项为准。
 
-**写一封未寄信。** 从一句提示开始，或在虚构情境里练习一段难开口的对话。留灯不会联系收信人。可以用单独的口令保护一份草稿，收藏备份里不包含这份草稿。
+**写一封未寄信。** 可以把说过的话写成信，再次追加时默认只选新段落。也可以在虚构情境里练习一段难开口的对话。留灯不会联系收信人。可以用单独的口令保护一份草稿，收藏备份里不包含这份草稿。
 
 <details>
 <summary>展开查看电脑端设置</summary>
@@ -47,14 +47,14 @@
 
 ## 下载
 
-[v1.2.0 测试版](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.0) · [源码 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Source-v1.2.0.zip) · [SHA-256 校验值](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/SHA256SUMS.txt)
+[v1.2.1 测试版](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.1) · [源码 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Source-v1.2.1.zip) · [SHA-256 校验值](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/SHA256SUMS.txt)
 
 | 设备 | 下载 | 安装前请留意 |
 | --- | --- | --- |
-| Android 10 及以上 | [通用 APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Android-v1.2.0.apk) | 请更新 Android System WebView。测试范围包括 Android 15 模拟器。 |
-| iPhone 和 iPad · iOS 16 及以上 | [未签名 IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-iOS-v1.2.0-no-sign.ipa) | arm64 实验版。安装前需自行签名并配置描述文件，尚未经过真机验证。 |
-| Apple 芯片 Mac · macOS 13 及以上 | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Mac-arm64.dmg) 或 [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Mac.zip) | 打开磁盘映像或解压，再打开「留灯.app」。仅做了临时签名，未经 Apple 公证。 |
-| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Windows-x64.zip) 或 [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Windows-ARM64.zip) | 完整解压后运行 Liudeng.exe，需要安装 Edge。两个启动器均未签名，待实机验证。 |
+| Android 10 及以上 | [通用 APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Android-v1.2.1.apk) | 请更新 Android System WebView。测试范围包括 Android 15 模拟器。 |
+| iPhone 和 iPad · iOS 16 及以上 | [未签名 IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-iOS-v1.2.1-no-sign.ipa) | arm64 实验版。安装前需自行签名并配置描述文件，尚未经过真机验证。 |
+| Apple 芯片 Mac · macOS 13 及以上 | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Mac-arm64.dmg) 或 [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Mac.zip) | 打开磁盘映像或解压，再打开「留灯.app」。仅做了临时签名，未经 Apple 公证。 |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Windows-x64.zip) 或 [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Windows-ARM64.zip) | 完整解压后运行 Liudeng.exe，需要安装 Edge。两个启动器均未签名，待实机验证。 |
 
 请保留系统安全防护。此次 iOS 预览版在没有 iPhoneOS SDK 的环境下交叉构建，仅用模拟宿主测试了包内界面。详见[测试记录](docs/测试记录.md)。
 

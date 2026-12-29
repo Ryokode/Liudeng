@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1 · Write first
+
+- Start writing on the first phone screen. Reply choices and prompts expand on demand. Write remains the default.
+- Choose which messages to append to a letter. The selection starts with messages you have yet to add.
+- Review possible edits to a check-in before importing. Keep the local version by default, keep both or replace a single unambiguous match.
+- See projected storage usage, distinguish an empty collection from an empty search and keep your place when editing or undoing a removal.
+- Finish pending encrypted draft writes before clearing or leaving. Restore unique items from Trash without discarding duplicate copies.
+- Keep the 16 mix levels independent of lamp brightness. Preserve Chinese filenames in Mac ZIP files.
+- Android version code 7, Mac build 8 and iOS build 3. The collection and backup formats are unchanged.
+
 ## 1.2.0 · A quieter room
 
 - Hide idle controls, show an optional clock and offer screen wake lock on supported devices.
@@ -50,6 +60,23 @@ The original offline page included the window illustration, unsent letters, manu
 ---
 
 # 版本变化
+
+## 1.2.1 · 打开就能写
+
+- 手机首页前移输入框，按需展开开头提示和回应选项。首次打开仍默认为「只写」。
+- 写成信时可以挑选段落，再次追加只默认勾选还没带入这封信的内容。
+- 导入时核对可能改写过的心情记录。默认保留本机版本，可以两条都留，一一对应时可选用备份版本。
+- 收藏前可看预计占用，区分空收藏夹和没有搜索结果。编辑、移除和撤销后保留阅读位置。
+- 处理草稿清除和保存同时发生的情况，离开页面时提交待保存的改动。从回收站批量恢复时保留有重复的副本。
+- 调节灯光不再改变混音器各轨音量。修复部分解压工具显示 Mac 应用中文名乱码的问题。
+- Android 版本代码 7，Mac 构建号 8，iOS 构建号 3。收藏和备份格式不变。
+
+## 1.2.0 · 安静的房间
+
+- 增加沉浸模式、可选时钟、夏日乡间和深夜都市窗景。猫咪动作和光照随时间变化。
+- 支持独立混合 16 路本地声音和保存一组预设，启动时保持静音。
+- 支持置顶、归档、排序、批量整理和可选回收站。备份不含回收站。
+- 收藏上限提高到 2000 条，保留原有的 1,800,000 字节限制。新增手动加密暂存、闲置锁定和备份提醒。
 
 ## 1.1.1 · 安静记录与窗边声音
 

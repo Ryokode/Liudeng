@@ -1,6 +1,6 @@
 # Liudeng · 留灯
 
-**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.2.0](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
+**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.2.1](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
 
 A quiet place to put the words you almost sent.
 
@@ -32,11 +32,11 @@ Tap **Sound** to listen. Try Summer fields or Midnight city. By default, sounds 
 | --- | --- | --- |
 | ![Writing space on a phone](docs/images/en-phone.png) | ![A month in the mood calendar](docs/images/en-calendar.png) | ![Appearance controls on a phone](docs/images/en-phone-settings.png) |
 
-On a phone, switch pages along the bottom. On a larger screen, collapse the side rail for more writing space. Press Enter for a new line and Cmd/Ctrl + Enter to add your words to the room.
+On a phone, start typing just below the window. Tap **Write** to choose a reply mode or **Find a prompt** when you want an opening line. On a larger screen, collapse the side rail for more writing space. Press Enter for a new line and Cmd/Ctrl + Enter to add your words to the room.
 
-**Write and save.** Choose **Save** for anything you want to keep. Unsaved writing normally disappears when you close or reload the window. In **Mood**, pick a face for today or an earlier day and look back over a week or a month. You choose the feeling yourself. Check-ins and other saved items share a limit of 2000.
+**Write and save.** Choose **Save** for anything you want to keep. Unsaved writing normally disappears when you close or reload the window. In **Mood**, pick a face for today or an earlier day and look back over a week or a month. You choose the feeling yourself. Check-ins and other saved items share a limit of 2,000 entries or 1,800 KB, whichever comes first.
 
-**Leave a letter unsent.** Start with a prompt or try out a difficult conversation in a fictional scene. Liudeng never contacts the recipient. You can protect one draft with a separate passphrase. Collection backups exclude that draft.
+**Leave a letter unsent.** Bring your own messages into a letter. When you add more, only new paragraphs are preselected. You can also try a difficult conversation in a fictional scene. Liudeng never contacts the recipient. You can protect one draft with a separate passphrase. Collection backups exclude that draft.
 
 <details>
 <summary>See desktop settings</summary>
@@ -47,14 +47,14 @@ On a phone, switch pages along the bottom. On a larger screen, collapse the side
 
 ## Downloads
 
-[v1.2.0 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.0) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Source-v1.2.0.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/SHA256SUMS.txt)
+[v1.2.1 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.1) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Source-v1.2.1.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/SHA256SUMS.txt)
 
 | Device | Download | Before you install |
 | --- | --- | --- |
-| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Android-v1.2.0.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
-| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-iOS-v1.2.0-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
-| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
-| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.0/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
+| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Android-v1.2.1.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
+| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-iOS-v1.2.1-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
+| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
 
 Keep system protections enabled. The iOS preview was cross-built without the iPhoneOS SDK. Only its packaged interface was tested with a simulated host. See [test coverage](docs/TESTING.md).
 

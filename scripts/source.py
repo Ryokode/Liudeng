@@ -75,7 +75,7 @@ def main():
     files=preflight()
     out=ROOT/'out'
     out.mkdir(exist_ok=True)
-    archive=out/'Liudeng-Source-v1.2.0.zip'
+    archive=out/'Liudeng-Source-v1.2.1.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for filename,content in sorted(files.items()):
             info=zipfile.ZipInfo('Liudeng/'+filename,STAMP)

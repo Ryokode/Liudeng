@@ -61,13 +61,13 @@ Private draft protects one rolling copy under a separate passphrase. Hiding the 
 
 Switching languages changes the displayed salutation on the writing page. Saving or importing the same addressed letter again keeps the original text and tags. This check uses the stored recipient length. It does not rewrite older entries.
 
-Open Saved to search, tag or continue a letter. Undo applies to the most recent removal for 30 seconds. Use Back up to export an encrypted .liudeng file and Import to review and merge entries. Drafts stay separate. Verify a restore before uninstalling or moving your files. To migrate from a retired build, export an encrypted backup there first. The new clients do not read or delete old browser data.
+Open Saved to search, tag or continue a letter. With Trash off, you can undo a single removal for 30 seconds. Look for **Undo removal** in the list or below it if you change filters. Use Back up to export an encrypted .liudeng file and Import to review and merge entries. Drafts stay separate. Verify a restore before uninstalling or moving your files. To migrate from a retired build, export an encrypted backup there first. The new clients do not read or delete old browser data.
 
 If two check-ins share a day and creation time but have different text, review them before importing. The default keeps the local version. You can keep both or, for an unambiguous pair, use the backup text and tags while keeping local pin and archive settings. Identical entries keep their current tags. Check-ins made at different times stay separate. Cancel leaves the collection unchanged.
 
 On Android, optional app lock accepts system authentication. Collection and draft passphrases remain separate. On Mac and Windows, use Lock before leaving a shared device. The screen cover alone can be dismissed by anyone.
 
-## Storage in 1.2.0
+## Storage in 1.2.1
 
 Use **Private copy** before submitting to keep the input. Unlock it there to restore, replace or clear it. Wait for the encrypted confirmation. Submission leaves the copy intact. Letter drafts and backups are separate.
 
