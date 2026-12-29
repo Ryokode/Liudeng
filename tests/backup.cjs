@@ -23,8 +23,15 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
    assert.equal(await count(),1);
    const backup=async n=>{
      await hit('#backup');await enter(pwd);await ok();
-     await check(()=>fs.readdirSync(dir).some(s=>s.endsWith('.liudeng') && !s.startsWith('saved')));
-     const source=fs.readdirSync(dir).find(s=>s.endsWith('.liudeng') && !s.startsWith('saved'));
+     // The browser can create the final path before the last bytes arrive.
+     let source;
+     await check(()=>{
+       source=fs.readdirSync(dir).find(s=>s.endsWith('.liudeng')&&!s.startsWith('saved'));
+       if(!source)return false;
+       try{return JSON.parse(fs.readFileSync(path.join(dir,source),'utf8')).format==='liudeng-1'}
+       catch{return false}
+     });
+     await waitFor('!modal.open');
      const out=path.join(dir,'saved'+n+'.liudeng');fs.renameSync(path.join(dir,source),out);
      return out;
    };
@@ -118,6 +125,7 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
      await waitFor('!!document.querySelector("#moodVersion")');
      assert.ok(await ev('content.textContent.includes("天放晴了")&&content.textContent.includes("傍晚散步 <svg>")&&!content.querySelector(".copy svg")'));
      assert.equal(await ev('moodVersion.value'),'local');
+     assert.ok(await ev('moodVersion.getBoundingClientRect().bottom<=modalActions.getBoundingClientRect().top'));
    };
    const checkins=async n=>{
      await hit('[data-page=calendar]');
@@ -125,7 +133,7 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
      assert.equal(await ev('Array.from(document.querySelectorAll(".totals b"),b=>+b.textContent).reduce((a,b)=>a+b,0)'),n);
      await hit('[data-page=keeps]');
    };
-   await edit();
+   await resize(320,568);await edit();
    const original=await ev('localStorage.getItem("liudeng.win.shelf.1")');
    await review();await ev('moodVersion.value="both";moodVersion.onchange()');await hit('#x');
    await review();await ok();await waitFor('toast.textContent==="已保留本机记录"');
@@ -140,6 +148,18 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
      await ev('window.beforeSave='+JSON.stringify(fixture(records))+';localStorage.setItem("liudeng.win.shelf.1",beforeSave)');
      await openCollection(pwd);await hit('[data-page=write]');
    };
+   const pair=[1,2].map(time=>({time,kind:'心情',text:'2026-01-10 · 安心\n本机'+time}));
+   const earlier=path.join(dir,'saved-pair.liudeng');
+   fs.writeFileSync(earlier,fixture(pair.map(r=>({...r,text:r.text.replace('本机','备份')}))));
+   await seed(pair);await hit('[data-page=keeps]');await hit('#import');await upload(earlier);await enter(pwd);await ok();
+   await waitFor('!!document.querySelector("#moodVersion")');
+   await ev('moodVersion.value="backup";moodVersion.onchange()');await hit('.reviewNav button:last-child');
+   assert.equal(await ev('moodVersion.value'),'local');
+   await ev('moodVersion.value="both";moodVersion.onchange()');
+   assert.ok(await ev('versionHelp.innerText.includes("计入心情日历")'));
+   await hit('.reviewNav button:first-child');assert.equal(await ev('moodVersion.value'),'backup');await ok();
+   await waitFor('document.querySelectorAll(".kept").length===3');
+   assert.deepEqual(await ev('Array.from(list.querySelectorAll(".body"),e=>e.textContent.slice(-3)).sort()'),['备份1','备份2','本机2']);
    const unchanged=()=>ev('letter.value==="星".repeat(9000)&&beforeSave===localStorage.getItem("liudeng.win.shelf.1")');
    const long=Array.from({length:66},(_,i)=>({kind:'未寄信',addr:0,text:'星'.repeat(8996)+String(i).padStart(4,'0'),time:1800000000000+i}));
    assert.equal(Buffer.byteLength(JSON.stringify(long)),1785499);
@@ -165,4 +185,4 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
    console.log('OK edited check-ins, cancel, keep local, replace, keep both and repeat import');
    console.log('OK two exports, local browser download, different files, incorrect password, invalid backup, confirmed merge, exact Unicode, deduplication');
  }finally{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})}
-}).catch(e=>{console.error(e.message.slice(0,420));process.exitCode=1});
+}).catch(e=>{console.error(e.stack.slice(0,650));process.exitCode=1});

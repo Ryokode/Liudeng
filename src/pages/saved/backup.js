@@ -4,7 +4,7 @@ function reviewImport(records){
  const choices=conflicts.map(()=>'local');
  const summary=el('p','',english
    ?'New: '+count+' · Already saved: '+duplicates+' · Possible edits: '+conflicts.length
-   :'新增 '+count+' 条 · 已存在 '+duplicates+' 条 · 可能是同一条的不同版本 '+conflicts.length+' 条');
+   :'新增 '+count+' 条 · 已存在 '+duplicates+' 条 · 待核对 '+conflicts.length+' 条');
  const status=el('small','muted');status.role='status';
  const confirm=button('',async()=>{
    confirm.disabled=true;
@@ -32,14 +32,27 @@ function reviewImport(records){
  const panels=[];
  if(conflicts.length){
    let index=0;
-   const versions=el('div','moodVersions'),nav=el('div','between'),position=el('strong');
+   const versions=el('div','moodVersions'),nav=el('div','between reviewNav'),position=el('strong');
+   position.setAttribute('aria-live','polite');
    const previous=button(english?'Previous':'上一条',()=>{index--;show()});
    const next=button(english?'Next':'下一条',()=>{index++;show()});
    nav.append(previous,position,next);nav.hidden=conflicts.length===1;
-   const label=el('label','libraryRow',english?'For this check-in':'这一条');
+   const label=el('label','libraryRow moodChoice',english?'Possible edit':'可能是同一条心情');
    const select=el('select');select.id='moodVersion';label.append(select);
-   select.onchange=()=>{choices[index]=select.value;update()};
+   select.onchange=()=>{choices[index]=select.value;explain();update()};
    const hint=el('small','muted');
+   hint.id='versionHelp';select.setAttribute('aria-describedby',hint.id);
+   function explain(){
+     if(!conflicts[index].replaceable){
+       hint.textContent=english?'Several versions match. Keep local entries or add this copy separately.':'同一时间已有多个版本，可以保留本机或另存备份。';
+     }else if(choices[index]==='backup'){
+       hint.textContent=english?'This replaces the check-in and tags. Pin and archive settings stay local.':'将替换这条心情的内容和标签，保留本机置顶和归档状态。';
+     }else if(choices[index]==='both'){
+       hint.textContent=english?'Both versions will count in the calendar.':'两个版本都会计入心情日历。';
+     }else{
+       hint.textContent=english?'Same date and creation time, different text. Local entries are kept unless you choose otherwise.':'日期和创建时间相同，内容不同。未改选的记录会保留本机版本。';
+     }
+   }
    const describe=r=>entryText(r)+(r.tag?'\n# '+r.tag:'');
    function show(){
      const {local,backup,replaceable}=conflicts[index];
@@ -50,12 +63,10 @@ function reviewImport(records){
        el('div','copy',describe(backup)));
      select.replaceChildren(new Option(english?'Keep local':'保留本机','local'));
      if(replaceable)select.add(new Option(english?'Use backup':'使用备份','backup'));
-     select.add(new Option(english?'Keep both':'两条都留','both'));select.value=choices[index];
-     hint.textContent=replaceable
-       ?(english?'Using the backup replaces the check-in and tags. Pin and archive settings stay local.':'使用备份会替换心情内容和标签，保留本机置顶和归档状态。')
-       :(english?'Several versions match. They cannot safely replace one another.':'同一时间有多个版本，无法确定要替换哪一条，只能保留本机或另存。');
+     const both=replaceable?(english?'Keep both':'两条都留'):(english?'Add a copy':'另存备份');
+     select.add(new Option(both,'both'));select.value=choices[index];explain();
    }
-   show();panels.push(nav,versions,label,hint);
+   show();panels.push(nav,label,hint,versions);
  }
  update();
  modal(conflicts.length?(english?'Review check-ins':'核对心情记录'):tr('合并 ')+count+tr(' 条新收藏？'),summary,...panels,status);
