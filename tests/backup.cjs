@@ -84,6 +84,15 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
      assert.ok(await ev('document.activeElement.getBoundingClientRect().bottom<innerHeight'));
      await hit('.pinNote');await waitFor('document.activeElement===list.children[79]?.querySelector(".pinNote")');
      assert.equal(await count(),100);
+     const before=await ev('(()=>{const b=list.children[79].querySelector(".deleteNote");b.scrollIntoView({block:"center"});return b.getBoundingClientRect().top})()');
+     await hit('#list .kept:nth-child(80) .deleteNote');await ok();await waitFor('!undo.hidden');
+     assert.ok(await ev('list.contains(undo)&&document.activeElement===undo'));
+     assert.ok(Math.abs(await ev('undo.getBoundingClientRect().top')-before)<2);
+     await hit('#undo');await waitFor('undo.hidden');
+     assert.equal(await ev('document.activeElement.closest(".kept")?.querySelector(".body").textContent'),text);
+     assert.ok(Math.abs(await ev('document.activeElement.getBoundingClientRect().top')-before)<2);
+     assert.ok(await ev('archiveActions.contains(undo)&&!list.querySelector(".savedUndo")'));
+     assert.equal(await count(),100);
    }
    await ev('query.value="散步-390";query.oninput()');assert.equal(await count(),1);
    await hit('.tagNote');await ev('document.querySelector("#content input").value="傍晚"');await ok();
@@ -96,12 +105,17 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
    assert.ok(await ev('organize.textContent.includes("切换筛选会清空选择")'));
    await ev('query.value="fixture";query.oninput()');assert.ok(!await ev('document.querySelector(".kept input:checked")'));
    await hit('.batchToggle');
-   console.log('OK row 80, scroll and focus after tagging, pin and unpin, filtered edit, batch reset');
+   await hit('.deleteNote');await ok();await waitFor('list.contains(undo)');
    await ev('query.value="fixture-0!";query.oninput()');
+   assert.ok(await ev('archiveActions.contains(undo)&&!undo.hidden&&!list.querySelector(".savedUndo")'));
+   await hit('#undo');await waitFor('undo.hidden');
+   assert.equal(await ev('query.value'),'fixture-0!');
+   console.log('OK row 80, scroll and focus after tagging, pin, unpin, inline undo, filtered edit and batch reset');
    assert.equal(await count(),1);
    assert.equal(await ev('document.querySelector(".kept .body").textContent'),'fixture-0!');
    await ev('retention.value="30";retention.onchange()');
    await hit('.deleteNote');await ok();await waitFor('!document.querySelector(".kept")');
+   assert.ok(await ev('undo.hidden'));
    const clean=JSON.parse(fs.readFileSync(await backup(3),'utf8'));
    const decode=x=>Buffer.from(x,'base64'),payload=decode(clean.data);
    const unpack=crypto.createDecipheriv('aes-256-gcm',crypto.pbkdf2Sync(pwd,decode(clean.salt),600000,32,'sha256'),decode(clean.iv));

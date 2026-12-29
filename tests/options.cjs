@@ -42,6 +42,9 @@ run(async({openCollection,waitFor,load,ev,wait})=>{
  await openCollection();await tap('.user button');await ok();await waitFor('document.querySelector(".user button").disabled');
  await tap('[data-page=keeps]');await tap('.deleteNote');await ok();await waitFor('!undo.hidden');
  await tap('#undo');await waitFor('!!document.querySelector(".kept")');assert.equal(await ev('document.querySelectorAll(".kept").length'),1);
+ await tap('.deleteNote');await ok();await waitFor('!undo.hidden');
+ await ev('(()=>{const now=Date.now;try{Date.now=()=>now()+31000;undo.click()}finally{Date.now=now}})()');
+ assert.ok(await ev('undo.hidden&&!list.querySelector(".kept")'));
  await tap('[data-page=write]');await tap('#draft');await pass();await ok();
  await until('draft.textContent==="已加密暂存"');
  await ev('letter.value="虚构信件🐈";letter.oninput()');await until('draft.textContent==="已加密暂存"');

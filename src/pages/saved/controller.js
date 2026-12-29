@@ -71,13 +71,21 @@ function followSavedEdit(control,selector){
  const position=[...$('list').querySelectorAll('.kept')].indexOf(old);
  return updated=>{
    if(!shelf||current!=='keeps'||version!==savedFilterVersion||!locateSaved)return;
-   const target=checked([updated])[0];
    function align(button){
      const panel=savedViewport(),bounds=panel.getBoundingClientRect();
      const y=Math.max(bounds.top+8,Math.min(top,bounds.bottom-button.offsetHeight-8));
      panel.scrollTop+=button.getBoundingClientRect().top-y;
      button.focus({preventScroll:true});
    }
+   if(!updated){
+     const list=$('list'),rows=list.querySelectorAll('.kept');
+     if(!rows.length)return false;
+     const notice=el('div','libraryRow savedMoved savedUndo');
+     notice.append(el('span','',tr('已移除，30 秒内可撤销')),$('undo'));
+     list.insertBefore(notice,rows[position]||list.querySelector(':scope > button'));
+     align($('undo'));return true;
+   }
+   const target=checked([updated])[0];
    function reveal(){
      const row=locateSaved(target);
      if(!row)return false;
@@ -99,6 +107,7 @@ function renderKeeps({preserve=false}={}){
  if(!preserve)savedFilterVersion++;
  const list=$('list'),panel=preserve&&savedViewport();
  const scroll=panel&&panel.scrollTop,limit=preserve?Math.max(50,list.querySelectorAll('.kept').length):50;
+ returnUndoToFooter();
  // Empty collections share the same import action as the normal footer.
  if(list.contains($('import')))$('archiveActions').append($('import'));
  list.replaceChildren();
@@ -178,7 +187,7 @@ function renderKeeps({preserve=false}={}){
      if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
      tools.append(button(record.pinned?(english?'Unpin':'取消置顶'):(english?'Pin':'置顶'),e=>changeSaved([record],'pin',followSavedEdit(e.currentTarget,'.pinNote')),'textBtn pinNote'),
        button(record.archived?(english?'Unarchive':'取消归档'):(english?'Archive':'归档'),e=>changeSaved([record],'archive',followSavedEdit(e.currentTarget,'.archiveNote')),'textBtn archiveNote'),
-       button(tr('移除'),()=>removeSaved([record]),'textBtn deleteNote'));
+       button(tr('移除'),e=>removeSaved([record],followSavedEdit(e.currentTarget,'.deleteNote')),'textBtn deleteNote'));
      }
      row.append(meta,el('div','body',entryText(record)),tools);list.append(row);
    }
@@ -270,21 +279,39 @@ function clearSavedFilters(){
  $('query').value=$('kindFilter').value=$('dayFilter').value='';renderKeeps();
 }
 click('clearFilters',()=>{savedView='active';clearSavedFilters()});
-let removed=null,undoTimer;
-function forgetRemoval(){
- clearTimeout(undoTimer);removed=null;$('undo').hidden=true;if($('undoMood'))$('undoMood').hidden=true;
+let removed=null,undoTimer,undoFollow=null,undoUntil=0;
+function returnUndoToFooter(){
+ undoFollow=null;
+ const notice=$('undo').closest('.savedUndo');
+ if(notice){$('archiveActions').prepend($('undo'));notice.remove()}
 }
-function offerUndo(record){
+function forgetRemoval(){
+ returnUndoToFooter();
+ clearTimeout(undoTimer);removed=null;undoUntil=0;$('undo').hidden=true;if($('undoMood'))$('undoMood').hidden=true;
+}
+function offerUndo(record,follow){
  forgetRemoval();removed=record;$('undo').hidden=false;if($('undoMood'))$('undoMood').hidden=!moodDetails(record);
+ if(follow?.(null))undoFollow=follow;
+ else toast(tr('已移除，30 秒内可撤销'));
+ undoUntil=Date.now()+30000;
  undoTimer=setTimeout(forgetRemoval,30000);
 }
+// Background timers may be suspended, including while the computer sleeps.
+function expireUndo(){if(removed&&Date.now()>=undoUntil)forgetRemoval()}
+document.addEventListener('visibilitychange',expireUndo);
+window.addEventListener('focus',expireUndo);
 click('undo',async()=>{
- const record=removed;if(!record)return;
+ expireUndo();
+ const record=removed,follow=undoFollow;if(!record)return;
  $('undo').disabled=true;
  try{
    const items=collection.read();
-   if(!items.some(x=>!x.expires&&sameContent(x,record)))await collection.save([...items,record].sort((a,b)=>b.time-a.time));
-   if(removed===record)forgetRemoval();
+   const duplicate=items.some(x=>!x.expires&&sameContent(x,record));
+   if(!duplicate)await collection.save([...items,record].sort((a,b)=>b.time-a.time));
+   if(removed===record){
+     forgetRemoval();
+     if(!duplicate)follow?.(record);
+   }
    toast(tr('已恢复收藏'));
  }catch(error){toast(collectionError(error,tr('恢复失败，请检查容量和锁定状态')))}
  finally{$('undo').disabled=false}
@@ -349,19 +376,19 @@ async function changeSaved(rows,action,follow){
      for(const item of restore)delete item.expires;
    }
    await collection.save(action==='delete'?items.filter(x=>!targets.has(x)):items);
-   if(follow)follow(targets.values().next().value);
+   if(follow&&action!=='delete')follow(targets.values().next().value);
    if(action==='restore')toast(english?'Restored: '+rows.length:'已恢复 '+rows.length+' 条收藏');
    if(action==='delete'&&!rows[0].expires&&rows.length===1){
-     offerUndo(rows[0]);toast(tr('已移除，30 秒内可撤销'));
+     offerUndo(rows[0],follow);
    }
  }catch(error){toast(collectionError(error,tr('未能更新，请重新打开收藏夹后再试')))}
 }
-function removeSaved(rows){
+function removeSaved(rows,follow){
  const trash=!rows[0].expires&&binDays;
  const undo=!rows[0].expires&&rows.length===1;
  const label=trash?(english?'Move to trash':'移入回收站'):undo?tr('移除这条'):(english?'Delete permanently':'彻底删除');
  const detail=trash?(english?'Days retained locally, excluded from backups: ':'本机加密保留天数，不随备份导出：')+binDays:
    undo?tr('只移除这一条。30 秒内可撤销最近一次移除，锁定或退出后失效，已经导出的备份不受影响。'):
    (english?'Cannot be undone. Existing backups are unchanged.':'无法撤销，已有备份不受影响。');
- confirmAction(label+' · '+rows.length,detail,label,()=>changeSaved(rows,trash?'trash':'delete'),true);
+ confirmAction(label+' · '+rows.length,detail,label,()=>changeSaved(rows,trash?'trash':'delete',undo&&!trash?follow:null),true);
 }
