@@ -14,7 +14,7 @@ archive=out/留灯-Mac.zip
 flags=()
 if [[ "$1" == "check" ]]; then
     dest=tests/build/RoomCheck.app
-    flags=(-D LD_CHECK tests/MacCheck.swift)
+    flags=(-D LD_CHECK tests/MacCheck.swift tests/CloudCheck.swift)
 elif [[ "$1" == "review" ]]; then
     dest=out/留灯测试版.app
     archive=out/留灯测试版-Mac.zip
@@ -45,7 +45,7 @@ fi
 cp out/client/mac.html "$contents/Resources/Room.html"
 grep -q 'data-host="mac"' "$contents/Resources/Room.html"
 xcrun swiftc -O -target arm64-apple-macos13 -parse-as-library -module-cache-path "$TMPDIR/LiuDengSwiftCache" \
-   mac/main.swift mac/Window.swift mac/ShelfFile.swift "$flags[@]" -o "$contents/MacOS/Liudeng"
+   mac/main.swift mac/Window.swift mac/ShelfFile.swift mac/WebDAV.swift "$flags[@]" -o "$contents/MacOS/Liudeng"
 codesign --force --sign - --entitlements mac/Privacy.entitlements --timestamp=none "$app"
 codesign --verify --strict --verbose=2 "$app"
 if [[ "$1" != "check" ]]; then

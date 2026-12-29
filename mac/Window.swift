@@ -8,6 +8,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     var web: WKWebView!
     private var page: URL!
     var shelf: ShelfFile!
+    private var cloud: WebDAVTransfer?
     private lazy var noteFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("WriteCopy"))
     private lazy var draftFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("Draft"))
     // Only fixed identifiers and small numeric options cross the appearance bridge.
@@ -73,6 +74,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         config.preferences.javaScriptCanOpenWindowsAutomatically=false
         config.mediaTypesRequiringUserActionForPlayback = .all
         config.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"ldShelf")
+        config.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"ldSync")
         let usable=NSScreen.main?.visibleFrame.size ?? NSSize(width:1300,height:920)
         let w=min(1320,max(820,usable.width-90)), h=min(850,max(550,usable.height-85))
         let rect=NSRect(x:0,y:0,width:w,height:h)
@@ -151,13 +153,36 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         if (error as NSError).code != NSURLErrorCancelled {fatalNotice(tr("无法载入留灯。","Cannot load Liudeng."))}
     }
     func webViewWebContentProcessDidTerminate(_ webView:WKWebView){
+        cloud?.cancel()
         fatalNotice(tr("窗口进程已停止。已收藏的内容仍保存在本机，未收藏的文字可能已丢失。请重新打开留灯。","The window stopped. Saved entries remain on this device. Please reopen Liudeng."))
     }
     func userContentController(_ userContentController:WKUserContentController,
         didReceive message:WKScriptMessage,replyHandler:@escaping (Any?,String?)->Void){
-        guard ready, message.webView === web, message.frameInfo.isMainFrame, message.name=="ldShelf",
+        guard ready, message.webView === web, message.frameInfo.isMainFrame,
               isOurPage(web.url), isOurPage(message.frameInfo.request.url),
-              let obj=message.body as? [String:String],let action=obj["action"],let box=obj["box"],
+              let obj=message.body as? [String:String] else {
+            replyHandler(nil,"source refused");return
+        }
+        if message.name=="ldSync" {
+            if obj.count==1,let id=obj["id"] {
+                if id==cloud?.id {cloud?.cancel()}
+                replyHandler("cancelled",nil);return
+            }
+            guard cloud==nil, let transfer=WebDAVTransfer(obj) else {replyHandler(nil,"request refused");return}
+            let config=URLSessionConfiguration.ephemeral
+            #if LD_CHECK
+            config.protocolClasses=[FixtureDAVProtocol.self]
+            #else
+            guard NSApp.isActive,!window.isMiniaturized else {replyHandler(nil,"inactive");return}
+            #endif
+            cloud=transfer
+            transfer.start(configuration:config){ [weak self] result in
+                self?.cloud=nil
+                replyHandler(result,nil)
+            }
+            return
+        }
+        guard message.name=="ldShelf",let action=obj["action"],let box=obj["box"],
               obj.count==2, box.utf8.count<=ShelfEnvelope.maximum else {
             replyHandler(nil,"source refused");return
         }
@@ -194,6 +219,9 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
             case "read":
                 guard box.isEmpty else {throw ShelfFailure.malformed}
                 replyHandler(try shelf.read(),nil)
+            case "current":
+                guard box.isEmpty else {throw ShelfFailure.malformed}
+                replyHandler(try shelf.unchanged() ? "current":"changed",nil)
             case "commit":
                 do {
                     try shelf.commit(box)
@@ -264,6 +292,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     }
     func applicationDidResignActive(_ notification:Notification){
         #if !LD_CHECK
+        cloud?.cancel()
         if ready && !isSheet {web.evaluateJavaScript("window.ldWindow?.blur();void 0")}
         #endif
     }
@@ -271,6 +300,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         if ready {web.evaluateJavaScript("window.ldWindow?.wake();void 0")}
     }
     func windowWillMiniaturize(_ notification:Notification){
+        cloud?.cancel()
         if ready {web.evaluateJavaScript("window.ldWindow?.blur();void 0")}
     }
     func windowDidDeminiaturize(_ notification:Notification){

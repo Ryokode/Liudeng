@@ -206,6 +206,7 @@ function backupCenter(){
  }else controls.append(button(tr('打开收藏夹'),()=>unlockShelf(()=>renderSettings()),'secondary'));
  const verify=button(english?'Verify backup':'验证备份',()=>backupDialog('verify'));verify.id='verifyBackup';
  controls.append(verify);card.append(controls);
+ card.append(syncRow());
  card.append(line('reminderDays',english?'Local reminder':'本机备份提醒',[0,7,30],remindDays,v=>remindDays=v),
    line('lockDelay',english?'Lock after inactivity':'闲置后锁定',[1,5,15,30,60],lockMinutes,v=>{lockMinutes=v;resetIdleLock()}));
  return card;

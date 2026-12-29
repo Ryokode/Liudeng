@@ -4,7 +4,9 @@ function to64(bytes){
 }
 function from64(s){
  if(typeof s!=='string'||s.length>2600000)throw Error('invalid');
- return Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const raw=atob(s),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return bytes;
 }
 async function backupKey(password,salt){
  const seed=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);
@@ -23,14 +25,24 @@ async function sealWithKey(records,key,salt){
 async function unseal(str,password){
  return (await readSealed(str,password)).items;
 }
-async function readSealed(str,password){
+function sealedParts(str,strict=false){
  if(str.length>2700000)throw Error('large');
  const obj=JSON.parse(str);
- if(obj.format!==format)throw Error('format');
+ if(obj.format!==format||(strict&&Object.keys(obj).length!==4))throw Error('format');
  const salt=from64(obj.salt),iv=from64(obj.iv),data=from64(obj.data);
- if(iv.length!==12||salt.length!==16||data.length>sizeMax+16)throw Error('invalid');
- const key=await backupKey(password,salt);
+ if(iv.length!==12||salt.length!==16||data.length<18||data.length>sizeMax+16)throw Error('invalid');
+ return {salt,iv,data};
+}
+async function readSealed(str,password,{strict=false,cached=null}={}){
+ const {salt,iv,data}=sealedParts(str,strict);
+ if(cached&&to64(cached.salt)!==to64(salt))throw Error('keyChanged');
+ const key=cached?cached.key:await backupKey(password,salt);
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);
- const items=checked(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(clear)));
+ const raw=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(clear));
+ const items=checked(raw);
+ // A sync may write the file back. Never drop unknown future fields,
+ // noncanonical values or trash by applying a lossy import conversion.
+ if(strict&&raw.some((row,i)=>row.expires||
+   Object.keys(row).some(key=>!Object.hasOwn(items[i],key)||items[i][key]!==row[key])))throw Error('cloudFormat');
  return {items,key,salt};
 }

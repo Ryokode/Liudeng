@@ -12,6 +12,7 @@ click('focus',()=>watch(!watching));
 let autoCover=true,coveredFocus=null;
 const veil=$('curtain');
 function conceal(){
+ pauseCloud();
  releaseScreen();
  mute();
  if(veil.open)return;
@@ -89,7 +90,7 @@ for(const [id,cls] of [['light','lampOff'],['rain','dry']]){
 }
 document.addEventListener('visibilitychange',()=>{
  document.body.classList.toggle('sleeping',document.hidden);
- if(document.hidden){flushDraft();mute();if(autoCover)conceal()}
+ if(document.hidden){pauseCloud();flushDraft();mute();if(autoCover)conceal()}
 });
 window.addEventListener('pagehide',()=>{
  yawn.reset();clearTimeout(catTimer);

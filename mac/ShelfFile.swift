@@ -43,6 +43,10 @@ final class ShelfFile {
         }
         return ""
     }
+    func unchanged() throws -> Bool {
+        guard known else {return false}
+        return try existing() == revision
+    }
     func commit(_ payload: String) throws {
         guard known else {throw ShelfFailure.conflict}
         let value = Data(payload.utf8)

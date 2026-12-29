@@ -79,7 +79,7 @@ extension RoomController {
                 let input=ProcessInfo.processInfo.environment["LD_CHECK_EXCHANGE"] ?? ""
                 let results=try await web.callAsyncJavaScript(#"""
                 const $=x=>document.querySelector(x);
-                const tap=x=>{if(!$(x)||$(x).disabled)throw Error('missing/disabled '+x);$(x).click()};
+                const tap=x=>{if(!$(x)||$(x).disabled)throw Error('missing/disabled '+x+' in '+$('#dialogTitle').textContent);$(x).click()};
                 const wait=ms=>new Promise(r=>setTimeout(r,ms));
                 async function until(test,name){
                     for(let i=0;i<120;i++){if(test())return;await wait(25)}
@@ -142,7 +142,19 @@ extension RoomController {
                    tap('#backup');enter(fixturePass);ok();
                    await until(()=>!$('#modal').open&&$('#toast').textContent.includes('备份已保存'),'re-export');
                 }
-                check(localStorage.length===0,'browser store must be unused');
+                tap('#settings');tap('#cloudSync');tap('#content [data-value=other]');
+                type('#davURL','https://dav.example.invalid/room/');type('#davAccount','fixture');
+                type('#davPassword','app-password-only');tap('#davRemember');ok();
+                await until(()=>$('#davAgain'),'new WebDAV file');
+                enter('cloud-phrase-fixture');ok();
+                await until(()=>$('#syncConfirm'),'cloud preview');
+                check($('#syncSend')?.checked&&!$('#syncReceive'),'only send additions');
+                ok();await until(()=>$('.syncOutcome'),'upload');
+                check($('.syncOutcome').textContent.includes('已回读核实'),'cloud write confirmation');ok();
+                tap('#cloudSync');await until(()=>$('.syncSummary'),'repeat sync');
+                check(!$('#syncConfirm')&&$('.syncSummary').textContent.includes('暂无'),'should not write twice');
+                ok();tap('#cloudForget');
+                check(!$('#cloudForget')&&localStorage.length===0,'browser store must be unused');
                 tap('[data-page=now]');tap('#end');ok();
                 check(ldWindow.quitState()==='empty','cleared state');
                 tap('#noWords');tap('#content button:nth-child(3)');tap('.quickGrid button');
@@ -159,13 +171,19 @@ extension RoomController {
                     try{await webkit.messageHandlers.ldShelf.postMessage(o)}catch{blocked++}
                 }
                 check(blocked===4,'bridge accepted invalid input');
-                return 'OK file load, Unicode, local snippets, drafts, curtain, lock, wrong password, unlock, export, import, consent, practice, weather, bridge';
+                return 'OK file load, Unicode, local snippets, drafts, curtain, lock, wrong password, unlock, export, import, consent, practice, weather, bridge, offline WebDAV round trip';
                 """#,arguments:["otherArchive":input],in:nil,contentWorld:.page)
                 let live=try Data(contentsOf:shelf.file)
                 let backup=try Data(contentsOf:ephemeral.appendingPathComponent("backup.liudeng"))
                 try ShelfEnvelope.validate(live)
                 try ShelfEnvelope.validate(backup)
-                if !input.isEmpty{print("LD_EXCHANGE_DATA "+backup.base64EncodedString())}
+                guard let cloud=FixtureDAVProtocol.snapshot(),cloud != live,cloud != backup else{
+                   finishTest("FAIL sync envelope separation",code:1);return
+                }
+                if !input.isEmpty{
+                    print("LD_EXCHANGE_DATA "+backup.base64EncodedString())
+                    print("LD_SYNC_FIXTURE "+cloud.base64EncodedString())
+                }
                 guard live != backup,!String(decoding:live,as:UTF8.self).contains("自测用字句") else{
                    finishTest("FAIL archive separation",code:1);return
                 }

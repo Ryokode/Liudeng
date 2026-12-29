@@ -1,0 +1,123 @@
+// The HTTP adapter is replaced with an in-memory peer. Real Web Crypto and
+// collection validation still run, including the file exchanged across devices.
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const path=require('node:path'),fs=require('node:fs'),{webcrypto:crypto}=require('node:crypto');
+const src=['models/mood','models/collection','models/sync','services/backup','services/sync'];
+const code=src.map(file=>fs.readFileSync(path.join(__dirname,'../src/'+file+'.js'),'utf8')).join('\n');
+const api=vm.runInNewContext(code+'\n({planSync,webDAVConfig,createDAVClient,davTag,seal,readSealed,backupKey})',
+ {crypto,URL,TextEncoder,TextDecoder,AbortController,Uint8Array,atob,btoa,setTimeout,clearTimeout});
+const {planSync,webDAVConfig,createDAVClient,davTag,seal,readSealed}=api;
+const day='2026-10-13',row=(text,time=1)=>({text,time,kind:'你'});
+const a=row('A'),b=row('B',2),trash={...row('hidden',3),expires:1900000000000};
+const mood={text:day+' · 安心\nFirst',kind:'心情',time:44,tag:'one'};
+const other={...mood,text:day+' · 开心\nEdit',tag:'two'};
+const note={kind:'日历补记',time:55,text:day+'\nnote'};
+const letter={kind:'未寄信',time:60,text:'给 ABC\n\n内容',addr:3};
+const pass='fixture-cloud-phrase',secret='fixture-app-password',user='test-account';
+const server='https://dav.example.invalid/dav';
+const target=webDAVConfig(server,user,secret);
+async function test(){
+ assert.equal(target.url,server+'/Liudeng-Sync.liudeng');
+ assert.equal(atob(target.auth),user+':'+secret);
+ assert.equal(webDAVConfig(server+'/我的目录/',user,secret).url,server+'/'+encodeURIComponent('我的目录')+'/Liudeng-Sync.liudeng');
+ for(const invalid of ['http://example.invalid','https://user:pass@example.invalid','https://@example.invalid',
+   server+'/../other',server+'/%2e.',server+'/bad%2fpath',server+'?token=demo',server+'#test',
+   server+'/:'+secret,server+'/%0a','https://example.invalid\\path',server+'/%252e%252e']){
+   assert.throws(()=>webDAVConfig(invalid,user,secret),/address/);
+ }
+ for(const invalid of ['',':','demo:demo','demo\nx'])assert.throws(()=>webDAVConfig(server,invalid,secret),/login/);
+ assert.throws(()=>webDAVConfig(server,user,' '),/login/);
+ for(const tag of ['','*','W/"v1"','"bad"\nBad: yes','"a","b"','"'+'a'.repeat(255)+'"'])assert.equal(davTag(tag),'');
+ assert.equal(davTag('"a1"'),'"a1"');
+ const local=[a,{...b,archived:true},mood,trash,note,letter];
+ const cloud=[row('new',17),other,{...b,pinned:true},{...letter,text:'To ABC\n\n内容',time:111},row('hidden',3)];
+ const plan=planSync(local,cloud);
+ assert.equal(plan.common,1);assert.equal(plan.skipped,1);
+ assert.equal(plan.conflicts.length,2);
+ assert.equal(plan.uploads.length,2);assert.equal(plan.downloads.length,1);
+ const safe=plan.resolve();
+ assert.equal(safe.local.length,7);assert.equal(safe.remote.length,7);
+ assert.ok(safe.local.some(x=>x.expires)&&safe.remote.every(x=>!x.expires));
+ assert.ok(safe.local.some(x=>x.archived)&&safe.remote.some(x=>x.pinned));
+ assert.equal(safe.pushed+safe.pulled,0);
+ const choices=plan.conflicts.map(c=>c.canCopy?'both':'there');
+ const both=plan.resolve({choices});
+ assert.equal(both.pulled,1);assert.equal(both.pushed,0);
+ assert.equal(both.local.filter(x=>x.kind==='心情').length,2);
+ assert.equal(both.remote.filter(x=>x.kind==='心情').length,2);
+ const stable=planSync(both.local,both.remote);
+ assert.equal(stable.downloads.length+stable.uploads.length+stable.conflicts.length,0);
+ assert.equal(plan.resolve({receive:false,send:new Set([0])}).outgoing,1);
+ assert.equal(plan.resolve({receive:new Set(),send:false}).incoming,0);
+ assert.equal(planSync([note],[{...note,text:day+'\nrevised'}]).conflicts.length,1);
+ assert.equal(planSync([mood],[other]).resolve({choices:['here']}).remote[0].text,mood.text);
+ assert.equal(planSync([mood],[other]).resolve({choices:['there']}).local[0].text,other.text);
+ assert.throws(()=>planSync([a],[{...a,tag:'x'}]).resolve({choices:['both']}),/ambiguous/);
+ assert.throws(()=>planSync([a],[trash]),/cloudFormat/);
+ const full=Array.from({length:2000},(_,i)=>row('item '+i,i));
+ assert.throws(()=>planSync(full,[a]).resolve(),/length/);
+ assert.equal(planSync(full,[a]).resolve({receive:false,send:false}).local.length,2000);
+ const large=Array.from({length:1000},(_,i)=>row('x'.repeat(900)+i,i));
+ assert.throws(()=>planSync(large,large.map(r=>({...r,text:'other'+r.text}))).resolve(),/capacity/);
+ const dense=full.map(row=>({...row,text:row.text+'z'.repeat(849)}));
+ const padded=1800000-Buffer.byteLength(JSON.stringify(dense));
+ assert.ok(padded>=0);
+ for(let i=0;i<padded;i++)dense[i%dense.length].text+='z';
+ const maximum=await seal(dense,pass);
+ assert.ok(maximum.length>2400000&&maximum.length<2700000);
+ const maxRows=(await readSealed(maximum,pass,{strict:true})).items;
+ assert.equal(maxRows.length,2000);
+ assert.equal(Buffer.byteLength(JSON.stringify(maxRows)),1800000);
+ assert.equal(planSync(dense,maxRows).common,2000);
+
+ let box='',version=0,writes=0,mode='';
+ const peer=async p=>{
+   assert.equal(p.url,target.url);assert.equal(p.auth,target.auth);
+   if(!p.match)return box?{status:200,box,tag:'"v'+version+'"'}:{status:404};
+   if(mode==='race')return {status:412};
+   assert.ok(p.box&&!p.box.includes(pass)&&!p.box.includes(secret)&&!p.box.includes('First'));
+   if(p.match!==(box?'"v'+version+'"':'*'))return {status:412};
+   writes++;version++;box=mode==='lost'?'unverified':p.box;
+   return {status:version===1?201:204};
+ };
+ const connect=(transport=peer,controller=new AbortController())=>createDAVClient(target,transport,controller.signal);
+ const mac=connect(),phone=connect(),guard=()=>{};
+ const encrypted=await seal([mood,a],pass),initial=await mac.read();
+ assert.equal(writes,0);assert.equal(initial.exists,false);
+ await mac.apply(initial,encrypted,guard);
+ assert.equal(writes,1);
+ await assert.rejects(phone.apply(initial,encrypted,guard),/remoteChanged/);
+ const state=await phone.read();
+ const opened=await readSealed(state.box,pass,{strict:true});
+ assert.equal(opened.key.extractable,false);
+ assert.equal(opened.items[0].text,mood.text);
+ await assert.rejects(readSealed(state.box,'wrong-phrase',{strict:true}));
+ await assert.rejects(readSealed(await seal([trash],pass),pass,{strict:true}),/cloudFormat/);
+ await assert.rejects(readSealed(JSON.stringify({...JSON.parse(state.box),unknown:true}),pass,{strict:true}),/format/);
+ for(const bad of ['<html>Unexpected server sign-in form</html>','{}','wrong data',JSON.stringify({...JSON.parse(state.box),iv:''})]){
+   await assert.rejects(connect(async()=>({status:200,box:bad})).read(),/cloudFormat/);
+ }
+ assert.equal((await readSealed(state.box,null,{strict:true,cached:opened})).items.length,2);
+ const merged=planSync([note],opened.items).resolve();
+ assert.equal(merged.outgoing,1);assert.equal(merged.incoming,2);
+ const second=await seal(merged.remote,pass);
+ await phone.apply(state,second,guard);
+ const fresh=await mac.read();await mac.apply(fresh,'',guard);
+ assert.equal(writes,2);
+ await assert.rejects(readSealed(fresh.box,null,{strict:true,cached:opened}),/keyChanged/);
+ await assert.rejects(mac.apply(fresh,second,()=>{throw Error('locked')}),/locked/);
+ let seen=0;
+ await assert.rejects(mac.apply(fresh,second,async()=>{if(++seen===2)throw Error('changed')}),/changed/);
+ await assert.rejects(mac.apply({...fresh,tag:''},second,guard),/readonly/);
+ mode='race';await assert.rejects(mac.apply(fresh,second,guard),/remoteChanged/);
+ assert.equal(writes,2);
+ mode='lost';await assert.rejects(mac.apply(fresh,second,guard),/writeUnknown/);
+ for(const [status,error] of [[0,'network'],[302,'redirect'],[401,'denied'],[403,'denied'],[413,'oversize'],[429,'rate'],[507,'quota']]){
+   await assert.rejects(connect(async()=>({status})).read(),new RegExp(error));
+ }
+ const controller=new AbortController();
+ const stalled=connect((p,signal)=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error()))),controller);
+ const pending=stalled.read();controller.abort();await assert.rejects(pending,/cancel/);
+ console.log('OK WebDAV file checks, encrypted round trip, selective merge, conflicts, trash, capacity, stale revisions, abort and failed verification');
+}
+test().catch(error=>{console.error(error.stack.slice(0,450));process.exitCode=1});

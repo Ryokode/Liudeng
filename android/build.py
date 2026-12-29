@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as directory:
     run(tools/'aapt2','compile','--dir','res','-o',tmp/'res.zip')
     run(tools/'aapt2','link','-o',tmp/'base.apk','-I',jar,'--manifest',manifest,
         '-A',tmp/'assets',tmp/'res.zip')
-    run('javac','-encoding','UTF-8','--release','11','-classpath',jar,'-d',tmp/'classes','RoomActivity.java')
+    run('javac','-encoding','UTF-8','--release','11','-classpath',jar,'-d',tmp/'classes','RoomActivity.java','WebDAV.java')
     run(tools/'d8','--lib',jar,'--min-api','29','--output',tmp/'dex',*sorted((tmp/'classes').rglob('*.class')))
     with zipfile.ZipFile(tmp/'base.apk','a') as apk:
         apk.write(tmp/'dex/classes.dex','classes.dex')

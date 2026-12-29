@@ -26,6 +26,11 @@ public final class RoomActivity extends Activity {
     private ValueCallback<Uri[]> picker;
     private byte[] export;
     private final ExecutorService writer=Executors.newSingleThreadExecutor();
+    private final ExecutorService cloudIO=Executors.newSingleThreadExecutor();
+    private WebDAV transfer;
+    private String transferId;
+    private volatile String replyId;
+    private volatile WebDAV.Reply cloudReply;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -136,7 +141,47 @@ public final class RoomActivity extends Activity {
         js("window.roomTheme?.()");
     }
     private String tr(String zh,String en){return prefs.getBoolean("english",false)?en:zh;}
+    private void stopCloud(){
+        if(transfer!=null)transfer.cancel();
+        transfer=null;transferId=null;replyId=null;cloudReply=null;
+    }
+    private void cloudDone(String id,WebDAV.Reply result){
+        // JavaScript receives a fixed-format nonce only. Reply text is data,
+        // never source for evaluateJavascript, even if the server is hostile.
+        cloudReply=result;replyId=id;
+        js("window.roomCloudDone?.('"+id+"')");
+    }
     public final class Controls {
+        @JavascriptInterface public void startCloud(String id,String url,String auth,String match,String box){
+            if(id==null||!id.matches("[a-f0-9]{32}"))return;
+            runOnUiThread(()->{
+                if(isDestroyed()||locked||!resumed||!PAGE.equals(web.getUrl()))return;
+                if(transfer!=null){cloudDone(id,new WebDAV.Reply(0));return;}
+                WebDAV pending=new WebDAV();
+                transfer=pending;transferId=id;
+                cloudIO.execute(()->{
+                    WebDAV.Reply response=pending.run(url,auth,match,box);
+                    runOnUiThread(()->{
+                        if(transfer!=pending)return;
+                        transfer=null;transferId=null;
+                        if(!isDestroyed()&&!locked&&resumed&&PAGE.equals(web.getUrl()))cloudDone(id,response);
+                    });
+                });
+            });
+        }
+        @JavascriptInterface public void cancelCloud(String id){
+            runOnUiThread(()->{if(id!=null&&(id.equals(transferId)||id.equals(replyId)))stopCloud();});
+        }
+        @JavascriptInterface public String takeCloud(String id){
+            if(id==null||!id.equals(replyId))return "";
+            WebDAV.Reply result=cloudReply;
+            replyId=null;cloudReply=null;
+            if(result==null)return "";
+            try{
+                return new org.json.JSONObject().put("status",result.status).put("tag",result.tag)
+                    .put("box",result.box).toString();
+            }catch(org.json.JSONException ignored){return "";}
+        }
         @JavascriptInterface public void setEnglish(boolean value){
             prefs.edit().putBoolean("english",value).apply();
             runOnUiThread(()->cover.setText(tr("留灯  ·  轻触解锁","Liudeng · Tap to unlock")));
@@ -210,7 +255,7 @@ public final class RoomActivity extends Activity {
         }
     }
     @Override protected void onPause(){
-        resumed=false;
+        resumed=false;stopCloud();
         web.setVisibility(View.INVISIBLE);cover.setVisibility(View.VISIBLE);
         if(prefs.getBoolean("lock",false))locked=true;
         js("window.roomPause?.()");
@@ -228,6 +273,7 @@ public final class RoomActivity extends Activity {
         });
     }
     @Override protected void onDestroy(){
+        stopCloud();cloudIO.shutdownNow();
         if(challenge!=null)challenge.cancel();
         if(picker!=null)picker.onReceiveValue(null);
         writer.shutdown();web.destroy();super.onDestroy();

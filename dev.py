@@ -56,6 +56,7 @@ if args.android:
 if shutil.which('node'):
     run('node', 'tests/replies.cjs')
     run('node', 'tests/architecture.cjs')
+    run('node', 'tests/sync.cjs')
 elif args.test:
     sys.exit('Install Node.js to run browser tests')
 else:
@@ -63,8 +64,9 @@ else:
 if args.test:
     # Only the shared page and a simulated host. No SDK or signing material.
     run(sys.executable, '-B', 'build.py', '--host', 'android')
+    run(sys.executable, '-B', 'build.py', '--host', 'mac')
     for suite in ['smoke', 'features', 'home', 'options', 'language', 'appearance', 'scroll',
-                  'interaction', 'practice', 'mood', 'backup', 'storage', 'windows', 'ambience', 'rest']:
+                  'interaction', 'practice', 'mood', 'backup', 'storage', 'cloud', 'windows', 'ambience', 'rest']:
         run('node', 'tests/'+suite+'.cjs')
     run('node', 'tests/long.cjs', '--check')
 print('Client resources built. See docs/BUILD.md to package Windows, Android or Mac.')

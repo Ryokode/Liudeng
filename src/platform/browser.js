@@ -10,6 +10,7 @@ function browserShelf(action,box){
     if(current.length>2700000)throw Error('oversize');
     knownBrowserArchive=current;return current;
  }
+ if(action==='current')return knownBrowserArchive!==null&&knownBrowserArchive===read()?'current':'changed';
  if(action!=='commit')throw Error('not available');
  function storeBox(){
    if(knownBrowserArchive===null||knownBrowserArchive!==read())throw Error('changed');
@@ -28,7 +29,7 @@ if(windows){
  });
  addEventListener('beforeunload',e=>{
    flushDraft();
-   if(shelfBusy||draftBusy||$('moodNote')||msg.value.trim()||letter.value.trim()||to.value.trim()||log.some(x=>x.type==='user')){
+   if(shelfBusy||draftBusy||activeCloud?.committing||$('moodNote')||msg.value.trim()||letter.value.trim()||to.value.trim()||log.some(x=>x.type==='user')){
      e.preventDefault();e.returnValue=true;
    }
  });

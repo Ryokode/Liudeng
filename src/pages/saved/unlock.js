@@ -1,6 +1,6 @@
 function closeShelf(){
  if(shelfBusy){toast(tr('正在保存，请稍后再锁上'));return}
- clearTimeout(idleTask);forgetRemoval();shelf=null;
+ clearTimeout(idleTask);forgetRemoval();forgetCloud();shelf=null;
  $('query').value='';$('kindFilter').value='';$('dayFilter').value='';
  if($('modal').open)dismiss();
  if(current!=='calendar')$('calendarBody').replaceChildren();
@@ -84,7 +84,7 @@ function checkIdleLock(){
  const remaining=idleDeadline-Date.now();
  if(remaining>0){idleTask=setTimeout(checkIdleLock,remaining);return}
  // Preserve unfinished edits and let an in-flight commit finish.
- if(shelfBusy||$('moodNote')||$('content').querySelector('textarea,input[type=text]')){
+ if(shelfBusy||$('moodNote')||(!activeCloud&&$('content').querySelector('textarea,input[type=text]'))){
    if(!veil.open)conceal();
    idleTask=setTimeout(checkIdleLock,1000);
    return;

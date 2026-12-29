@@ -11,7 +11,12 @@ function toast(msg){
  $('toast').hidden=false;$('toast').textContent=msg;clearTimeout(toastHandle);
  toastHandle=setTimeout(()=>$('toast').hidden=true,3200);
 }
-function dismiss(){for(const field of all('#content input[type=password]'))field.value='';$('modal').close();$('content').replaceChildren();$('modalActions').replaceChildren()}
+let onDismiss=null;
+function dismiss(){
+ const cleanup=onDismiss;onDismiss=null;cleanup?.();
+ for(const field of all('#content input[type=password]'))field.value='';
+ $('modal').close();$('content').replaceChildren();$('modalActions').replaceChildren();
+}
 function modal(title,...items){
  $('dialogTitle').textContent=title;
  $('content').replaceChildren(...items.map(x=>typeof x==='string'?el('p','',x):x));
