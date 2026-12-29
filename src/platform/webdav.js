@@ -29,14 +29,14 @@ async function davTransport(params,signal){
    });
  }
  const headers={Authorization:'Basic '+auth,'Cache-Control':'no-store'};
- if(match){
+ if(box){
    headers[match==='*'?'If-None-Match':'If-Match']=match;
    headers['Content-Type']='application/octet-stream';
- }
- const reply=await fetch(url,{method:match?'PUT':'GET',body:match?box:undefined,
+ }else if(match)headers['If-None-Match']=match;
+ const reply=await fetch(url,{method:box?'PUT':'GET',body:box||undefined,
    headers,signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'});
  const status=reply.status;
- if(match||status!==200){await reply.body?.cancel();return {status}}
+ if(box||status!==200){await reply.body?.cancel();return {status}}
  const reader=reply.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
  let size=0,data='';
  if(Number(reply.headers.get('Content-Length'))>davLimit){await reader.cancel();return {status:413}}

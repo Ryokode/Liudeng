@@ -22,18 +22,20 @@ final class WebDAVTransfer: NSObject, @preconcurrency URLSessionDataDelegate {
               !url.pathComponents.contains(".."), !url.pathComponents.contains("."),
               let auth = fields["auth"], auth.utf8.count <= 4096,
               let decoded = Data(base64Encoded:auth), decoded.contains(58),
-              let match = fields["match"], let box = fields["box"],
-              match.isEmpty == box.isEmpty else { return nil }
+              let match = fields["match"], let box = fields["box"] else {return nil}
         self.id = id
         var request = URLRequest(url:url, cachePolicy:.reloadIgnoringLocalCacheData, timeoutInterval:20)
         request.httpShouldHandleCookies = false
         request.setValue("Basic "+auth, forHTTPHeaderField:"Authorization")
         request.setValue("no-store", forHTTPHeaderField:"Cache-Control")
         request.setValue("identity", forHTTPHeaderField:"Accept-Encoding")
-        if !match.isEmpty {
-            guard match == "*" || (match.utf8.count <= 256 &&
-                  match.range(of:#"^"[\x21\x23-\x7e]+"\z"#, options:.regularExpression) != nil),
-                  box.utf8.count <= ShelfEnvelope.maximum else { return nil }
+        let strong = match.utf8.count <= 256 &&
+            match.range(of:#"^"[\x21\x23-\x7e]+"\z"#, options:.regularExpression) != nil
+        if box.isEmpty {
+            guard match.isEmpty || strong else {return nil}
+            if strong {request.setValue(match,forHTTPHeaderField:"If-None-Match")}
+        } else {
+            guard match == "*" || strong, box.utf8.count <= ShelfEnvelope.maximum else {return nil}
             let data = Data(box.utf8)
             do { try ShelfEnvelope.validate(data) } catch { return nil }
             request.httpMethod = "PUT"

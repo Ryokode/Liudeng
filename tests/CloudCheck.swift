@@ -26,7 +26,9 @@ final class FixtureDAVProtocol: URLProtocol, @unchecked Sendable {
         }
         let status:Int, body:Data?
         let current = "\"fixture-version\""
-        if request.httpMethod == "GET" {
+        if request.httpMethod == "GET",Self.fixture != nil,request.value(forHTTPHeaderField:"If-None-Match")==current {
+            body=nil;status=304
+        } else if request.httpMethod == "GET" {
             body = Self.fixture
             status = body == nil ? 404 : 200
         } else if request.httpMethod == "PUT" {

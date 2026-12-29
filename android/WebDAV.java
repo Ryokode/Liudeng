@@ -36,14 +36,15 @@ final class WebDAV {
     }
     static URI validate(String address,String auth,String match,String box) throws IOException {
         if(address==null||address.length()>2048||auth==null||auth.length()>4096||
-            !auth.matches("[A-Za-z0-9+/]+={0,2}")||match==null||box==null||match.isEmpty()!=box.isEmpty())
+            !auth.matches("[A-Za-z0-9+/]+={0,2}")||match==null||box==null)
+            throw new IOException();
+        boolean strong=match.matches("\"[\\x21\\x23-\\x7e]{1,254}\"");
+        if(box.isEmpty()?!(match.isEmpty()||strong):!((strong||"*".equals(match))&&validEnvelope(box)))
             throw new IOException();
         URI uri=URI.create(address);
         if(!"https".equals(uri.getScheme())||uri.getHost()==null||uri.getUserInfo()!=null||
             uri.getQuery()!=null||uri.getFragment()!=null||!uri.getPath().endsWith("/Liudeng-Sync.liudeng")||
-            uri.getPath().contains("/../")||uri.getPath().contains("/./")||uri.getPath().contains("\\")||
-            (!match.isEmpty()&&(!("*".equals(match)||match.matches("\"[\\x21\\x23-\\x7e]{1,254}\""))||
-            !validEnvelope(box))))throw new IOException();
+            uri.getPath().contains("/../")||uri.getPath().contains("/./")||uri.getPath().contains("\\"))throw new IOException();
         return uri;
     }
     void cancel(){
@@ -69,7 +70,9 @@ final class WebDAV {
             client.setRequestProperty("Authorization","Basic "+auth);
             client.setRequestProperty("Accept-Encoding","identity");
             client.setRequestProperty("Cache-Control","no-store");
-            if(!match.isEmpty()){
+            if(box.isEmpty()){
+                if(!match.isEmpty())client.setRequestProperty("If-None-Match",match);
+            }else{
                 byte[] encrypted=box.getBytes(StandardCharsets.US_ASCII);
                 client.setRequestMethod("PUT");client.setDoOutput(true);
                 client.setRequestProperty("Content-Type","application/octet-stream");
@@ -83,7 +86,7 @@ final class WebDAV {
             }
             if(stopped)return new Reply(0);
             int status=client.getResponseCode();
-            if(!match.isEmpty()||status!=200)return new Reply(status);
+            if(!box.isEmpty()||status!=200)return new Reply(status);
             if(client.getContentLengthLong()>LIMIT)return new Reply(413);
             String tag=client.getHeaderField("ETag");
             if(tag==null||tag.length()>256)tag="";

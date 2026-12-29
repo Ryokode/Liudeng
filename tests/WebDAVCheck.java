@@ -39,7 +39,11 @@ public final class WebDAVCheck extends HttpsURLConnection {
         if(getUseCaches()||getInstanceFollowRedirects()||getConnectTimeout()<=0||getReadTimeout()<=0||
            getRequestProperty("Cookie")!=null||!"no-store".equals(getRequestProperty("Cache-Control")))return 400;
         if(!("Basic "+AUTH).equals(getRequestProperty("Authorization")))return 401;
-        if("GET".equals(getRequestMethod())){reads++;return remote==null?404:200;}
+        if("GET".equals(getRequestMethod())){
+            reads++;
+            if(remote==null)return 404;
+            return getHeaderField("ETag").equals(getRequestProperty("If-None-Match"))?304:200;
+        }
         if(!"PUT".equals(getRequestMethod()))return 405;
         boolean create=remote==null;
         if(create?!"*".equals(getRequestProperty("If-None-Match")):
@@ -66,6 +70,10 @@ public final class WebDAVCheck extends HttpsURLConnection {
         check(new WebDAV().run(FILE,AUTH,"*",box).status==412);
         WebDAV.Reply first=new WebDAV().run(FILE,AUTH,"","");
         check(first.status==200&&first.box.equals(box)&&first.tag.equals("\"v1\""));
+        check(new WebDAV().run(FILE,AUTH,first.tag,"").status==304);
+        check(new WebDAV().run(FILE,AUTH,"\"v0\"","").box.equals(box));
+        check(new WebDAV().run(FILE,AUTH,"*","").status==0);
+        check(new WebDAV().run(FILE,AUTH,"W/\"v1\"","").status==0);
         check(new WebDAV().run(FILE,AUTH,first.tag,box).status==204);
         check(new WebDAV().run(FILE,AUTH,first.tag,box).status==412);
         String huge=box.substring(0,box.lastIndexOf(':')+2)+

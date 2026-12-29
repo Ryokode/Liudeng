@@ -25,6 +25,9 @@ function davTag(value){
 function createDAVClient(config,transport,signal){
  async function request(match='',box=''){
    if(signal.aborted)throw Error('cancel');
+   // An empty body always means GET. An optional strong tag on a GET
+   // validates the last completed check without downloading the file again.
+   const probe=!!match&&!box;
    const task=new AbortController(),stop=()=>task.abort();
    signal.addEventListener('abort',stop,{once:true});
    const timer=setTimeout(stop,30000);
@@ -32,21 +35,22 @@ function createDAVClient(config,transport,signal){
    try{
      result=await transport({...config,match,box},task.signal);
    }catch{
-     throw Error(signal.aborted?'cancel':match?'writeUnknown':task.signal.aborted?'timeout':'network');
+     throw Error(signal.aborted?'cancel':box?'writeUnknown':task.signal.aborted?'timeout':'network');
    }finally{
      clearTimeout(timer);signal.removeEventListener('abort',stop);
    }
    if(signal.aborted)throw Error('cancel');
-   if(task.signal.aborted)throw Error(match?'writeUnknown':'timeout');
+   if(task.signal.aborted)throw Error(box?'writeUnknown':'timeout');
    const status=Number(result?.status);
+   if(status===304&&probe)return {unchanged:true};
    if([401,403].includes(status))throw Error('denied');
    if(status>=300&&status<400)throw Error('redirect');
    if(status===412||status===428)throw Error('remoteChanged');
    if(status===413)throw Error('oversize');
-   if(status===409||status===405||(match&&status===404))throw Error('folder');
+   if(status===409||status===405||(box&&status===404))throw Error('folder');
    if(status===429)throw Error('rate');
    if(status===507)throw Error('quota');
-   if(match){
+   if(box){
      if(![200,201,204].includes(status))throw Error('writeUnknown');
      return;
    }
@@ -73,5 +77,5 @@ function createDAVClient(config,transport,signal){
      return verified;
    }catch{throw Error('writeUnknown')}
  }
- return {read:()=>request(),apply};
+ return {read:tag=>request(davTag(tag)),apply};
 }
