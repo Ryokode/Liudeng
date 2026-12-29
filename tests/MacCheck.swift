@@ -41,6 +41,9 @@ extension RoomController {
                       await wait(()=>$('#draft').textContent==='已加密暂存');
                       tap('#settings');tap('[data-theme=moss]');tap('[data-landscape=dusk]');
                       await wait(()=>document.documentElement.dataset.palette==='moss');
+                      tap('[data-pick-season=blossom]');
+                      if(!$('.seasonOptions input').checked)tap('.seasonOptions input');
+                      if($('#sound').getAttribute('aria-pressed')!=='false')throw Error('Auto-started sound');
                       await webkit.messageHandlers.ldShelf.postMessage({action:'look',box:'moss|dusk|90|full|regular|0|0|0|0'});
                       tap('#settingsBody .arrangeDesk');tap('#resetLayout');
                       tap('[data-finish="2"]');tap('[data-arrange=whale]');tap('#showPiece');
@@ -59,6 +62,7 @@ extension RoomController {
                     if(window.ldLayout!=='2,174,550,1,590,518,1,276,678,1,196,764,1,499,774,1,344,799,1'||
                        $('#scene [data-piece=whale]').getAttribute('transform')!=='translate(-6 0)')throw Error('Missing desk');
                     if(stage!=='read'||$('#message').value||$('#letter').value||$('#entries').textContent)throw Error('Unexpected restored draft');
+                    if(window.ldSeasons!=='blossom|1'||$('#scene').dataset.ambience!=='brook')throw Error('Season not restored');
                     if(document.documentElement.dataset.palette!=='moss'||$('#scene').dataset.view!=='dusk')throw Error('Missing appearance');
                     tap('#settings');
                     tap('#settingsBody .arrangeDesk');tap('#resetLayout');tap('#saveLayout');
@@ -93,6 +97,7 @@ extension RoomController {
                     await wait(()=>$('.moodNote')?.textContent==='MacMoodFixture');
                     tap('#settings');await wait(()=>$('#autoStatus').textContent.includes('上次检查'));
                     tap('#autoSync');await wait(()=>!$('#autoSync').checked);
+                    await webkit.messageHandlers.ldShelf.postMessage({action:'seasons',box:'north|0'});
                     await webkit.messageHandlers.ldShelf.postMessage({action:'look',box:'system|night|90|full|regular|0|0|0|0'});
                     return 'read';
                     """#,arguments:["stage":stage],in:nil,contentWorld:.page)
@@ -229,6 +234,9 @@ extension RoomController {
                 let badLayout=false;
                 try{await webkit.messageHandlers.ldShelf.postMessage({action:'layout',box:phrase})}catch{badLayout=true}
                 check(badLayout,'unexpected desk data');
+                let invalidSeason=false;
+                try{await webkit.messageHandlers.ldShelf.postMessage({action:'seasons',box:'summer|1junk'})}catch{invalidSeason=true}
+                check(invalidSeason,'unexpected season setting');
                 let invalidPhrases=0;
                 const invalid={action:'unlock',slot:'saved',id:crypto.randomUUID(),salt:btoa('1234567890123456'),value:''};
                 for(const input of [{slot:'api'},{service:'other'},{value:'injected'},{salt:'invalid'},{id:'bad'},{action:'list'}]){

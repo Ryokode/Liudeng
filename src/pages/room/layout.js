@@ -58,6 +58,15 @@ const layoutButton=(()=>{
      else group.remove();
    }
    copy.querySelector('.surround')?.remove();
+   for(const group of copy.querySelectorAll('.season')){
+     if(!scene.dataset.season||!group.classList.contains(scene.dataset.season))group.remove();
+     else{
+       group.style.display='inline';
+       if(appearance.dry||scene.dataset.view==='snow'||(scene.dataset.view==='night'&&!winterNight()&&scene.dataset.season==='frost'))
+         group.querySelector('.seasonAir')?.remove();
+     }
+   }
+   if(winterNight())for(const group of copy.querySelectorAll('.rain,.glassDrops'))group.remove();
    for(const item of copy.querySelectorAll('[id]'))item.id='arrange-'+item.id;
    for(const item of copy.querySelectorAll('[href],[fill],[stroke],[clip-path],[mask],[filter]')){
      for(const attr of item.attributes){

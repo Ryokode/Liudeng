@@ -102,16 +102,43 @@ body[data-motion=gentle] #scene.dry .rain{opacity:0}
 .artViewport{position:absolute;inset:0}
 body:not(.watch) .room:not(.wideCrop) .surround{display:none}
 body.watch #home,body.watch #scene{height:100dvh;min-height:0;overflow:hidden}
+/* The branch is stationary. Weather controls only moving air and precipitation. */
 .season{display:none}
-#scene:not(.dry)[data-season=blossom] .blossom,
-#scene:not(.dry)[data-season=summer] .summer,
-#scene:not(.dry)[data-season=autumn] .autumn,
-#scene:not(.dry)[data-season=frost] .frost{display:inline}
-.speck{animation:floatDown linear infinite;opacity:.8}
+#scene[data-season=blossom] .season.blossom,
+#scene[data-season=summer] .season.summer,
+#scene[data-season=autumn] .season.autumn,
+#scene[data-season=frost] .season.frost{display:inline}
+#scene[data-snow-night] .viewNight :is(.rain,.glassDrops),
+#scene[data-view=night]:not([data-snow-night]) .frost .seasonAir,
+#scene[data-view=snow] .frost .seasonAir,#scene.dry .seasonAir{display:none}
+#scene[data-snow-night] .viewNight :is(.rain,.glassDrop),
+#scene[data-view=night]:not([data-snow-night]) .frost .seasonAir *,
+#scene[data-view=snow] .frost .seasonAir *,
+#scene.dry .seasonAir *{animation:none!important}
+#scene:is([data-view=night],[data-view=city],[data-view=snow]) .canopy{opacity:.84}
+#scene:is([data-view=dawn],[data-view=summer]) .summer .seasonAir{opacity:.67}
+.speck{animation:petalFall linear infinite;opacity:.86}
+.autumn .speck{animation-name:mapleFall}
 .summer .speck{animation-name:firefly}
-@keyframes floatDown{0%{opacity:0;transform:translate(-12px,-38px)}18%,76%{opacity:.78}48%{transform:translate(19px,34px) rotate(70deg)}100%{opacity:0;transform:translate(-9px,112px) rotate(227deg)}}
-@keyframes firefly{0%,100%{opacity:0}30%,65%{opacity:.9}50%{transform:translate(25px,-24px)}90%{transform:translate(-7px,-51px)}}
-body[data-motion=gentle] .speck{animation:none}
+.frost .speck,.snowDust{animation:snowfall linear infinite}
+@keyframes petalFall{
+ 0%{opacity:0;transform:translate(-22px,-115px) rotate(-35deg)}
+ 14%{opacity:.9}
+ 31%{transform:translate(23px,-18px) rotate(72deg) scaleX(.49)}
+ 59%{transform:translate(-6px,61px) rotate(140deg) scaleX(1)}
+ 81%{opacity:.82;transform:translate(37px,143px) rotate(212deg) scaleX(.42)}
+ 100%{opacity:0;transform:translate(55px,208px) rotate(266deg)}
+}
+@keyframes mapleFall{
+ 0%{opacity:0;transform:translate(-18px,-113px) rotate(-35deg)}
+ 13%,79%{opacity:.94}
+ 33%{transform:translate(36px,-29px) rotate(35deg) scaleY(.83)}
+ 58%{transform:translate(-12px,41px) rotate(2deg) scaleY(.63)}
+ 81%{transform:translate(26px,112px) rotate(65deg)}
+ 100%{opacity:0;transform:translate(13px,193px) rotate(112deg) scaleY(.4)}
+}
+@keyframes firefly{0%,100%{opacity:0}30%,65%{opacity:.95}50%{transform:translate(25px,-24px)}90%{transform:translate(-7px,-51px)}}
+body[data-motion=gentle] .seasonAir *{animation:none!important}
 @media(min-width:821px) and (max-height:530px){
  body:not(.watch) .caption{display:none}
 }

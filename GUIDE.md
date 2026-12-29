@@ -4,7 +4,7 @@
 
 ## New in 1.2.2
 
-- Tap the sleeping cat four times to watch a yawn and paw stretch. The cat also stretches on its own with full motion and the lamp on. Turning off motion or enabling system reduced motion stops the animation.
+- Tap the cat’s back twice to watch a yawn and paw stretch. The cat also stretches on its own with full motion and the lamp on. Turning off motion or enabling system reduced motion stops the animation.
 - In **Settings → Data & backups → Cloud sync**, connect to Nutstore or an HTTPS WebDAV folder. Use a separate sync passphrase on both devices. Manual sync asks before every transfer. **Auto-sync** is off by default. If enabled, the encrypted connection stays on that device. Unlocking Saved resumes automatic sync of new entries while the app is in front. Turn it off to remove the saved connection. Drafts and trash stay local. Deletions do not propagate. See [WebDAV sync](docs/SYNC.md).
 
 - In **Settings → Data & backups → Verify backup**, select a file and enter its backup passphrase. Check the dates, entry count and space used. Open Saved first if you want a comparison with your current collection. Checking a readable file leaves the reminder date unchanged. An old file can still be readable.
@@ -24,7 +24,11 @@ Phones keep the navigation bar below the scrolling page. Wide windows put it bes
 
 In **Settings → Appearance**, choose a palette or let the device or time of day choose one. The daily schedule starts with Woodland at 06:00, After rain at 11:00, Autumn at 17:00 and Midnight at 20:00. Compatible Android 12+ devices can supply their own accent colors.
 
-**Window & motion** has a separate clock. It shows the sea from 06:00, the train from 16:00 and the rainy window from 20:00 with seasonal details. Select a fixed view to keep it all day. The room uses your local clock and month without requesting location or weather data. Adjust lamp brightness, turn off weather effects or pick a lower-motion setting. The system setting for reduced motion takes priority. Reading size, contrast, appearance and language stay on this device. Sound and reply preferences last for this window.
+**Window & motion** has a separate clock. It shows the sea from 06:00, the train from 16:00 and the rainy window from 20:00 with seasonal details. Select a fixed view to keep it all day. The room uses your local clock and month without requesting location or weather data. Adjust lamp brightness, turn off weather effects or pick a lower-motion setting. The system setting for reduced motion takes priority. Reading size, contrast, appearance and language stay on this device. Playback stays off on launch.
+
+Open **Scene → Seasons**. The default follows the northern calendar, with spring in March, summer in June, autumn in September and winter in December. Select the southern calendar to shift the seasons by six months, tap a season to keep it all year or turn the layer off. Weather effects stop the drifting particles and leave the branch in place.
+
+Turn on **Seasonal sound** to pair cherry blossoms with a brook, fireflies with cicadas, maple leaves with rustling reeds and snowy branches with snowfall. The winter night window uses snowfall unless you choose rain. Choosing a track restores view-based sound. Custom mixing takes precedence while active. Season preferences stay on this device.
 
 ## Check in
 

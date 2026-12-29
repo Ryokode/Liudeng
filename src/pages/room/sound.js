@@ -53,11 +53,12 @@ function syncSoundButtons(){
  if($('mixPlay')){
    $('mixPlay').textContent=playing?(english?'Mute':'静音'):(english?'Play':'播放');
    press($('mixPlay'),playing);
-   for(const b of all('[data-track]'))press(b,b.dataset.track===selectedSound);
+   for(const b of all('[data-track]'))press(b,!seasonSound()&&!winterNight()&&b.dataset.track===selectedSound);
    const quiet=scene.dataset.sounding==='false'&&scene.dataset.purring==='false';
    const state=!playing?(english?'Off':'未播放'):quiet?(english?'Volume at zero':'音量为零'):(english?'Playing':'播放中');
    const name=!freeMix&&bedLevel===0&&purring?(english?'Cat only':'只听小猫'):blendLabel();
-   const status=state+' · '+name;
+   const follows=!freeMix&&seasonSound()&&bedLevel>0;
+   const status=state+' · '+(follows?(english?'Season · ':'四季 · '):'')+name;
    if($('mixNow').textContent!==status)$('mixNow').textContent=status;
  }
 }
@@ -97,7 +98,7 @@ $('scene').addEventListener('animationstart',event=>{
 });
 function syncSoundscape(){
  const view=$('scene').dataset.view;
- selectedSound=sessionTracks[view]||soundPairs[view][0];
+ selectedSound=(!freeMix&&seasonSound())||sessionTracks[view]||(winterNight()?'snow':soundPairs[view][0]);
  if(volume){
    try{
      // Keep the user's play intent and levels, but retire silent looping sources.
@@ -146,6 +147,7 @@ function openMixer(){
    swatch.setAttribute('aria-hidden','true');heading.prepend(swatch);group.append(heading);
    for(const id of soundPairs[view.id]){
      const b=button(soundLabel(id),()=>{
+       if(seasonAudio){seasonAudio=false;saveSeason();syncSeasonControls()}
        sessionTracks[view.id]=id;
        if(activeView().id!==view.id)setAppearance('view',view.id);
        landscape(activeView());syncRoomSwitches();
@@ -207,7 +209,7 @@ function openMixer(){
  },'freeMix');
  if(freeMix)refreshMix();
  panel.append(status,independent,freeMix?custom:grid,master,...(freeMix?[]:[bed]),toggle,cat,
-   el('small','',freeMix?(english?'One local preset. Master volume and playback stay separate.':'本机保留一组预设，不保存总音量与播放状态。'):english?'Sound and view change together. Set ambience to zero to hear just the cat.':'声音和窗景一起切换。把窗边声音调到零，就可以只听小猫。'));
+   el('small','',freeMix?(english?'Custom levels take priority over seasonal sound.':'自由混音优先使用你调好的各轨音量。'):seasonSound()?(english?'Choose a track to switch from seasonal sound to the view.':'选择窗景声音会退出季节联动。'):english?'Sound and view change together. Set ambience to zero to hear just the cat.':'声音和窗景一起切换。把窗边声音调到零，就可以只听小猫。'));
  modal(english?'Window sounds':'窗边的声音',panel);
  bottom(button(english?'Done':'完成',dismiss,'secondary'),play);syncSoundButtons();
 }

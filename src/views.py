@@ -200,26 +200,6 @@ def glass_drops():
         result.append(f'<g transform="translate({x} {y})"><g class="glassDrop" style="animation-delay:-{i*.87:.2f}s;animation-duration:{rng.randint(8,17)}s"><path d="M0 -23V0" stroke="url(#trail)" stroke-width="1.3"/><path d="M0 -6Q5 1 0 3Q-5 2 0-6" fill="#e4f5ff" opacity=".44"/><path d="M1 0l-.6 1" stroke="white" stroke-linecap="round"/></g></g>')
     return '<g class="glassDrops">'+''.join(result)+'</g>'
 
-def seasons():
-    """Small, opt-in accents tied to the calendar in By time mode."""
-    rng=Random(736)
-    symbols={
-      'blossom':'<path d="M0 10Q-10-4-2-9L0-6L3-9Q11-2 0 10" fill="#ffc3cf"/>',
-      'summer':'<circle r="11" fill="url(#halo)"/><circle r="2.6" fill="#fff3ad"/>',
-      'autumn':'<path d="M0 8Q-10 0-3-10Q12-3 0 8" fill="#f6ac65"/><path d="M0 11L-2-6" stroke="#a3654b" stroke-width=".9"/>',
-      'frost':'<path d="M0 -7V7M-6 -4L6 4M-6 4L6 -4" stroke="#f2fbff" stroke-width="1.5" stroke-linecap="round"/>'
-    }
-    bits=[]
-    for key,shape in symbols.items():
-        bits.append(f'<g class="season {key}">')
-        for i in range(7):
-            x=rng.randrange(116,594)
-            y=rng.randrange(61,445)
-            bits.append(f'<g transform="translate({x} {y}) scale({rng.randint(6,10)/10})"><g class="speck" style="animation-duration:{rng.randrange(8,15)}s;animation-delay:-{rng.randrange(1,24)}s">{shape}</g></g>')
-        bits.append('</g>')
-    return ''.join(bits)
-
-
 def summer_fields():
     rng = Random(420)
     paddies = ''.join(f'<path d="M{318+i*9} 438 L{92+i*31} 644" stroke="#f5db74" stroke-width="3" opacity=".54"/>' for i in range(-10,28))

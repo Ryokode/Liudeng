@@ -40,6 +40,7 @@
   "pages/room/rest.js",
   "pages/room/layout.js",
   "pages/room/sound.js",
+  "pages/room/seasons.js",
   "pages/room/cycle.js",
   "pages/settings/controller.js",
   "pages/chat/online.js",

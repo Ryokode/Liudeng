@@ -115,7 +115,8 @@ function renderSettings(){
  const appearanceCard=settingsCard('palette',english?'Appearance':'外观',general,palettePicker());
  const viewPicker=landscapeTiles(false);
  const room=settingsCard('window',english?'Window & motion':'窗景与动效',viewPicker,
-   el('p','preferenceHint',english?'By time adds seasonal details and switches at 06:00, 16:00 and 20:00.':'随时间模式带有四季点缀，每天 6 点、16 点和 20 点自动换景。'),
+   el('p','preferenceHint',english?'By time switches at 06:00, 16:00 and 20:00. Tap a season to keep it.':'随时间模式在 6 点、16 点和 20 点换景。点季节可以固定。'),
+   seasonPanel(),
    setting(english?'Desk lamp':'点亮台灯',!appearance.lampOff,v=>setAppearance('lampOff',!v),'lampSwitch'),
    brightnessControl(),
    setting(english?'Weather effects':'窗外天气动效',!appearance.dry,v=>setAppearance('dry',!v),'weatherSwitch'),

@@ -27,6 +27,9 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         return tr("留灯","Liudeng")
         #endif
     }
+    private func validSeasons(_ value:String) -> Bool {
+        value.utf8.count <= 9 && value.range(of:#"^(north|south|none|blossom|summer|autumn|frost)\|[01]\z"#,options:.regularExpression) != nil
+    }
     private func validMix(_ value:String) -> Bool {
         value.utf8.count <= 67 && value.range(of:#"^((100|[0-9]{1,2}),){16}(100|[0-9]{1,2})\z"#,options:.regularExpression) != nil
     }
@@ -70,6 +73,9 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         let hasAutoProfile=manager.fileExists(atPath:autoFile.file.path)
         config.userContentController.addUserScript(WKUserScript(source:"window.ldHasAutoProfile="+(hasAutoProfile ? "true":"false"),injectionTime:.atDocumentStart,forMainFrameOnly:true))
         config.userContentController.addUserScript(WKUserScript(source:"window.ldEnglish="+(english ? "true":"false"),injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        if let seasons=UserDefaults.standard.string(forKey:"RoomSeasons1"), validSeasons(seasons){
+            config.userContentController.addUserScript(WKUserScript(source:"window.ldSeasons='\(seasons)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        }
         if let mix=UserDefaults.standard.string(forKey:"Mix1"), validMix(mix){
             config.userContentController.addUserScript(WKUserScript(source:"window.ldMix='\(mix)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
         }
@@ -209,6 +215,10 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
             case "layout":
                 guard validLayout(box) else {throw ShelfFailure.malformed}
                 UserDefaults.standard.set(box,forKey:"RoomLayout1")
+                replyHandler("saved",nil)
+            case "seasons":
+                guard validSeasons(box) else {throw ShelfFailure.malformed}
+                UserDefaults.standard.set(box,forKey:"RoomSeasons1")
                 replyHandler("saved",nil)
             case "mix":
                 guard validMix(box) else {throw ShelfFailure.malformed}

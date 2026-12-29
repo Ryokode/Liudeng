@@ -12,7 +12,7 @@ FILES = {
                     "en-night.png en-dawn.png en-snow.png en-dusk.png en-summer.png en-city.png en-settings.png "
                     "phone.png calendar.png phone-settings.png en-phone.png en-calendar.png en-phone-settings.png"),
     "scripts": "source.py",
-    "src": "modules.json en.json base.css styles/design.css styles/mood.css styles/settings.css styles/window.css index.html room.py views.py interior.py",
+    "src": "modules.json en.json base.css styles/design.css styles/mood.css styles/settings.css styles/window.css index.html room.py views.py seasons.py interior.py",
     "ios": "Room.m build.py",
     "android": "AndroidManifest.xml RoomActivity.java WebDAV.java build.py",
     "android/res/drawable": "lamp.xml",
@@ -20,7 +20,7 @@ FILES = {
     "mac": "Icon.swift Info.plist Privacy.entitlements ShelfFile.swift WebDAV.swift Passphrases.swift Window.swift build.zsh dmg.zsh main.swift",
     "win": "README.txt build.py",
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
-    "tests": ("FileCheck.swift MacCheck.swift CloudCheck.swift ios.cjs ambience.cjs android.cjs architecture.cjs appearance.cjs scroll.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
+    "tests": ("FileCheck.swift MacCheck.swift CloudCheck.swift ios.cjs ambience.cjs android.cjs architecture.cjs appearance.cjs scroll.cjs seasons.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
               "features.cjs gallery.cjs layout.cjs home.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
               "options.cjs smoke.cjs storage.cjs sync.cjs cloud.cjs davfixture.cjs autosync.cjs keychain.cjs WebDAVCheck.java windows.cjs"),
 }

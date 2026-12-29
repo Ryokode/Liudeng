@@ -102,7 +102,7 @@ run(async({call,ev,load,waitFor,resize,fit,wait,shot})=>{
  }
  await hit('#x');await load('out/Windows/Liudeng.html');
  await waitFor('voices.length===0');
- assert.deepEqual(await state(),['night','rain']);
+ assert.deepEqual(await state(),['night',await ev('scene.dataset.season==="frost"?"snow":"rain"')]);
  assert.equal(await ev('sound.ariaPressed'),'false');
  await hit('#mix');await hit('#freeMix');await resize(320,640);await fit();
  assert.equal(await ev('document.querySelectorAll(".mixCustom input").length'),16);

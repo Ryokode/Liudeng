@@ -6,19 +6,10 @@ const views=()=>([
  {id:'city',name:english?'Midnight city':'深夜都市',motion:english?'Traffic':'车流',caption:english?'A bus crosses the last pool of light.':'最后一班车驶过天桥。',alt:english?'Crescent moon over neon rooftops and a passing bus':'弯月下的霓虹街区与高架上的巴士'},
  {id:'snow',name:tr('雪夜小屋'),motion:tr('细雪'),caption:tr('雪藏起了路，灯还记得。'),alt:tr('雪山前有亮灯的小木屋，白猫蜷在台灯旁')}
 ]);
-function syncSeason(date){
- const season=['frost','blossom','summer','autumn'][Math.floor(((date.getMonth()+1)%12)/3)];
- $('scene').dataset.season=appearance.view==='auto'?season:'';
-}
 function landscape(scene){
  $('scene').dataset.view=scene.id;
  updateDaylight(new Date());
- syncSeason(new Date());syncSoundscape();
- $('caption').textContent=scene.caption;
- $('roomTitle').textContent=scene.alt;
- document.querySelector('.artViewport').setAttribute('aria-label',scene.alt);
- $('rain').querySelector('span').textContent=scene.motion;
- $('rain').title=tr('切换')+scene.motion;
+ syncSeason(new Date(),true);
  $('changeView').setAttribute('aria-label',tr('切换窗景，当前为')+scene.name);
  $('changeView').title=scene.name+tr(' · 切换窗景');fitArt();
 }
@@ -47,8 +38,8 @@ function landscapeTiles(close){
  return panel;
 }
 click('changeView',()=>{
- modal(tr('换一扇窗'),landscapeTiles(true),brightnessControl('quick-'),motionControl('quick-'),
-    el('small','',english?'By time adds seasonal details. Sea from 06:00, train from 16:00, rain from 20:00. Sound stays off until you start it.':'随时间模式带有四季点缀。早上 6 点看海，下午 4 点看列车，晚上 8 点看雨。换景不会自动播放声音。'));
+ modal(tr('换一扇窗'),landscapeTiles(true),seasonPanel(),brightnessControl('quick-'),motionControl('quick-'),
+    el('small','',english?'By time changes the view at 06:00, 16:00 and 20:00. Tap a season to keep it. Sound starts only on request.':'随时间模式在 6 点、16 点和 20 点换景。点季节可以固定。声音需手动开启。'));
  bottom(layoutButton(),button(tr('返回'),dismiss,'secondary'));
 });
 // Wake only at the next local hour. Re-evaluate after the device sleeps or the date changes.

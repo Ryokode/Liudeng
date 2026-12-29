@@ -1,7 +1,8 @@
 """Render the vector room at build time. Deterministic geometry; no remote assets."""
 import random, math
 from .interior import extension
-from .views import weather_defs, morning, winter, dusk, glass_drops, seasons, summer_fields, midnight_city
+from .views import weather_defs, morning, winter, dusk, glass_drops, summer_fields, midnight_city
+from .seasons import seasons
 rng = random.Random(1318)
 pick=rng.choice
 def draw():
