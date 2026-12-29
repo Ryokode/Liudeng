@@ -12,7 +12,7 @@ Use fictional fixtures. Keep Chinese as the first-run language, English first in
 
 遵守[分支规范](docs/WORKFLOW.md)。开发前核对维护者指定的分支，每项功能从 develop 单独切出，禁止在 main 开发。隔离验证后汇报并停止。合并前先说明改动、测试和回滚方案，等人工确认。发布需另行授权。
 
-这是独立的离线情绪支持应用。以本目录为开发根目录，先读 README.md、CHANGELOG.md 和 docs/BUILD.md。当前基线为 1.2.1 本地测试版。
+这是独立的离线情绪支持应用。以本目录为开发根目录，先读 README.md、CHANGELOG.md 和 docs/BUILD.md。当前基线为 1.2.2 本地测试版。
 
 - 在 src、android、ios、mac、win 中维护源码。out 下是生成物，从 GitHub 克隆后直接在仓库根目录工作，运行 python3 -B dev.py 构建。无需另找导出目录。
 - 用虚构数据测试，保留本地收藏与备份兼容性。短句匹配可用 node tests/replies.cjs 验证。

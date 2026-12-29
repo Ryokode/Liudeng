@@ -39,7 +39,7 @@ MARKERS = (
     rb"/(?:private/)?var/folders/[A-Za-z0-9]{2}/",
     rb"[a-zA-Z]:\\Users\\[A-Za-z0-9._-]+\\",
 )
-STAMP = (2026, 12, 27, 0, 0, 0)
+STAMP = (2026, 12, 29, 0, 0, 0)
 
 def preflight():
     files={}
@@ -77,7 +77,7 @@ def main():
     files=preflight()
     out=ROOT/'out'
     out.mkdir(exist_ok=True)
-    archive=out/'Liudeng-Source-v1.2.1.zip'
+    archive=out/'Liudeng-Source-v1.2.2.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for filename,content in sorted(files.items()):
             info=zipfile.ZipInfo('Liudeng/'+filename,STAMP)

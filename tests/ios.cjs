@@ -1,7 +1,7 @@
 // By default verify the packaged page. --page only needs the iOS HTML build.
 const run=require('./browser.cjs'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
-const ipa='out/Liudeng-iOS-v1.2.1-no-sign.ipa';
+const ipa='out/Liudeng-iOS-v1.2.2-no-sign.ipa';
 const pageOnly=process.argv.includes('--page'),page=fs.readFileSync('out/client/ios.html');
 if(!pageOnly)assert.deepEqual(page,execFileSync('unzip',['-p',ipa,'Payload/Liudeng.app/Room.html']));
 fs.mkdirSync(path.join(__dirname,'build'),{recursive:true});
