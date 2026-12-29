@@ -62,17 +62,27 @@ function fitArt(){
 }
 new ResizeObserver(fitArt).observe($('scene'));fitArt();
 const cats=['耳朵动了一下，又睡着了。','尾巴往爪子底下收了收。','它抬起头，看了你一眼。','小猫打了个哈欠，伸了伸爪子。'];
+const yawn=catYawn($('scene'));
+function canMoveCat(){
+ const flags=document.body.classList;
+ return !document.hidden&&!veil.open&&!flags.contains('reduced')&&!flags.contains('sleeping');
+}
 click('cat',()=>{
  const phrase=next(cats);
  $('caption').textContent=tr(phrase);
  const scene=$('scene');
- scene.removeAttribute('data-pet');void scene.offsetWidth;
- scene.dataset.pet=String(cats.indexOf(phrase));
+ yawn.reset();delete scene.dataset.pose;delete scene.dataset.pet;void scene.offsetWidth;
+ if(canMoveCat()){
+   scene.dataset.pet=String(cats.indexOf(phrase));
+   if(scene.dataset.pet==='3')yawn.start();
+ }
+ scheduleCat();
  if(getComputedStyle($('caption')).display==='none')toast(tr(phrase));
  $('heart').classList.remove('rise');void $('heart').offsetWidth;$('heart').classList.add('rise');
 });
 $('scene').addEventListener('animationend',event=>{
- if(['earFlick','tuck','headLift','littleYawn'].includes(event.animationName))delete $('scene').dataset.pet;
+ const scene=$('scene');
+ if(['earFlick','tuck','headLift'][scene.dataset.pet]===event.animationName)delete scene.dataset.pet;
 });
 for(const [id,cls] of [['light','lampOff'],['rain','dry']]){
  click(id,()=>{setAppearance(cls,isOn($(id)));if(current==='preferences')syncRoomSwitches()});
@@ -82,6 +92,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){flushDraft();mute();if(autoCover)conceal()}
 });
 window.addEventListener('pagehide',()=>{
+ yawn.reset();clearTimeout(catTimer);
  stopDraft({flush:true});toggleApi(false);forgetRemoval();if(rest)finishRest(false);mute();closeShelf();emptyLog();to.value='';letter.value='';$('query').value='';letterChanged();
  if($('modal').open)dismiss();
 });
@@ -141,24 +152,30 @@ let catTimer,previousPose='';
 function scheduleCat(first=!previousPose){
  clearTimeout(catTimer);
  const scene=$('scene');
- if(document.hidden||stillMedia.matches||document.body.dataset.motion!=='full'||scene.classList.contains('lampOff')||veil.open){
+ if(!canMoveCat()){
+   yawn.reset();delete scene.dataset.pet;delete scene.dataset.pose;return;
+ }
+ if(document.body.dataset.motion!=='full'||scene.classList.contains('lampOff')){
+   if(scene.dataset.pose==='stretch')yawn.reset();
    delete scene.dataset.pose;return;
  }
  catTimer=setTimeout(()=>{
-   if(!scene.dataset.pet&&!stillMedia.matches&&!document.hidden&&!veil.open&&document.body.dataset.motion==='full'&&!scene.classList.contains('lampOff')){
+   if(!scene.dataset.pet&&canMoveCat()&&document.body.dataset.motion==='full'&&!scene.classList.contains('lampOff')){
      const choices=['listen','groom','look','stretch','curl'].filter(x=>x!==previousPose);
      previousPose=first?'look':choices[Math.floor(Math.random()*choices.length)];
      scene.dataset.pose=previousPose;
+     if(previousPose==='stretch')yawn.start();
    }
    scheduleCat();
  },first?2400:25000+Math.random()*55000);
 }
-new MutationObserver(()=>scheduleCat()).observe(document.body,{attributes:true,attributeFilter:['data-motion']});
+new MutationObserver(changes=>{
+ if(changes.some(e=>e.attributeName==='data-motion'||['sleeping','reduced'].some(flag=>e.oldValue?.split(' ').includes(flag)!==document.body.classList.contains(flag))))scheduleCat();
+}).observe(document.body,{attributes:true,attributeOldValue:true,attributeFilter:['data-motion','class']});
 new MutationObserver(()=>scheduleCat()).observe($('scene'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>scheduleCat()).observe(veil,{attributes:true,attributeFilter:['open']});
 document.addEventListener('visibilitychange',()=>scheduleCat());
 $('scene').addEventListener('animationend',e=>{
- if(['washFace','look','paws','earFlick','tuck'].includes(e.animationName))delete $('scene').dataset.pose;
+ if(['washFace','look','earFlick','tuck'].includes(e.animationName))delete $('scene').dataset.pose;
 });
-$('cat').addEventListener('click',()=>{delete $('scene').dataset.pose;scheduleCat()});
 scheduleCat(true);

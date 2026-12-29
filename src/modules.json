@@ -26,6 +26,7 @@
   "pages/saved/backup.js",
   "pages/mood/calendar.js",
   "pages/mood/editor.js",
+  "pages/room/yawn.js",
   "pages/room/window.js",
   "pages/room/rest.js",
   "pages/room/sound.js",

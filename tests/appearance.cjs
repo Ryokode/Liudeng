@@ -49,8 +49,37 @@ run(async({ev,call,load,wait,resize,fit})=>{
    })()`),'window crop '+w);
  }
  await tap('#cat');assert.ok(await ev('!!scene.dataset.pet'));
+ // Sample the actual SVG timeline without sleeping through it or relying on
+ // screenshot timing. A fourth tap must drive more than the mouth.
+ const yawn=await ev(`(()=>{
+   const q=s=>scene.querySelector(s),attr=(s,k='transform')=>q(s).getAttribute(k);
+   const original=window.requestAnimationFrame,rest=q('.catBody').innerHTML;
+   let tick;
+   try{
+     window.requestAnimationFrame=f=>{tick=f;return 9888};
+     cat.click();cat.click();cat.click();
+     const t=performance.now(),pose=ms=>{
+       tick(t+ms);
+       return [Number(attr('.yawn','opacity')),q('#yawnShape').getBBox().height,
+         attr('.yawnHead'),attr('.closedEyes','d'),attr('.leftPaw'),attr('.rightPaw')];
+     };
+     const inhale=pose(600),open=pose(1870),settle=pose(3200);
+     tick(t+4050);
+     return [inhale[0]===0,open[0]===1&&open[1]>26,settle[0]===0,
+       open.slice(2).every((v,i)=>v!==inhale[2+i]),open[4]!==open[5],
+       !scene.dataset.pet&&rest===q('.catBody').innerHTML&&!attr('#yawnShape','d')];
+   }finally{window.requestAnimationFrame=original}
+ })()`);
+ assert.ok(yawn.every(Boolean),'yawn phases '+yawn);
+ await ev('for(let i=0;i<4;i++)cat.click()');await wait(160);
+ assert.ok(await ev('scene.dataset.pet==="3"&&scene.querySelector(".yawnHead").hasAttribute("transform")'));
+ await tap('#cat');
+ assert.ok(await ev('scene.dataset.pet==="0"&&!scene.querySelector(".yawnHead").hasAttribute("transform")'));
+ await ev('for(let i=0;i<3;i++)cat.click()');await wait(150);
  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await wait(180);
- assert.ok(await ev('document.body.classList.contains("reduced")'));
+ assert.ok(await ev('document.body.classList.contains("reduced")&&!scene.dataset.pet&&!scene.querySelector(".yawnHead").hasAttribute("transform")'));
+ await ev('for(let i=0;i<4;i++)cat.click()');await wait(100);
+ assert.ok(await ev('!scene.dataset.pet&&!scene.querySelector("#yawnShape").hasAttribute("d")'));
  await tap('#settings');assert.ok(await ev('document.querySelector("#motionOptions [aria-pressed=true]").disabled'));
  await tap('[data-page=now]');await tap('#light');await tap('#rain');
  await resize(1366,850);await tap('#collapse');

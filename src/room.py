@@ -49,6 +49,9 @@ def draw():
 <linearGradient id="paperFold" gradientTransform="matrix(.88 0 .2 1 0 0)"><stop stop-color="#fff0d5"/><stop offset=".39" stop-color="#eedbc4"/><stop offset=".49" stop-color="#c7ad9a"/><stop offset=".56" stop-color="#e5d0bb"/><stop offset="1" stop-color="#f5e6d1"/></linearGradient>
 <linearGradient id="tailFur" x2="0" y2="1"><stop stop-color="#d6d3ec"/><stop offset=".65" stop-color="#eae7f6"/><stop offset="1" stop-color="#b9b7d6"/></linearGradient>
 <linearGradient id="catFur" x2=".12" y2="1"><stop stop-color="#f3f5ff"/><stop offset=".45" stop-color="#e2ddf5"/><stop offset="1" stop-color="#abaaca"/></linearGradient>
+<linearGradient id="yawnShade" x2="0" y2="1"><stop stop-color="#462f49"/><stop offset=".72" stop-color="#80465e"/><stop offset="1" stop-color="#bd717e"/></linearGradient>
+<linearGradient id="tonguePink" x2=".15" y2="1"><stop stop-color="#f9b0ad"/><stop offset="1" stop-color="#d67283"/></linearGradient>
+<clipPath id="yawnClip"><path id="yawnShape"/></clipPath>
 <linearGradient id="roomFabric" x2="1" y2=".1"><stop stop-color="#233357"/><stop offset=".4" stop-color="#4e6193"/><stop offset=".52" stop-color="#293e64"/><stop offset="1" stop-color="#132646"/></linearGradient>
 <linearGradient id="steam" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
 <path id="leaf" d="M0 0Q22 8 8 41Q-14 31 0 0" fill="#1b3b55"/><clipPath id="window"><path d="M0 0H720V631H0Z"/></clipPath>
@@ -134,30 +137,50 @@ def foreground():
 <g class="catBody" transform="translate(332 533)">
 <ellipse cx="160" cy="151" rx="151" ry="16" fill="#151b37" opacity=".48"/>
 <ellipse cx="140" cy="150" rx="111" ry="8" fill="#151b37" opacity=".33"/>
-<g class="sleepcat">
+<g class="pawShade" fill="#201c37" opacity="0"><ellipse cx="25" cy="155" rx="24" ry="5"/><ellipse cx="85" cy="157" rx="24" ry="5"/></g>
+<g class="catChest"><g class="sleepcat">
 <path d="M69 93C78 62 90 45 116 30C145 7 185 5 217 17C251 29 277 53 286 85C298 115 281 139 254 147C226 156 186 150 148 147L66 141Z" fill="url(#catFur)"/>
 <path d="M132 24Q151 32 155 55Q167 41 162 15Q146 17 132 24M183 13Q204 30 199 52Q219 38 215 18Q199 13 183 13M233 26Q246 40 242 55Q255 46 257 43Q246 32 233 26Z" fill="#aaa9ce" opacity=".73"/>
 <path d="M235 65C262 77 274 98 265 114C257 128 234 134 210 130" fill="none" stroke="#aaa9c9" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
-</g>
-<g class="catTail">
+</g></g>
+<g class="tailBase"><g class="catTail">
 <path d="M269 70C283 82 289 116 260 127C226 139 178 125 143 127C119 127 96 134 94 145C92 157 114 158 134 157C176 155 224 172 267 153C305 136 303 92 276 69Z" fill="url(#tailFur)"/>
 <path d="M279 103C270 150 185 123 143 127Q110 128 98 139" fill="none" stroke="#a19fbe" stroke-width="2.2" stroke-linecap="round"/>
 <path d="M227 133q8 8 7 19q9-7 9-21M251 130q10 5 12 15q5-8 3-21" fill="#aaa9ce" opacity=".74"/>
+</g></g>
+<g class="catForelegs" opacity="0">
+<path d="M14 143Q29 116 54 111L104 98Q120 106 104 141L87 151Q66 145 44 150Z" fill="#adaccd"/>
+<path d="M19 143Q39 110 87 119L74 143Q50 138 39 148Z" fill="#c5c2dd"/>
+<path d="M32 123Q56 141 107 132L104 120Z" fill="#79779d" opacity=".3"/>
 </g>
-<g class="catHead">
-<path d="M13 86C8 67 8 45 13 30C25 34 36 44 45 54C54 51 66 49 76 51Q105 52 124 65C139 78 147 96 143 113C137 137 112 149 79 150C49 153 22 145 12 130C3 118 5 101 13 86Z" fill="url(#catFur)"/>
-<path d="M17 44Q15 58 20 74L35 59Q26 49 17 44Z" fill="#e9aeb1"/>
-<g class="catEar"><path d="M72 56Q93 28 110 20Q123 39 125 68Q100 59 72 56Z" fill="#e9e8f7"/><path d="M90 51L108 33Q116 45 115 57Z" fill="#e9aeb1"/></g>
+<g class="catHead"><g class="yawnHead">
+<path class="catChin" d="M13 86C8 67 8 45 13 30C25 34 36 44 45 54C54 51 66 49 76 51Q105 52 124 65C139 78 147 96 143 113C137 137 112 149 79 150C49 153 22 145 12 130C3 118 5 101 13 86Z" fill="url(#catFur)"/>
+<path class="leftEar" d="M17 44Q15 58 20 74L35 59Q26 49 17 44Z" fill="#e9aeb1"/>
+<g class="rightEar"><g class="catEar"><path d="M72 56Q93 28 110 20Q123 39 125 68Q100 59 72 56Z" fill="#e9e8f7"/><path d="M90 51L108 33Q116 45 115 57Z" fill="#e9aeb1"/></g></g>
 <path d="M46 54l7 17 3-18M62 52l5 17 6-18" fill="#aaa9ce" opacity=".8"/>
-<g fill="none" stroke-linecap="round" stroke="#433c53" stroke-width="3.1"><path class="closedEyes" d="M28 100q9 7 18-1M83 99q10 7 19-3"/><path d="M61 109l6 1-3 3Z" fill="#bf757c" stroke="#bf757c" stroke-width="2"/><path d="M64 114q-4 7-10 4m10-4q4 7 10 4" stroke-width="1.8"/></g>
-<g stroke="#f6e3e5" stroke-width="1.5" stroke-linecap="round" opacity=".85"><path d="M37 111L-4 105m40 12-38 5M94 110l40-7m-40 13 40 6"/></g>
-<ellipse class="yawn" cx="64" cy="120" rx="7" ry="8" fill="#aa697b"/>
+<g class="catFace" fill="none" stroke-linecap="round" stroke="#433c53">
+<path class="closedEyes" d="M28 100q9 7 18-1M83 99q10 7 19-3" stroke-width="3.1"/>
+<path class="whiskers" d="M37 111L-4 105m40 12-38 5M94 110l40-7m-40 13 40 6" stroke="#f6e3e5" stroke-width="1.5" opacity=".85"/>
+<g class="muzzle" transform="translate(64 114)">
+<path d="M-3 -5l6 1-3 3Z" fill="#bf757c" stroke="#bf757c" stroke-width="2"/>
+<g class="yawn" opacity="0">
+<use href="#yawnShape" fill="url(#yawnShade)" stroke="#52364c" stroke-width="1.8" stroke-linejoin="round"/>
+<g clip-path="url(#yawnClip)" stroke="none">
+<path class="teeth" d="M-12 2Q-11 7 -9 8Q-7 7 -7 3M12 2Q11 7 9 8Q7 7 7 3" fill="#fff4e6"/>
+<g class="tongue"><path d="M-11 11Q-11 -2 -2 0Q0 1 2 0Q11 -2 11 11L11 22H-11Z" fill="url(#tonguePink)"/>
+<path d="M0 1Q-1 3 0 6" stroke="#bd6479" stroke-width="1.3"/></g>
+</g></g>
+<path class="lip" d="M0 0q-4 7-10 4M0 0q4 7 10 4" stroke-width="1.8"/>
+</g></g>
 <g class="curious" fill="#433c53"><ellipse cx="37" cy="98" rx="5" ry="6"/><ellipse cx="92" cy="96" rx="5" ry="6"/><circle cx="39" cy="96" r="1.8" fill="#fff"/><circle cx="94" cy="94" r="1.8" fill="#fff"/></g>
-</g>
+</g></g>
 <g class="paws" fill="url(#catFur)" stroke="#b5b1ce" stroke-width="1.6">
+<g class="leftPaw">
 <path d="M17 139Q20 130 34 131Q49 131 53 141Q56 151 45 153H27Q13 152 17 139Z"/>
+<path class="leftToes" d="M29 145q-2 3-1 6m10-6q-2 4-1 7" fill="none" stroke-linecap="round" opacity=".75"/></g>
+<g class="rightPaw">
 <path d="M72 140Q75 130 91 131Q105 132 109 143Q112 153 100 154H82Q69 152 72 140Z"/>
-<g fill="none" stroke-linecap="round" opacity=".75"><path d="M29 145q-2 3-1 6m10-6q-2 4-1 7m47-7q-2 4-1 7m11-7q-2 4-1 7"/></g>
+<path class="rightToes" d="M84 145q-2 4-1 7m11-7q-2 4-1 7" fill="none" stroke-linecap="round" opacity=".75"/></g>
 </g>
 </g>
 <g transform="translate(96 738) rotate(-6)">
