@@ -22,7 +22,7 @@ Run `node tests/android.cjs` after building the Windows client resource and rele
 
 `python3 -B dev.py --isolated --test` also builds the Android HTML for `node tests/home.cjs`. This test runs with emulated touch and a simulated host, without an SDK or signing files. For the equivalent iOS page check after `python3 -B dev.py`, run `python3 -B build.py --host ios` and `node tests/ios.cjs --page`. Omit `--page` to verify the packaged resource against the IPA as well.
 
-To regenerate the 16 empty-state images, run `python3 -B dev.py`, `python3 -B build.py --host android` and `node tests/gallery.cjs`. The phone captures use a simulated host. Review tests/build/gallery/ before copying the PNG files to docs/images/.
+To regenerate the 20 empty-state images, run `python3 -B dev.py`, `python3 -B build.py --host android` and `node tests/gallery.cjs`. The phone captures use a simulated host. Review tests/build/gallery/ before copying the PNG files to docs/images/.
 
 Use `zsh mac/build.zsh review` for a normal interactive window with a separate sandbox. Open `out/留灯测试版.app`. Its settings, saved entries and drafts stay separate from the release app. The review ZIP is for local testing only. The `check` build runs automated fixtures and exits. The build script checks the signature again after extracting each Mac ZIP.
 

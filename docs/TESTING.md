@@ -6,8 +6,10 @@ Run commands from the [build guide](BUILD.md) using synthetic text and isolated 
 
 ## Version 1.2.2
 
+- In a separate loopback HTTPS test, the production Java adapter made ten requests to a disposable TLS server. The test verified conditional creation, read-back, a 304 response, conflicting writes, authentication failure and redirect refusal. Web Crypto read back all three synthetic records. The fixture used process-local trust. No provider credentials or public WebDAV accounts were involved.
+
 - Run `node tests/keychain.cjs` after building the Mac and Android pages. The synthetic bridge checks five opt-in slots, a rejected prompt, cancelled and late responses, salt mismatch, manual entry, deletion and separation from auto-sync. Mac check builds use memory fixtures and native key derivation. The real system authentication prompt and login Keychain remain manual checks.
-- Check that another window's disconnect prevents an authenticated read and that a corrupt or oversized local profile can be cleared without changing the collection. Check an old remote copy after exclusions disappear from both sides.
+- Another window's disconnect prevented an authenticated read. A corrupt or oversized local profile could be cleared without changing the collection. The sync planner held a returning old entry for review after it disappeared from both sides.
 - The published 1.2.1 Windows page created an encrypted collection, independent draft and backup with fictional data. Version 1.2.2 preserved pins, archives, tags, check-ins and addressed letters. A repeat import left the local copy unchanged. Version 1.2.1 restored the new export, which excluded drafts.
 
 - `tests/autosync.cjs` covers default-off setup, cancelled consent, first sync with an empty collection, encrypted restoration on unlock, foreground checks, coalesced saves, conflicts, offline and conditional reads, stale credentials, missing files, cancellation and failed profile writes or removals. `tests/sync.cjs` uses a controlled clock for backoff and checks that profile tampering and the wrong local key fail closed.
