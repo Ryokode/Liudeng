@@ -61,6 +61,8 @@ elif args.test:
 else:
     print('Node.js not found. Skipping optional reply tests.')
 if args.test:
-    for suite in ['smoke', 'features', 'options', 'language', 'appearance', 'scroll', 'mood', 'backup', 'storage', 'windows', 'ambience']:
+    # Only the shared page and a simulated host. No SDK or signing material.
+    run(sys.executable, '-B', 'build.py', '--host', 'android')
+    for suite in ['smoke', 'features', 'home', 'options', 'language', 'appearance', 'scroll', 'mood', 'backup', 'storage', 'windows', 'ambience']:
         run('node', 'tests/'+suite+'.cjs')
 print('Client resources built. See docs/BUILD.md to package Windows, Android or Mac.')

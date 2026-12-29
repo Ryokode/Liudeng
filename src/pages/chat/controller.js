@@ -15,8 +15,8 @@ function promptMode(m,byHand=false){
  }
  mode=m;
  for(const e of all('[data-mode]'))press(e,e.dataset.mode===m);
- const [title,placeholder,options]=modes[m];
- $('message').placeholder=tr(placeholder);
+ const [title,,options]=modes[m];
+ updatePlaceholder();
  $('promptTitle').textContent=tr(title);$('promptLine').textContent=tr(next(options));
 
  $('noWords').textContent=m==='story'?tr('收藏这一段'):tr('今天不想打字 →');
@@ -26,9 +26,12 @@ function promptMode(m,byHand=false){
 all('[data-mode]').forEach(e=>e.onclick=()=>promptMode(e.dataset.mode,true));
 click('refresh',()=>promptMode(mode));
 function updateChat(){
- $('empty').hidden=log.length>0;
- $('extras').hidden=!log.length;
- $('now').classList.toggle('hasText',log.length>0);
+ const hasText=log.length>0;
+ $('empty').hidden=hasText;
+ $('extras').hidden=!hasText;
+ if($('now').classList.contains('hasText')!==hasText){
+   $('now').classList.toggle('hasText',hasText);arrangeHome();
+ }
  $('turnLetter').disabled=$('handoff').disabled=!log.some(x=>x.type==='user');
 }
 function labelOf(type){
@@ -51,6 +54,7 @@ function append(type,text){
  if(type==="user"&&apiEnabled)addApiButton(entry);
  row.append(entry.bubble,meta);
  $('entries').append(row);followBottom=true;updateChat();bottomOfLog();
+ queueComposerLayout();
 }
 function adjust(entry){
  const options=[
@@ -105,8 +109,6 @@ function submit(){
    if(result)append(result.type,result.text);
  }
  msg.focus({preventScroll:true});bottomOfLog();
- if(innerWidth<=820 && $('compose').getBoundingClientRect().bottom>innerHeight)
-    $('compose').scrollIntoView({block:'end',behavior:'instant'});
 }
 click('say',submit);
 click('noWords',()=>{

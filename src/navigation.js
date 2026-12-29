@@ -41,7 +41,10 @@ function page(id){
  panel.scrollTop=0;
  routes.get(id)();
  if(matchMedia('(max-width:820px)').matches){$('home').scrollTop=0;window.scrollTo(0,0)}
- if(current==='now')requestAnimationFrame(fitArt);
+ if(current==='now'){
+   requestAnimationFrame(fitArt);
+   if(log.length||onlineChat)queueComposerLayout();
+ }
 }
 function updateRail(){
  const collapsed=appearance.compact;

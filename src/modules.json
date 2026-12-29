@@ -16,6 +16,7 @@
   "services/appearance.js",
   "navigation.js",
   "pages/chat/controller.js",
+  "pages/chat/home.js",
   "pages/letters/controller.js",
   "pages/chat/companionship.js",
   "pages/letters/practice.js",

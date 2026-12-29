@@ -19,15 +19,11 @@ function setting(title,checked,change,id=''){
 function replySwitch(v){
  if(onlineChat){
    onlineChat=null;chatService.disconnect();press($('online'),false);
-   $('say').firstChild.nodeValue=tr('放在这里 ');
-   $('infoText').textContent=tr('仅手动暂存或收藏才会保存');
-   $('sendHelp').textContent=handheld?tr('回车换行'):(windows?'Ctrl':'⌘')+tr(' ↵ 放下 · 回车换行');
  }
  showReplies=v;
  if(!v){state=conversationState();state.style=chosenStyle}
  press($('onlyWrite'),!v);press($('shortWords'),v);
- $('ioNote').textContent=v?tr('本地短句 · ')+styleNames()[state.style||'auto']:tr('仅写下文字 · 不自动回应');
- msg.oninput();
+ syncComposer();
 }
 click('onlyWrite',()=>replySwitch(false));click('shortWords',()=>replySwitch(true));
 function sizes(){

@@ -89,21 +89,26 @@
     </div>
     <div id="compose" class="compose">
      <div class="between ioStrip">
-      <div class="ioModes" role="group" aria-label="写下文字后">
+      <button class="textBtn" id="replyPicker" type="button" aria-expanded="false" aria-controls="replyModes" hidden><span>只写</span><i data-i="right"></i></button>
+      <div class="ioModes" id="replyModes" role="group" aria-label="写下文字后">
        <button type="button" id="onlyWrite" aria-pressed="true">只写</button>
        <button type="button" id="shortWords" aria-pressed="false">短句</button>
        <button type="button" id="online" aria-pressed="false">联网模型</button>
       </div>
       <span id="ioNote" role="status">仅写下文字 · 不自动回应</span>
      </div>
-     <textarea rows="2" maxlength="1600" id="message" aria-describedby="sendHelp ioNote" placeholder="我刚刚突然想到…" aria-label="写下想说的话"></textarea>
+     <textarea rows="2" maxlength="1600" id="message" aria-describedby="sendHelp ioNote infoText" placeholder="我刚刚突然想到…" aria-label="写下想说的话"></textarea>
      <div class="between">
       <span class="kbd" id="sendHelp">⌘ ↵ 放下 · 回车换行</span>
       <button type="button" class="textBtn" id="noteDraft">加密暂存</button>
-      <button id="say" class="primary" disabled title="先写几个字">放在这里 <i data-i="send"></i></button>
+      <button id="say" class="primary" disabled aria-describedby="ioNote infoText" title="先写几个字">放在这里 <i data-i="send"></i></button>
      </div>
     </div>
     <div class="foot"><i data-i="lock"></i><span id="infoText">仅手动暂存或收藏才会保存</span></div>
+    <div id="readMore" class="between" hidden>
+     <button class="textBtn" id="findLine" type="button" aria-expanded="false" aria-controls="starters"><span>找一句开头</span><i data-i="arrow"></i></button>
+    </div>
+    <div id="starters" hidden></div>
    </section>
    <section id="write" hidden class="page">
     <p class="eyebrow">没有收件地址</p>

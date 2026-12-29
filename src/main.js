@@ -5,3 +5,4 @@ refreshClock();
 renderHomeFaces();
 updateRail();
 promptMode('share');
+arrangeHome();

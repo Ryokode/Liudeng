@@ -52,17 +52,8 @@ function languageButton(){
      }
    }
    for(const ask of all('.askApi'))ask.textContent=tr('问 API');
-   if(onlineChat){
-     $('say').firstChild.nodeValue=tr('联网发送 ');
-     $('ioNote').textContent=tr('联网 · ')+onlineChat.model;
-     $('infoText').textContent=tr('发送至 ')+onlineChat.host+tr(' · 最近 6 轮');
-   }else{
-     $('say').firstChild.nodeValue=tr('放在这里 ');
-     $('ioNote').textContent=showReplies?tr('本地短句 · ')+styleNames()[chosenStyle]:tr('仅写下文字 · 不自动回应');
-     $('infoText').textContent=tr(apiEnabled?'放在这里仍离线 · 问 API 需单独确认':'仅手动暂存或收藏才会保存');
-   }
-   $('sendHelp').textContent=handheld||onlineChat?tr('回车换行'):(windows?'Ctrl':'⌘')+tr(' ↵ 放下 · 回车换行');
-   msg.oninput();if(current==='keeps')renderKeeps();
+   showStarters(!$('starters').hidden);syncComposer();
+   if(current==='keeps')renderKeeps();
    renderSettings();renderHomeFaces();refreshClock();updateRail();
    if(current==='preferences')$('language').focus({preventScroll:true});
  },'secondary');

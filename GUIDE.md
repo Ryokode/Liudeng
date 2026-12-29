@@ -24,6 +24,8 @@ Each check-in is a saved item. The 2000-item limit, passphrase, backups, removal
 
 ## Write or chat
 
+On a phone, start writing just below the window or greeting. Tap **Write** above the input to choose how the app responds. Open **Find a prompt** for the four writing themes, a new opening line or the no-typing options. **Watch the view** and **Check in** are available without opening the prompts.
+
 - Each window starts in **Write**. Your words appear without a reply. Use **Save** to keep a note before closing. **Watch the view** leaves the text in the input box untouched. Select **Local** to turn on prewritten replies. Enter starts a line. Cmd/Ctrl + Enter submits it. On phones, use the submit button.
 - Choose **Online** for continuous external replies. Enter a trusted HTTPS base URL or full Chat Completions endpoint, model ID and short-lived key. Check the destination before enabling. Each submission sends your new text with up to six completed online exchanges. Selecting Write or Local, clearing the conversation, changing configuration or closing the page ends the session.
 - For one message, enable **Ask API** in Settings. Use the action next to your message, provide a full endpoint and review the preview. The one-time request excludes other messages.

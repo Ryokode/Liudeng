@@ -1,9 +1,9 @@
-// Exercise the packaged page with a simulated share sheet in a disposable profile.
+// By default verify the packaged page. --page only needs the iOS HTML build.
 const run=require('./browser.cjs'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const ipa='out/Liudeng-iOS-v1.2.0-no-sign.ipa';
-const page=execFileSync('unzip',['-p',ipa,'Payload/Liudeng.app/Room.html']);
-assert.deepEqual(page,fs.readFileSync('out/client/ios.html'));
+const pageOnly=process.argv.includes('--page'),page=fs.readFileSync('out/client/ios.html');
+if(!pageOnly)assert.deepEqual(page,execFileSync('unzip',['-p',ipa,'Payload/Liudeng.app/Room.html']));
 fs.mkdirSync(path.join(__dirname,'build'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'build/ios.html'),page);
 run(async({load,ev,call,openCollection,resize,fit,waitFor,shot,wait,checkPausedDraft})=>{
@@ -19,6 +19,8 @@ run(async({load,ev,call,openCollection,resize,fit,waitFor,shot,wait,checkPausedD
    for(const name of ['write','keeps','calendar','preferences','now']){await tap('[data-page='+name+']');await fit()}
  }
  await wait(400);await shot('build/ios-preview',1);
+ assert.ok(await ev('replyPicker.offsetWidth&&replyModes.hidden&&starters.hidden&&say.getBoundingClientRect().bottom<=home.getBoundingClientRect().bottom'));
+ await tap('#findLine');assert.ok(await ev('noWords.offsetWidth&&quietView.offsetWidth'));await tap('#findLine');
  await tap('#settings');await tap('#language');await load('tests/build/ios.html');
  assert.equal(await ev('document.documentElement.lang'),'en');
  await tap('#settings');await tap('#language');await tap('[data-page=now]');
@@ -33,5 +35,5 @@ run(async({load,ev,call,openCollection,resize,fit,waitFor,shot,wait,checkPausedD
  await ev(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(box)}],"test.liudeng"));document.querySelector("#content input[type=file]").files=dt.files})()`);
  await pass();await ok();await waitFor('dialogTitle.textContent.includes("合并")');await ok();
  await waitFor('document.querySelector(".kept .body")?.textContent==="虚构海湾便签"');
- console.log('OK iOS packaged UI, language, layouts, shield callback and encrypted backup to Windows');
+ console.log('OK iOS '+(pageOnly?'shared page':'packaged UI')+', language, layouts, shield callback and encrypted backup to Windows');
 }).catch(e=>{console.error(e.message);process.exitCode=1});

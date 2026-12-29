@@ -19,6 +19,8 @@ Build products go to out/. Android dev builds use app.liudeng.room.dev and a sep
 
 Run `node tests/android.cjs` after building the Windows client resource and release APK, or `node tests/android.cjs --dev` for the development APK. This needs unzip. The browser suite includes appearance, scrolling and mood tests. Test Mac storage using `mac/build.zsh check`, `zsh tests/restart.zsh` and `zsh tests/exchange.zsh` after `python3 -B dev.py`.
 
+`python3 -B dev.py --isolated --test` also builds the Android HTML for `node tests/home.cjs`. This test runs with emulated touch and a simulated host, without an SDK or signing files. For the equivalent iOS page check after `python3 -B dev.py`, run `python3 -B build.py --host ios` and `node tests/ios.cjs --page`. Omit `--page` to verify the packaged resource against the IPA as well.
+
 To regenerate the 16 empty-state images, run `python3 -B dev.py`, `python3 -B build.py --host android` and `node tests/gallery.cjs`. The phone captures use a simulated host. Review tests/build/gallery/ before copying the PNG files to docs/images/.
 
 Android and Mac embed their own resources. The Windows ZIP contains Liudeng.exe and its verified local UI resource, kept at the original path for existing Edge profiles. Extract the entire folder. Start the app with Liudeng.exe. No standalone web package is produced.
@@ -89,6 +91,10 @@ node tests/long.cjs --check
 node tests/interaction.cjs
 node tests/practice.cjs
 node tests/features.cjs
+python3 -B build.py --host android
+node tests/home.cjs
+python3 -B build.py --host ios
+node tests/ios.cjs --page
 node tests/options.cjs
 node tests/backup.cjs
 node tests/windows.cjs
