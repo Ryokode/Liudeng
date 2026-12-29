@@ -4,8 +4,9 @@
 2. Build from a fresh checkout. Run the [test suite](TESTING.md), including language persistence, mock API isolation, backup compatibility and upgrade checks.
 3. Verify signing identity, package names, version codes and file hashes. Keep a verified rollback copy. Publish only the APK, unsigned iOS preview IPA, Mac ZIP and DMG, two Windows ZIPs, source archive and SHA256SUMS.txt. Publish binaries only as release assets.
 4. Check anonymous downloads and compare SHA-256 digests. Document outstanding device tests and signing limitations. Do not advise users to bypass OS protections.
+5. Check Keychain save, cancellation, retrieval and removal with synthetic passphrases on a disposable Mac account. Recheck after an update. Keep manual entry available and document any missing real-device checks.
 
-The development build includes opt-in [WebDAV sync](SYNC.md). Before claiming support for a particular provider, check authentication, conditional writes, redirects, ETag availability and cancellation against an authorized test account with synthetic entries. Verify local-only deletion behavior and keep old backups readable.
+Version 1.2.2 includes opt-in [WebDAV sync](SYNC.md). Before claiming support for a particular provider, check authentication, conditional writes, redirects, ETag availability and cancellation against an authorized test account with synthetic entries. Verify local-only deletion behavior and keep old backups readable.
 
 ---
 
@@ -23,6 +24,8 @@ The development build includes opt-in [WebDAV sync](SYNC.md). Before claiming su
 - [ ] 记录回退方式。保留前一版本和升级前的加密备份，用至少两台测试设备完成恢复验证。
 
 ## 发布前补测
+
+- [ ] 在专用 Mac 测试账号中用虚构口令验证钥匙串保存、取消、调用、单项移除和更新后的访问。手动输入应始终可用，记录尚未完成的实机检查。
 
 - [ ] 在各端用受控的虚构接口复核跨域预检、取消、超时、密钥处理与网络范围，验证默认离线行为。不要把真实密钥提交到仓库。
 - [ ] 核验独立草稿的解锁、暂停、清除与异常退出，以及旧版收藏和备份的迁移。

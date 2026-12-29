@@ -1,6 +1,6 @@
 # Liudeng · 留灯
 
-**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.2.1](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
+**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.2.2](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
 
 A quiet place to put the words you almost sent.
 
@@ -52,20 +52,22 @@ On a phone, start typing just below the window. Tap **Write** to choose a reply 
 
 ## Downloads
 
-[v1.2.1 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.1) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Source-v1.2.1.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/SHA256SUMS.txt)
+[v1.2.2 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.2) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Source-v1.2.2.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/SHA256SUMS.txt)
 
 | Device | Download | Before you install |
 | --- | --- | --- |
-| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Android-v1.2.1.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
-| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-iOS-v1.2.1-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
-| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
-| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
+| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Android-v1.2.2.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
+| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-iOS-v1.2.2-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
+| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
 
 Keep system protections enabled. The iOS preview was cross-built without the iPhoneOS SDK. Only its packaged interface was tested with a simulated host. See [test coverage](docs/TESTING.md).
 
 ## What stays on your device
 
-The **local development build** adds optional [encrypted WebDAV sync](docs/SYNC.md) for Saved and moods. Choose your provider and review the first transfer. Auto-sync is off by default. If enabled, it resumes after you unlock Saved. The v1.2.1 downloads above predate this feature.
+With [encrypted WebDAV sync](docs/SYNC.md), you can share Saved entries, moods and calendar notes across devices using a folder you control. Review the first transfer. **Auto-sync is off by default.** Enabling it saves an encrypted connection on this device and resumes foreground sync when you unlock Saved. Drafts and Trash stay local.
+
+On Mac you can opt in to Keychain separately for Saved, each draft, backups and sync. Each request requires system authentication. Keep an independent copy of your passphrases.
 
 **Back up before updating or moving devices.** Saved collections are encrypted with your passphrase and sync only if you opt in. Export an encrypted backup and verify that it restores before removing the original. Lost passphrases cannot be recovered. Esc covers the screen for a moment of privacy. Use **Lock** to protect the collection.
 

@@ -1,6 +1,6 @@
 # 留灯 · Liudeng
 
-[English](README.md) · **简体中文**　 |　 [下载 v1.2.1](#下载) · [使用手册](使用说明.md) · [版本变化](CHANGELOG.md)
+[English](README.md) · **简体中文**　 |　 [下载 v1.2.2](#下载) · [使用手册](使用说明.md) · [版本变化](CHANGELOG.md)
 
 有些话，写到一半，就不想发出去了。
 
@@ -52,20 +52,22 @@
 
 ## 下载
 
-[v1.2.1 测试版](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.1) · [源码 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Source-v1.2.1.zip) · [SHA-256 校验值](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/SHA256SUMS.txt)
+[v1.2.2 测试版](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.2) · [源码 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Source-v1.2.2.zip) · [SHA-256 校验值](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/SHA256SUMS.txt)
 
 | 设备 | 下载 | 安装前请留意 |
 | --- | --- | --- |
-| Android 10 及以上 | [通用 APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Android-v1.2.1.apk) | 请更新 Android System WebView。测试范围包括 Android 15 模拟器。 |
-| iPhone 和 iPad · iOS 16 及以上 | [未签名 IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-iOS-v1.2.1-no-sign.ipa) | arm64 实验版。安装前需自行签名并配置描述文件，尚未经过真机验证。 |
-| Apple 芯片 Mac · macOS 13 及以上 | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Mac-arm64.dmg) 或 [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Mac.zip) | 打开磁盘映像或解压，再打开「留灯.app」。仅做了临时签名，未经 Apple 公证。 |
-| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Windows-x64.zip) 或 [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.1/Liudeng-Windows-ARM64.zip) | 完整解压后运行 Liudeng.exe，需要安装 Edge。两个启动器均未签名，待实机验证。 |
+| Android 10 及以上 | [通用 APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Android-v1.2.2.apk) | 请更新 Android System WebView。测试范围包括 Android 15 模拟器。 |
+| iPhone 和 iPad · iOS 16 及以上 | [未签名 IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-iOS-v1.2.2-no-sign.ipa) | arm64 实验版。安装前需自行签名并配置描述文件，尚未经过真机验证。 |
+| Apple 芯片 Mac · macOS 13 及以上 | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Mac-arm64.dmg) 或 [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Mac.zip) | 打开磁盘映像或解压，再打开「留灯.app」。仅做了临时签名，未经 Apple 公证。 |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Windows-x64.zip) 或 [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Windows-ARM64.zip) | 完整解压后运行 Liudeng.exe，需要安装 Edge。两个启动器均未签名，待实机验证。 |
 
 请保留系统安全防护。此次 iOS 预览版在没有 iPhoneOS SDK 的环境下交叉构建，仅用模拟宿主测试了包内界面。详见[测试记录](docs/测试记录.md)。
 
 ## 写下的内容存在哪里
 
-**本地开发版**新增可选的 [WebDAV 加密云同步](docs/SYNC.md#webdav-云同步)。可以连接自己的网盘，首次由你核对收藏与心情。自动同步默认关闭，开启后解锁收藏夹就会恢复。上面的 v1.2.1 下载包还没有这项功能。
+通过 [WebDAV 加密云同步](docs/SYNC.md#webdav-云同步)，可以用自己的网盘在设备间同步收藏、心情和日历补记。首次传输前请逐项核对。**自动同步默认关闭。** 开启后在本机加密保存连接，解锁收藏夹后在前台恢复同步。草稿与回收站留在本机。
+
+Mac 版可分别为收藏夹、两类草稿、备份和云同步选择使用本机钥匙串。每次操作都需要系统验证，请另外保管一份口令。
 
 **升级或换设备前，先备份。** 收藏用口令加密，保存在当前设备上，默认不自动同步。导出加密备份，确认可以恢复后再处理旧副本。口令遗失无法找回。Esc 只能暂时遮住画面，任何人都能揭开。要保护已打开的收藏，请点「锁上」。
 

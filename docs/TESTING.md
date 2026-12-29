@@ -4,7 +4,11 @@
 
 Run commands from the [build guide](BUILD.md) using synthetic text and isolated profiles.
 
-## Local preview checks
+## Version 1.2.2
+
+- Run `node tests/keychain.cjs` after building the Mac and Android pages. The synthetic bridge checks five opt-in slots, a rejected prompt, cancelled and late responses, salt mismatch, manual entry, deletion and separation from auto-sync. Mac check builds use memory fixtures and native key derivation. The real system authentication prompt and login Keychain remain manual checks.
+- Check that another window's disconnect prevents an authenticated read and that a corrupt or oversized local profile can be cleared without changing the collection. Check an old remote copy after exclusions disappear from both sides.
+- The published 1.2.1 Windows page created an encrypted collection, independent draft and backup with fictional data. Version 1.2.2 preserved pins, archives, tags, check-ins and addressed letters. A repeat import left the local copy unchanged. Version 1.2.1 restored the new export, which excluded drafts.
 
 - `tests/autosync.cjs` covers default-off setup, cancelled consent, first sync with an empty collection, encrypted restoration on unlock, foreground checks, coalesced saves, conflicts, offline and conditional reads, stale credentials, missing files, cancellation and failed profile writes or removals. `tests/sync.cjs` uses a controlled clock for backoff and checks that profile tampering and the wrong local key fail closed.
 - The Mac check verifies the isolated profile file across two processes. On restart, it checks the locked state, unlocks Saved, reads the test server and uploads a new check-in. A disposable Android 15 ARM64 emulator ran the development APK with a test-only in-process WebDAV peer. It exercised activation, lock and unlock, activity pause and resume, a delayed write, a periodic check and disconnection. External networking was disabled.

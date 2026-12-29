@@ -2,7 +2,7 @@
 
 [简体中文](#webdav-云同步)
 
-This feature is in the local development build. The v1.2.1 download predates it. The built-in client connects to a WebDAV folder chosen by the user. Liudeng runs no account service or relay.
+Since 1.2.2, Liudeng can connect directly to a WebDAV folder you choose. Liudeng runs no account service or relay. The Nutstore preset supplies a folder address. The tests used simulated providers and fictional data.
 
 ## Connect two devices
 
@@ -14,6 +14,8 @@ This feature is in the local development build. The v1.2.1 download predates it.
 
 **Keep connected until Saved locks** keeps the folder, login credential and a non-exportable encryption key in memory for this unlock session. A new connection still requires a tap. Disconnect, lock Saved or close the app to forget the connection. Revoking an app password is a separate action in the provider account.
 
+On Mac, **Save this passphrase to Keychain** remembers one sync passphrase for a matching file after successful verification or creation. Using it requires system authentication. Saving a new one replaces the old one. The WebDAV app password is separate. Removing a Keychain entry leaves auto-sync enabled if you set it up.
+
 ## Optional auto-sync
 
 **Auto-sync is off by default on each device.** Open **Settings → Data & backups → Auto-sync**. Read the local storage notice and choose **Continue setup**. Unlock Saved, connect to the folder and enter the sync passphrase. If you are connected already, re-enter the sync passphrase. Review the first transfer, then choose **Sync & enable** or **Enable auto-sync**. With no entries on either side, **Create empty file & enable** starts a new encrypted file for later saves. Cancelling the preview leaves the switch off. Set up each device independently.
@@ -22,6 +24,7 @@ This feature is in the local development build. The v1.2.1 download predates it.
 - Only new entries sync automatically. New imports can also upload. Earlier exclusions, ambiguous creation times and conflicting versions wait for review under **Cloud sync**. The client never resolves a conflict, propagates a deletion or recreates a missing file automatically. Previously seen entries present on only one side are left for review.
 - Locking, leaving the app or covering the window pauses transfers. Unlocking Saved restores the connection. A temporary network failure retries after 30 seconds, two minutes and five minutes. Check the status under the switch if a server refuses access, the key or file changes unexpectedly, storage is full, or a write cannot be verified. Auto-sync needs a strong ETag. Without one you can still receive entries manually.
 - The local collection key protects a separate encrypted profile with the server address, account, app password, sealed sync key, salt and a list of creation times. Anyone able to unlock Saved on this device can use this connection. The profile and passphrases are excluded from the sync file and collection exports.
+- Up to 4,000 distinct creation times help flag old entries for review. The current two copies take priority, followed by the most recent timestamps. A restored entry that aged out of this list can appear new. Turn off auto-sync before restoring an old backup if you want to review every entry.
 - To stop, turn off **Auto-sync** or choose **Disconnect**. This removes the saved connection on that device and keeps both collections. A request already sent may complete. If removal fails, retry before quitting. Revoke the app password at the provider to invalidate it on other devices as well.
 
 ## How changes are handled
@@ -50,7 +53,7 @@ The server must implement conditional writes correctly. These protections depend
 
 ## WebDAV 云同步
 
-这是本地开发版提供的功能。已发布的 v1.2.1 尚未包含。留灯直接连接用户选择的网盘，不提供中转服务器，也不要求注册留灯账号。
+从 1.2.2 起，留灯直接连接用户选择的网盘，不提供中转服务器，也不要求注册留灯账号。坚果云预设提供文件夹地址，测试使用模拟网盘和虚构数据。
 
 ### 在两台设备之间同步
 
@@ -59,6 +62,8 @@ The server must implement conditional writes correctly. These protections depend
 3. 点「连接并读取」，核对文件路径。首次使用时设置至少 10 个字符的同步口令，建议与网盘应用密码和本机收藏口令分开。请妥善保管，遗失后无法找回。
 4. 点「预览同步」。展开「逐条选择」能单独勾选要接收或上传的新增记录。核对不同版本，确认后才写入。
 5. 第二台设备选同一文件夹，输入同一同步口令。两边本机收藏口令可以不同。默认手动同步，第二台设备有新增时，在第一台再同步一次。
+
+Mac 可勾选「将输入的口令存入本机钥匙串」。验证或创建成功后可保存一个与同步文件匹配的口令，调用时需要系统验证。再次保存会替换旧口令。网盘应用密码是单独的凭据。移除钥匙串口令后，已开启的自动同步仍会运行。
 
 勾选「本次解锁期间记住连接」后，文件夹地址、登录凭据和不可导出的加密密钥暂存在本次会话内存。点「断开连接」、锁定收藏或退出应用都会清除连接。如需撤销应用密码，请在网盘账户里操作。
 
@@ -70,6 +75,7 @@ The server must implement conditional writes correctly. These protections depend
 - 只自动收发新增记录，新导入的内容也可能上传。未勾选的旧记录、创建时间有歧义的记录和不同版本会留在「云同步」里核对。不会自动覆盖、传播删除或重建消失的同步文件。之前见过、现在仅一端保留的记录也需手动核对。
 - 锁定收藏、遮挡或离开应用时暂停，重新解锁收藏夹后恢复。临时网络错误会间隔 30 秒、2 分钟、5 分钟重试。登录失败、密钥或文件异常、容量不足或无法核实写入时，可看开关下方的提示。自动同步需要强 ETag，缺少时仍可手动接收。
 - 留灯用本机收藏密钥单独加密保存网盘地址、账号、应用密码、封装后的同步密钥、盐值和用于比对的创建时间。能解锁这台设备收藏夹的人也能使用该连接。连接信息和口令不进入云端文件或收藏备份。
+- 本机最多保留 4,000 个不同的创建时间，用来识别需要核对的旧记录。优先保留两端当前记录，其余位置保留较新的时间。很早以前移除的记录在恢复后可能被当作新增。如果希望逐条核对，恢复旧备份前请先关闭自动同步。
 - 关闭开关或点「断开连接」会清除这台设备保存的连接，保留两端数据。已发出的请求可能完成。若提示清除失败，请在退出前重试。需要让其他设备的同一应用密码失效时，请到网盘撤销。
 
 ### 核对记录

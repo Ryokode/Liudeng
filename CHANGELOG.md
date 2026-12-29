@@ -1,16 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.2.2 · Encrypted sync and Mac Keychain
 
 - Offer per-device auto-sync, off by default. Show the local encryption notice and first preview before enabling. Sync additions in the foreground after unlocking Saved. Keep exclusions, conflicts and deletions for review. Turning off removes the saved connection.
 - Animate the sleeping cat's yawn with a head lift, squint, moving jaw and tongue, staggered paws and a soft return. Interrupt on touch, cover or reduced motion.
 - Add manual encrypted WebDAV sync with a Nutstore preset, selectable additions, per-entry conflict choices, conditional writes and read-back verification. Drafts, trash and deletion actions stay local.
-
+- On Mac, choose which passphrases to store in Keychain. Authenticate for each save, use or removal. Keep manual entry available.
+- Check for a disconnected profile before reusing a login. Allow clearing an oversized local profile. Remember recent exclusions when an old cloud copy reappears.
 - Verify a backup on this device without importing it. With Saved open, compare the entries with the open collection.
 - Add a note to a calendar day. Keep the original entries and mood counts intact.
 - Browse exact tags from the calendar or Saved, with counts and a searchable list.
 - Focus on an unsent letter and return to the same selection. Use the eye button to cover the text.
 - Keep the existing collection and backup formats. Earlier clients show a calendar note as an ordinary item with the date in the text.
+- Android version code 8, Mac build 9 and iOS build 4.
 
 ## 1.2.1 · Write first
 
@@ -73,17 +75,19 @@ The original offline page included the window illustration, unsent letters, manu
 
 # 版本变化
 
-## 尚未发布
+## 1.2.2 · 加密云同步与 Mac 钥匙串
 
 - 重做窗边小猫的哈欠。抬头、眯眼、张嘴、卷舌和伸爪依次发生，收尾后回到睡姿。再次点按、遮挡或减少动态效果会中断动作。
 - 增加手动加密云同步，支持坚果云预设和自定义 WebDAV。可以逐条选新增记录、核对版本冲突，写入前检查版本，写入后回读。草稿、回收站和删除操作保留在本机。
 - 自动同步按设备选择，默认关闭。启用前说明本机加密保存方式，首次核对确认后生效。解锁收藏夹后在前台同步新增记录，跳过的内容、版本差异和删除留待手动核对。关闭开关会清除本机连接。
-
+- Mac 版支持将五类口令分别存入本机钥匙串。保存、使用或移除时需要系统验证，也可手动输入。
+- 复用连接前核对是否已断开。允许清除过大的本机连接文件。旧云端副本重新出现时，保留近期跳过记录的核对标记。
 - 在设置里单独验证备份。解锁收藏夹后，还能核对所选文件和当前收藏是否一致。
 - 给选中的日期补一句，原文和心情统计都保留。
 - 点标签回看相关收藏，也可以在当前筛选范围内搜索标签，查看每个标签对应的条数。
 - 在信纸上进入专注模式，退出时保留原来的选区。眼睛按钮仍能临时遮住文字。
 - 收藏和备份格式不变。旧客户端会把日历补记当作普通收藏，正文首行保留所选日期。
+- Android 版本代码 8，Mac 构建号 9，iOS 构建号 4。
 
 ## 1.2.1 · 打开就能写
 

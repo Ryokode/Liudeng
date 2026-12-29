@@ -2,9 +2,7 @@
 
 [简体中文](使用说明.md)
 
-## In the development build
-
-The v1.2.1 download predates these changes.
+## New in 1.2.2
 
 - Tap the sleeping cat four times to watch a yawn and paw stretch. The cat also stretches on its own with full motion and the lamp on. Turning off motion or enabling system reduced motion stops the animation.
 - In **Settings → Data & backups → Cloud sync**, connect to Nutstore or an HTTPS WebDAV folder. Use a separate sync passphrase on both devices. Manual sync asks before every transfer. **Auto-sync** is off by default. If enabled, the encrypted connection stays on that device. Unlocking Saved resumes automatic sync of new entries while the app is in front. Turn it off to remove the saved connection. Drafts and trash stay local. Deletions do not propagate. See [WebDAV sync](docs/SYNC.md).
@@ -79,7 +77,15 @@ If two check-ins share a day and creation time but have different text, review t
 
 On Android, optional app lock accepts system authentication. Collection and draft passphrases remain separate. On Mac and Windows, use Lock before leaving a shared device. The screen cover alone can be dismissed by anyone.
 
-## Storage in 1.2.1
+## Mac Keychain
+
+In a passphrase dialog, select **Save this passphrase to Keychain** and complete the operation. Confirm the system prompt. Next time choose **Unlock with Keychain** and authenticate. You can always enter the passphrase yourself. Keep your own copy, especially before moving to a different Mac.
+
+Saved, the Write copy, the letter draft, backups and cloud sync each have a separate entry. Saving replaces the previous passphrase of that kind. A backup or sync file must match the one you saved. Keep older backup passphrases separately. The WebDAV app password and online model keys are excluded.
+
+Go to **Settings → Privacy & backups → Manage Keychain passphrases** to remove one entry. Your encrypted files stay in place. To remove a saved WebDAV connection, turn off **Auto-sync** separately.
+
+## Storage in 1.2.2
 
 Use **Private copy** before submitting to keep the input. Unlock it there to restore, replace or clear it. Wait for the encrypted confirmation. Submission leaves the copy intact. Letter drafts and backups are separate.
 

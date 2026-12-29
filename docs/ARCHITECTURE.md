@@ -13,6 +13,7 @@ Liudeng adapts three ideas from Kazumi's [core registration](https://github.com/
 | Data | src/models/mood.js, src/models/collection.js, src/repositories/collection.js | Validate, copy, merge and publish successful writes |
 | Services | src/services/ | Allowlisted appearance values, backup encryption and chat sessions |
 | Hosts | src/platform/ | Detect the shell and adapt storage and lifecycle events |
+| Mac Keychain | src/platform/passphrases.js, mac/Passphrases.swift | Scope per-purpose requests to the bundled page, authenticate each action and return a file-specific key |
 | Cloud sync | src/models/sync.js, src/services/sync.js, src/platform/webdav.js | Plan changes, enforce file preconditions and route requests through a native or CORS transport |
 | Auto-sync | src/pages/saved/autosync.js, src/services/autoqueue.js, src/services/autoprofile.js | Consent, foreground scheduling, cancellation and a separate encrypted local profile |
 
@@ -29,6 +30,7 @@ A mood uses an ordinary collection entry with a date in its first line. Its time
 ## Paths to preserve
 
 - The cat's idle stretch and fourth tap share one SVG timeline in src/pages/room/yawn.js. Its frame callback only runs during the gesture. The room scheduler owns idle poses and cancellation.
+- Keychain access requires an explicit choice. The Mac bridge validates the main frame, purpose and salt. Item identity includes the bundle ID and purpose. The native host uses LocalAuthentication and the file-based Keychain. CommonCrypto derives the same key as the Web Crypto path. The check build replaces both authentication and storage with in-memory fixtures.
 - Sync reuses the collection envelope with a separate key. The preview selects additions and resolves paired edits. The client checks the collection revision and remote snapshot before a conditional PUT, then verifies the file before committing local changes. The Mac and Android bridges accept a single filename and encrypted writes only. See [the service contract](SYNC.md).
 - An authenticated `liudeng-auto-1` profile is the device opt-in. The collection key encrypts the profile and wraps the sync key in distinct AES-GCM contexts. Store no raw key or passphrase. Creation times from both sides only veto additions. They never select a replacement. Read the file unconditionally after unlock or a local edit. A foreground check may reuse the last strong ETag only while the local revision is unchanged. Stop transfers and drop live keys at lock.
 
@@ -38,6 +40,8 @@ A mood uses an ordinary collection entry with a date in its first line. Its time
 Run `python3 -B dev.py` for a rebuild and Node checks when available. Run `python3 -B dev.py --test` for browser coverage. For Android use `python3 -B dev.py --android` followed by `node tests/android.cjs --dev` to exercise the development APK page with a simulated host.
 
 ## 中文说明
+
+Mac 钥匙串由用户主动选择。原生桥接校验主页面、用途和盐值，按应用标识与用途区分项目。系统验证后访问本机钥匙串，使用 CommonCrypto 派生与网页端兼容的密钥。检查版使用内存模拟验证和存储。
 
 窗边猫的主动伸展和第四次点按共用 yawn.js 中的 SVG 动画，房间调度器负责触发和中断。
 
