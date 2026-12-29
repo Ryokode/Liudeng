@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'out'
-VERSION = '1.2.2'
+VERSION = '1.3.0'
 SOURCE = ROOT / 'ios/Room.m'
 TARGET = 'arm64-apple-ios16.0'
 FLAGS = ['-fobjc-arc', '-fblocks', '-Oz', '-fno-modules']
@@ -89,7 +89,7 @@ def package(work, experimental):
                 CFBundleIdentifier='app.liudeng.room', CFBundleDisplayName='留灯',
                 CFBundleName='Liudeng', CFBundleExecutable='Liudeng', CFBundlePackageType='APPL',
                 CFBundleInfoDictionaryVersion='6.0', CFBundleShortVersionString=VERSION,
-                CFBundleVersion='4', MinimumOSVersion='16.0', LSRequiresIPhoneOS=True,
+                CFBundleVersion='5', MinimumOSVersion='16.0', LSRequiresIPhoneOS=True,
                 CFBundleSupportedPlatforms=['iPhoneOS'], UIDeviceFamily=[1,2],
                 UIRequiredDeviceCapabilities=['arm64'], UILaunchScreen={},
                 CFBundleIcons={'CFBundlePrimaryIcon':{'CFBundleIconFiles':['Icon60']}},

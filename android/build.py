@@ -13,7 +13,7 @@ sdk = Path(override).expanduser().resolve() if override else next(
     (p for p in locations if (p/'platforms/android-35/android.jar').is_file()), locations[0])
 tools = sdk/'build-tools/35.0.0'
 jar = sdk/'platforms/android-35/android.jar'
-dest = root/'out/Liudeng-Android-v1.2.2.apk'
+dest = root/'out/Liudeng-Android-v1.3.0.apk'
 if not jar.is_file() or not tools.is_dir():
     sys.exit('Set ANDROID_HOME and install platforms;android-35 and build-tools;35.0.0')
 if not all(shutil.which(name) for name in ('javac','keytool','java')):
