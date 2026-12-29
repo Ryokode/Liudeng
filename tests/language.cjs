@@ -1,5 +1,5 @@
 const run=require('./browser.cjs'),assert=require('node:assert/strict');
-run(async({ev,load,resize,fit})=>{
+run(async({ev,load,resize,fit,openCollection})=>{
  const tap=selector=>ev('document.querySelector('+JSON.stringify(selector)+').click()');
  const ok=()=>tap('#modalActions .primary');
  const clean=async()=>assert.deepEqual(await ev(`[...document.querySelectorAll('body *')].filter(e=>e.id!=='language'&&e.offsetWidth&&e.offsetHeight).flatMap(e=>[e.placeholder,e.title,e.getAttribute('aria-label'),...Array.from(e.childNodes,n=>n.nodeType===3?n.data:'')]).filter(t=>t&&/[一-龥]/.test(t))`),[]);
@@ -23,6 +23,9 @@ run(async({ev,load,resize,fit})=>{
  await load(page);
  assert.equal(await ev('document.documentElement.lang'),'en');
  assert.equal(await ev('onlyWrite.ariaPressed'),'true');
+ await openCollection();await tap('[data-page=keeps]');await clean();
+ assert.ok(await ev('list.innerText.includes("Nothing saved yet")&&list.innerText.includes("Start a letter")'));
+ await tap('#lockShelf');await tap('[data-page=now]');
  await ev('message.value="Hello";message.oninput();say.click()');
  assert.equal(await ev('entries.childElementCount'),1);await clean();
  await ev('message.value="保存原文";message.oninput();letter.value="收藏";letter.oninput()');

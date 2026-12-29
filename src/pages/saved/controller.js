@@ -188,13 +188,35 @@ function renderKeeps({preserve=false}={}){
    return list.querySelectorAll('.kept')[index];
  };
  if(panel)panel.scrollTop=scroll;
- if(!list.children.length){
-   const filtering=!!(savedView!=='active'||query||category||daySelected);
-   const card=el('div','blank');
-   card.append(glyph(filtering?'search':'bookmark'),el('p','',filtering?tr('没有符合条件的收藏。'):tr('遇到想留下的文字，点旁边的「收藏」就好。')));
-   if(!filtering)card.append(button(english?'Start a letter':'去写一封信',()=>page('write'),'secondary'));
-   list.append(card);
+ if(!list.children.length)list.append(emptySavedCard(items,!!(query||category||daySelected)));
+}
+function emptySavedCard(items,filtering){
+ const card=el('div','blank');
+ const browse=(label,view)=>button(label,()=>{savedView=view;batchMode=false;clearSavedFilters()},'secondary');
+ card.append(glyph(filtering?'search':'bookmark'));
+ if(filtering){
+   card.append(el('p','',tr('没有符合条件的收藏。')),
+     button(english?'Clear filters':'清除筛选',clearSavedFilters,'secondary'));
+ }else if(savedView==='bin'){
+   card.append(el('p','',english?'Trash is empty.':'回收站是空的。'));
+ }else if(savedView==='pinned'||savedView==='archive'){
+   const message=savedView==='pinned'?(english?'Nothing pinned yet.':'还没有置顶的收藏。')
+     :(english?'Nothing archived yet.':'还没有归档的收藏。');
+   card.append(el('p','',message),browse(english?'Show all':'查看全部','all'));
+ }else if(!items.length){
+   card.append(el('h3','',english?'Nothing saved yet':'还没有收藏'),
+     el('p','',tr('遇到想留下的文字，点旁边的「收藏」就好。')),
+     button(english?'Start a letter':'去写一封信',()=>page('write'),'secondary'));
+ }else if(items.some(r=>!r.expires)){
+   card.append(el('p','',english?'All entries are archived.':'收藏都已归档。'),
+     browse(english?'View archive':'查看已归档','archive'));
+ }else if(items.some(r=>r.expires>Date.now())){
+   card.append(el('p','',english?'Your remaining entries are in Trash.':'其余收藏都在回收站。'),
+     browse(english?'View trash':'查看回收站','bin'));
+ }else{
+   card.append(el('p','',english?'Expired entries will be cleared on next unlock.':'过期的回收站记录会在下次解锁时清理。'));
  }
+ return card;
 }
 function tagKept(r,follow){
  const field=el('input');field.type='text';field.maxLength=32;field.autocomplete='off';field.spellcheck=false;

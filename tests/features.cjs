@@ -5,6 +5,17 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
  const input=(s,v)=>ev('(()=>{const e='+q(s)+';e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("input"));e.dispatchEvent(new Event("change"))})()');
  const value=s=>ev(q(s)+'.value'),content=s=>ev(q(s)+'.textContent'),confirm=()=>tap('#modalActions .primary');
  await load('out/Windows/Liudeng.html');await openCollection();
+ await tap('[data-page=keeps]');
+ assert.ok(await ev('list.textContent.includes("还没有收藏")&&!list.textContent.includes("没有符合")'));
+ await tap('.blank button');assert.equal(await ev('home.dataset.section'),'write');
+ await tap('[data-page=keeps]');await tap('[data-view-key=active]');
+ assert.ok(await ev('list.textContent.includes("还没有收藏")'));
+ for(const [view,hint] of [['archive','没有归档'],['pinned','没有置顶'],['bin','回收站是空的']]){
+   await tap('[data-view-key='+view+']');assert.ok((await content('#list')).includes(hint));
+ }
+ await tap('[data-view-key=all]');await input('#query','散步');
+ assert.ok((await content('#list')).includes('没有符合'));await tap('.blank button');
+ assert.equal(await value('#query'),'');await tap('[data-page=now]');
  await tap('#onlyWrite');await input('#message','回家了');await tap('#say');assert.equal(await ev('document.querySelectorAll(".entry").length'),1);
  await tap('#turnLetter');assert.equal(await value('#letter'),'回家了');
  const again=async()=>{await tap('[data-page=now]');await tap('#turnLetter')};
@@ -36,10 +47,12 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
  await tap('#clearFilters');await shot('tags',.58);
  await tap('.pinNote');await waitFor('document.querySelector(".pinNote")?.textContent==="取消置顶"');
  await tap('.archiveNote');await waitFor('!document.querySelector(".kept")');
- await tap('[data-view-key=archive]');assert.equal(await content('.tag'),'☕ 晚归');
+ await tap('[data-view-key=active]');assert.match(await content('#list'),/都已归档/);
+ await tap('.blank button');assert.equal(await content('.tag'),'☕ 晚归');
  await input('#retention','7');await tap('.batchToggle');await tap('.kept input');await tap('.batchDelete');await confirm();
  await waitFor('!document.querySelector(".kept")');assert.equal(await ev('backup.disabled'),true);
- await tap('[data-view-key=bin]');await tap('.restoreNote');await waitFor('!document.querySelector(".kept")');
+ await tap('[data-view-key=all]');assert.match(await content('#list'),/都在回收站/);
+ await tap('.blank button');await tap('.restoreNote');await waitFor('!document.querySelector(".kept")');
  await tap('[data-view-key=pinned]');await tap('.archiveNote');await waitFor('document.querySelector(".archiveNote")?.textContent==="归档"');
  await tap('[data-view-key=active]');assert.equal(await content('.tag'),'☕ 晚归');
  await tap('.resumeLetter');await tap('#x');assert.equal(await value('#letter'),'正在改的草稿');
