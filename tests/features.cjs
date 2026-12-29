@@ -5,17 +5,13 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
  const input=(s,v)=>ev('(()=>{const e='+q(s)+';e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("input"));e.dispatchEvent(new Event("change"))})()');
  const value=s=>ev(q(s)+'.value'),content=s=>ev(q(s)+'.textContent'),confirm=()=>tap('#modalActions .primary');
  await load('out/Windows/Liudeng.html');await openCollection();
- await tap('[data-page=keeps]');
+ await resize(320,568);await tap('[data-page=keeps]');
  assert.ok(await ev('list.textContent.includes("还没有收藏")&&!list.textContent.includes("没有符合")'));
+ assert.ok(await ev('organize.hidden&&filters.hidden&&searchBox.hidden'));
+ assert.ok(await ev('[document.querySelector(".blank button"),document.getElementById("import")].every(b=>{const r=b.getBoundingClientRect();return r.width&&r.bottom<=home.getBoundingClientRect().bottom&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})'));
+ await tap('#import');assert.ok(await ev('!!content.querySelector("input[type=file]")'));await tap('#x');
  await tap('.blank button');assert.equal(await ev('home.dataset.section'),'write');
- await tap('[data-page=keeps]');await tap('[data-view-key=active]');
- assert.ok(await ev('list.textContent.includes("还没有收藏")'));
- for(const [view,hint] of [['archive','没有归档'],['pinned','没有置顶'],['bin','回收站是空的']]){
-   await tap('[data-view-key='+view+']');assert.ok((await content('#list')).includes(hint));
- }
- await tap('[data-view-key=all]');await input('#query','散步');
- assert.ok((await content('#list')).includes('没有符合'));await tap('.blank button');
- assert.equal(await value('#query'),'');await tap('[data-page=now]');
+ await resize(1024,750);await tap('[data-page=now]');
  await tap('#onlyWrite');await input('#message','回家了');await tap('#say');assert.equal(await ev('document.querySelectorAll(".entry").length'),1);
  await tap('#turnLetter');assert.equal(await value('#letter'),'回家了');
  const again=async()=>{await tap('[data-page=now]');await tap('#turnLetter')};
@@ -40,7 +36,15 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
  await tap('[data-page=write]');await input('#to','自己 🐈');await input('#letter','明天也可以慢一点。\n回家路上有棵花树。');
  assert.match(await content('#draftState'),/未保存/);await tap('#storeLetter');await confirm();await waitFor('draftState.textContent.includes("已收藏")');assert.match(await content('#draftState'),/已收藏/);
  await input('#letter','正在改的草稿');assert.match(await content('#draftState'),/未保存/);
- await tap('[data-page=keeps]');await tap('.tagNote');await input('#content input','☕ 晚归');await confirm();await waitFor('!!document.querySelector(".tag")');
+ await tap('[data-page=keeps]');
+ assert.ok(await ev('!organize.hidden&&!filters.hidden&&!searchBox.hidden'));
+ for(const [view,hint] of [['archive','没有归档'],['pinned','没有置顶'],['bin','回收站是空的']]){
+   await tap('[data-view-key='+view+']');assert.ok((await content('#list')).includes(hint));
+ }
+ await tap('[data-view-key=all]');await input('#query','散步');
+ assert.ok((await content('#list')).includes('没有符合'));await tap('.blank button');
+ assert.equal(await value('#query'),'');
+ await tap('.tagNote');await input('#content input','☕ 晚归');await confirm();await waitFor('!!document.querySelector(".tag")');
  await input('#query','晚归');assert.equal(await content('.tag'),'☕ 晚归');
  await input('#kindFilter','你');assert.equal(await ev('document.querySelectorAll(".kept").length'),0);
  await tap('#clearFilters');await input('#dayFilter','1999-01-02');assert.equal(await ev('document.querySelectorAll(".kept").length'),0);

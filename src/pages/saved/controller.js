@@ -99,6 +99,8 @@ function renderKeeps({preserve=false}={}){
  if(!preserve)savedFilterVersion++;
  const list=$('list'),panel=preserve&&savedViewport();
  const scroll=panel&&panel.scrollTop,limit=preserve?Math.max(50,list.querySelectorAll('.kept').length):50;
+ // Empty collections share the same import action as the normal footer.
+ if(list.contains($('import')))$('archiveActions').append($('import'));
  list.replaceChildren();
  const locked=!shelf;
  $('organize').replaceChildren();$('organize').hidden=locked;
@@ -129,12 +131,22 @@ function renderKeeps({preserve=false}={}){
  const draft=currentLetter();
  draftStatus(items.some(r=>!r.expires&&sameContent(r,draft)));
  $('backup').disabled=!items.some(r=>!r.expires);
- if(backupDue()&&items.some(r=>!r.expires))$('organize').append(el('small','',english?'Time for a local backup.':'可以备份一次本机收藏了。'));
- const selected=new Set();
- const syncSelection=organizeSaved(items,selected);
  $('archiveHint').textContent=items.length+' / '+countMax+tr(' 条 · 本机加密存放，退出后锁上');
  const query=$('query').value.trim().toLowerCase();
  const category=$('kindFilter').value,daySelected=$('dayFilter').value;
+ const filtering=!!(query||category||daySelected);
+ const firstSave=!items.length&&!filtering&&(savedView==='active'||savedView==='all');
+ $('archiveActions').classList.toggle('firstSave',firstSave);
+ if(firstSave){
+   batchMode=false;
+   $('organize').hidden=$('filters').hidden=$('searchBox').hidden=true;
+   list.append(emptySavedCard(items,false));
+   if(panel)panel.scrollTop=0;
+   return;
+ }
+ if(backupDue()&&!$('backup').disabled)$('organize').append(el('small','',english?'Time for a local backup.':'可以备份一次本机收藏了。'));
+ const selected=new Set();
+ const syncSelection=organizeSaved(items,selected);
  const filtered=items.filter(r=>
     (savedView==='bin'?r.expires>Date.now():!r.expires&&(savedView==='all'||(savedView==='pinned'?r.pinned:savedView==='archive'?r.archived:!r.archived)))&&
     (entryText(r)+' '+tr(r.kind)+' '+(r.tag||'')).toLowerCase().includes(query)
@@ -188,7 +200,7 @@ function renderKeeps({preserve=false}={}){
    return list.querySelectorAll('.kept')[index];
  };
  if(panel)panel.scrollTop=scroll;
- if(!list.children.length)list.append(emptySavedCard(items,!!(query||category||daySelected)));
+ if(!list.children.length)list.append(emptySavedCard(items,filtering));
 }
 function emptySavedCard(items,filtering){
  const card=el('div','blank');
@@ -204,9 +216,11 @@ function emptySavedCard(items,filtering){
      :(english?'Nothing archived yet.':'还没有归档的收藏。');
    card.append(el('p','',message),browse(english?'Show all':'查看全部','all'));
  }else if(!items.length){
+   card.classList.add('firstSave');
+   const actions=el('div','libraryRow');
+   actions.append(button(english?'Start a letter':'去写一封信',()=>page('write'),'secondary'),$('import'));
    card.append(el('h3','',english?'Nothing saved yet':'还没有收藏'),
-     el('p','',tr('遇到想留下的文字，点旁边的「收藏」就好。')),
-     button(english?'Start a letter':'去写一封信',()=>page('write'),'secondary'));
+     el('p','',tr('遇到想留下的文字，点旁边的「收藏」就好。')),actions);
  }else if(items.some(r=>!r.expires)){
    card.append(el('p','',english?'All entries are archived.':'收藏都已归档。'),
      browse(english?'View archive':'查看已归档','archive'));
