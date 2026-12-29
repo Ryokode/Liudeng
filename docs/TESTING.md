@@ -4,6 +4,16 @@
 
 Run commands from the [build guide](BUILD.md) using synthetic text and isolated profiles.
 
+## Local preview checks
+
+`python3 -B dev.py --isolated --test` includes selection and input-method checks, practice, six scenes, timer cancellation and a long conversation at four viewport sizes. Use `node tests/rest.cjs --real` separately for a full minute of playback timing.
+
+- Verify a file before collection setup and while unlocked. Compare local storage before and after, including mismatched tags, cancellation, bad passphrases, malformed data and a different record order.
+- Add, remove and undo a leap-day note, then reopen it in a different time zone. Check the original entries and mood counts, exact tag filters, archive and trash separation, and lock cleanup.
+- Enter and exit writing focus with a backward selection. Check composition, cover, draft controls and six viewport sizes. Android Back exits focus before leaving Letters.
+
+## Shared coverage
+
 - Reply routing covers 177 baseline scenarios plus context and style checks. Language tests cover Chinese first launch, English switching, persistence, unchanged writing and narrow layouts.
 - Mock API tests check opt-in, destination validation, redirection policy, excluded local history, the six-exchange limit, cancellation, credentials in headers only and rejection of direct key echoes. They do not contact a paid provider.
 - Browser tests cover input methods, reading sizes, six practice scenes, collection search, backup imports, invalid passphrases, duplicate handling and rest timers.

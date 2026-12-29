@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Verify a backup on this device without importing it. With Saved open, compare the entries with the open collection.
+- Add a note to a calendar day. Keep the original entries and mood counts intact.
+- Browse exact tags from the calendar or Saved, with counts and a searchable list.
+- Focus on an unsent letter and return to the same selection. Use the eye button to cover the text.
+- Keep the existing collection and backup formats. Earlier clients show a calendar note as an ordinary item with the date in the text.
+
 ## 1.2.1 · Write first
 
 - Start writing on the first phone screen. Reply choices and prompts expand on demand. Write remains the default.
@@ -60,6 +68,14 @@ The original offline page included the window illustration, unsent letters, manu
 ---
 
 # 版本变化
+
+## 尚未发布
+
+- 在设置里单独验证备份。解锁收藏夹后，还能核对所选文件和当前收藏是否一致。
+- 给选中的日期补一句，原文和心情统计都保留。
+- 点标签回看相关收藏，也可以在当前筛选范围内搜索标签，查看每个标签对应的条数。
+- 在信纸上进入专注模式，退出时保留原来的选区。眼睛按钮仍能临时遮住文字。
+- 收藏和备份格式不变。旧客户端会把日历补记当作普通收藏，正文首行保留所选日期。
 
 ## 1.2.1 · 打开就能写
 

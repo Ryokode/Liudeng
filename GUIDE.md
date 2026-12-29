@@ -2,6 +2,15 @@
 
 [简体中文](使用说明.md)
 
+## In the development build
+
+These four controls are in the local preview. The v1.2.1 download predates them.
+
+- In **Settings → Data & backups → Verify backup**, select a file and enter its backup passphrase. Check the dates, entry count and space used. Open Saved first if you want a comparison with your current collection. Checking a readable file leaves the reminder date unchanged. An old file can still be readable.
+- In **Mood**, choose a date and tap **Add a note**. A separate entry records the selected day and when you wrote the note. It leaves the original entries and mood counts alone. In earlier versions, look in Saved for the date on the first line.
+- In **Saved**, tap a tag or choose **Tags** to browse counts within the current results. Separate tags with commas. Tap × to remove just that filter. A tag on the calendar opens all matching live entries, including archived ones.
+- In **Letters**, choose **Focus on writing**. Use **Exit focus**, Esc or Android Back to return to the page. Use the eye button to cover the text. **Private draft** remains optional.
+
 ## Choose a language
 
 The first launch uses Simplified Chinese, regardless of your device language. Open **设置** in the navigation bar. Tap **语言 · English**. To switch back, choose **Language · 简体中文**. The setting stays on this device while app storage is available. Your existing messages, letters, tags and saved text keep their original wording.

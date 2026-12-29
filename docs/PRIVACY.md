@@ -15,7 +15,9 @@ Mac uses an app container. Android and iOS use private web view storage. On iOS,
 
 A check-in is saved only after you press Save. Its date, selected feeling, optional label, note and tags are part of your collection. Check-ins share its 2000-item limit and are included in encrypted backups. No mood is inferred from a conversation. Neither API mode includes calendar entries automatically.
 
-The liudeng-1 envelope uses PBKDF2-SHA-256 with 600,000 iterations, a random 16-byte salt and AES-GCM with a fresh 12-byte IV. Restore previews new entries before merging. Removal can be undone for the latest item for 30 seconds, until locking or quitting. Other copies, filesystem snapshots and cloud folders are outside the app’s control.
+The liudeng-1 envelope uses PBKDF2-SHA-256 with 600,000 iterations, a random 16-byte salt and AES-GCM with a fresh 12-byte IV. An export includes entry text, kind, creation time and optional tags, salutation length, pin and archive flags. Trash and both draft slots stay out of exports. Restore previews new entries before merging. Removal can be undone for the latest item for 30 seconds, until locking or quitting. Other copies, filesystem snapshots and cloud folders are outside the app’s control.
+
+Some retired standalone HTML builds stored entries in plain text. Those historical browser profiles may still hold earlier copies. In the development build, a calendar note is a separate encrypted entry with the chosen date on the first line. Tag filters are cleared on lock. Verify backup reads and checks the selected file locally. The summary shows no entry text and leaves the collection and reminder dates unchanged.
 
 Android uses system authentication for optional app lock and the system file picker for backups. No fingerprint data enters the app. Local replies cannot monitor your safety or summon help.
 
@@ -27,7 +29,11 @@ Android uses system authentication for optional app lock and the system file pic
 
 留灯在本机展示文字和矢量插画，雨声在本机合成。程序没有账号、埋点、广告、云同步。不会后台读取聊天记录、扫描联系人、调用麦克风或自动发送内容。所有练习都使用虚构的例子。
 
-默认情况下，本次对话、未收藏的信、声音和回应偏好只放在当前窗口。语言、主题、窗景、灯光、动效、侧栏和阅读选项单独保存在本机，不进入收藏备份。自动窗景只用设备日期和时间，不请求定位。启用加密收藏时会建立空的加密容器。手动保存或编辑心情也会更新收藏。日期、心情、可选描述、备注和标签与其他收藏共用 2000 条容量，一起进入加密备份。独立 HTML 以明文存储，使用同一浏览器配置的人可能读到。留灯不会自动推断心情，两种 API 模式均不会自动附加日历记录。信纸可开启加密自动暂存。普通输入框仅手动暂存，提交后副本仍保留。两份草稿独立加密，均不随收藏导出。Mac 在容器的 WriteCopy 目录保存输入框副本，其他端使用 liudeng.write.1. 加平台名。操作系统和浏览器仍可能管理自己的缓存、窗口快照和故障日志。
+默认情况下，本次对话、未收藏的信、声音和回应偏好只放在当前窗口。语言、主题、窗景、灯光、动效、侧栏和阅读选项单独保存在本机，不进入收藏备份。自动窗景只用设备日期和时间，不请求定位。
+
+启用加密收藏时会建立空的加密容器。手动保存或编辑心情也会更新收藏。日期、心情、可选描述、备注和标签与其他收藏共用 2000 条容量，一起进入加密备份。部分已停用的早期独立 HTML 版曾以明文保存收藏，使用同一浏览器配置的人仍可能读到历史副本。留灯不会自动推断心情，两种 API 模式均不会自动附加日历记录。
+
+信纸可开启加密自动暂存。普通输入框仅手动暂存，提交后副本仍保留。两份草稿独立加密，均不随收藏导出。Mac 在容器的 WriteCopy 目录保存输入框副本，其他端使用 liudeng.write.1. 加平台名。操作系统和浏览器仍可能管理自己的缓存、窗口快照和故障日志。
 
 ## 可选的外部请求
 
@@ -52,7 +58,9 @@ Android uses system authentication for optional app lock and the system file pic
 
 iOS 通过系统分享面板导出加密文件，分享完成或取消后清理临时副本。四个客户端使用设备内的 Web Crypto 接口。格式 liudeng-1 使用 PBKDF2-SHA-256、600000 次迭代、16 字节随机盐和 AES-GCM。每次写入生成新的 12 字节随机初始向量。导出会另外生成随机盐和备份密钥。本机口令与备份口令互相独立，留灯没有托管恢复密钥。未经过独立安全审计。
 
-导出仅包含收藏正文（含已保存的心情）、类别、收藏时间、可选标签和信件称呼长度。恢复时先检查结构、数量和大小，确认后才合并。错误口令、错误格式或超过容量会中止导入。旧版软件可能忽略较新版本加入的可选字段。请保留原备份到确认迁移完成。
+导出包含收藏正文（含已保存的心情）、类别、收藏时间，以及可选的标签、信件称呼长度、置顶和归档标记。回收站不随备份导出。恢复时先检查结构、数量和大小，确认后才合并。错误口令、错误格式或超过容量会中止导入。旧版软件可能忽略较新版本加入的可选字段。请保留原备份到确认迁移完成。
+
+本地预览版中，日历补记是一条独立的加密收藏，正文首行是所选日期。锁定时清除标签筛选。「验证备份」只在本机检查所选文件，结果不显示正文，不改收藏和备份提醒时间。
 
 移除收藏会改写当前集合。最近移除的一条在内存中保留最多 30 秒供撤销，退出、锁上收藏或再次移除会提前结束。已导出文件、操作系统备份、同步目录中的旧副本、系统剪贴板和其他设备上的副本需要分别管理。程序不承诺从硬盘物理抹除历史数据。
 
