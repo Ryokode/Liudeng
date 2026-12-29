@@ -49,7 +49,7 @@ function landscapeTiles(close){
 click('changeView',()=>{
  modal(tr('换一扇窗'),landscapeTiles(true),brightnessControl('quick-'),motionControl('quick-'),
     el('small','',english?'By time adds seasonal details. Sea from 06:00, train from 16:00, rain from 20:00. Sound stays off until you start it.':'随时间模式带有四季点缀。早上 6 点看海，下午 4 点看列车，晚上 8 点看雨。换景不会自动播放声音。'));
- bottom(button(tr('返回'),dismiss,'secondary'));
+ bottom(layoutButton(),button(tr('返回'),dismiss,'secondary'));
 });
 // Wake only at the next local hour. Re-evaluate after the device sleeps or the date changes.
 let clockTask;

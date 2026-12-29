@@ -15,6 +15,7 @@ read = lambda f:(src/f).read_text(encoding="utf8")
 icons = {
 'calendar':'M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 14H9M12 14H13M16 14H17M8 17H9M12 17H13',
 'palette':'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h2a4 4 0 0 0 4-4c0-4-4-8-9-8ZM7 11h.3M10 7h.3M15 8h.3M17 11h.3',
+'undoDesk':'M9 4L3 10L9 16M3 10H14A6 6 0 0 1 20 16V19',
 'left':'M15 5L8 12L15 19','right':'M9 5L16 12L9 19','plus':'M5 12H19M12 5V19',
 'window':'M4 4H20V19H4ZM11 4V19M4 11H20M2 21H22',
 'check':'M5 12l4 4 10-10',

@@ -38,6 +38,7 @@
   "pages/room/yawn.js",
   "pages/room/window.js",
   "pages/room/rest.js",
+  "pages/room/layout.js",
   "pages/room/sound.js",
   "pages/room/cycle.js",
   "pages/settings/controller.js",

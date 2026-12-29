@@ -30,6 +30,9 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     private func validMix(_ value:String) -> Bool {
         value.utf8.count <= 67 && value.range(of:#"^((100|[0-9]{1,2}),){16}(100|[0-9]{1,2})\z"#,options:.regularExpression) != nil
     }
+    private func validLayout(_ value:String) -> Bool {
+        value.utf8.count <= 61 && value.range(of:#"^[0-2](,[0-9]{1,3},[0-9]{1,3},[01]){6}\z"#,options:.regularExpression) != nil
+    }
     private func validBackupOptions(_ value:String) -> Bool {
         value.utf8.count <= 40 && value.range(of:#"^(1|5|15|30|60)\|(0|7|30)\|[0-9]{1,13}\|[0-9]{1,13}\z"#,options:.regularExpression) != nil
     }
@@ -69,6 +72,9 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         config.userContentController.addUserScript(WKUserScript(source:"window.ldEnglish="+(english ? "true":"false"),injectionTime:.atDocumentStart,forMainFrameOnly:true))
         if let mix=UserDefaults.standard.string(forKey:"Mix1"), validMix(mix){
             config.userContentController.addUserScript(WKUserScript(source:"window.ldMix='\(mix)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        }
+        if let layout=UserDefaults.standard.string(forKey:"RoomLayout1"), validLayout(layout){
+            config.userContentController.addUserScript(WKUserScript(source:"window.ldLayout='\(layout)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
         }
         if let options=UserDefaults.standard.string(forKey:"BackupOptions1"), validBackupOptions(options){
             config.userContentController.addUserScript(WKUserScript(source:"window.ldBackupOptions='\(options)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
@@ -200,6 +206,10 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         }
         do {
             switch action {
+            case "layout":
+                guard validLayout(box) else {throw ShelfFailure.malformed}
+                UserDefaults.standard.set(box,forKey:"RoomLayout1")
+                replyHandler("saved",nil)
             case "mix":
                 guard validMix(box) else {throw ShelfFailure.malformed}
                 UserDefaults.standard.set(box,forKey:"Mix1")

@@ -42,6 +42,10 @@ extension RoomController {
                       tap('#settings');tap('[data-theme=moss]');tap('[data-landscape=dusk]');
                       await wait(()=>document.documentElement.dataset.palette==='moss');
                       await webkit.messageHandlers.ldShelf.postMessage({action:'look',box:'moss|dusk|90|full|regular|0|0|0|0'});
+                      tap('#settingsBody .arrangeDesk');tap('#resetLayout');
+                      tap('[data-finish="2"]');tap('[data-arrange=whale]');tap('#showPiece');
+                      tap('[data-move=Left]');tap('#saveLayout');
+                      await wait(()=>$('#toast').textContent.includes('已保存书桌'));
                       tap('#autoSync');ok();await wait(()=>$('#davURL'));
                       tap('#content [data-value=other]');
                       $('#davURL').value='https://dav.example.invalid/room/';
@@ -52,9 +56,12 @@ extension RoomController {
                       await wait(()=>$('.syncOutcome')&&$('#autoSync').checked);ok();
                       return 'write';
                     }
+                    if(window.ldLayout!=='2,174,550,1,590,518,1,276,678,1,196,764,1,499,774,1,344,799,1'||
+                       $('#scene [data-piece=whale]').getAttribute('transform')!=='translate(-6 0)')throw Error('Missing desk');
                     if(stage!=='read'||$('#message').value||$('#letter').value||$('#entries').textContent)throw Error('Unexpected restored draft');
                     if(document.documentElement.dataset.palette!=='moss'||$('#scene').dataset.view!=='dusk')throw Error('Missing appearance');
                     tap('#settings');
+                    tap('#settingsBody .arrangeDesk');tap('#resetLayout');tap('#saveLayout');
                     if(!$('#autoSync').checked||$('#cloudForget')||$('#autoStatus').textContent.includes('example.invalid'))throw Error('Cold start profile');
                     tap('[data-page=keeps]');
                     if($('.kept')||document.body.textContent.includes(phrase))throw Error('Not locked');
@@ -219,6 +226,9 @@ extension RoomController {
                     try{await webkit.messageHandlers.ldShelf.postMessage(o)}catch{blocked++}
                 }
                 check(blocked===7,'bridge accepted invalid input');
+                let badLayout=false;
+                try{await webkit.messageHandlers.ldShelf.postMessage({action:'layout',box:phrase})}catch{badLayout=true}
+                check(badLayout,'unexpected desk data');
                 let invalidPhrases=0;
                 const invalid={action:'unlock',slot:'saved',id:crypto.randomUUID(),salt:btoa('1234567890123456'),value:''};
                 for(const input of [{slot:'api'},{service:'other'},{value:'injected'},{salt:'invalid'},{id:'bad'},{action:'list'}]){

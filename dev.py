@@ -65,7 +65,7 @@ if args.test:
     # Only the shared page and a simulated host. No SDK or signing material.
     run(sys.executable, '-B', 'build.py', '--host', 'android')
     run(sys.executable, '-B', 'build.py', '--host', 'mac')
-    for suite in ['smoke', 'features', 'home', 'options', 'language', 'appearance', 'scroll',
+    for suite in ['smoke', 'features', 'home', 'options', 'language', 'layout', 'appearance', 'scroll',
                   'interaction', 'practice', 'mood', 'backup', 'storage', 'cloud', 'autosync', 'keychain', 'windows', 'ambience', 'rest']:
         run('node', 'tests/'+suite+'.cjs')
     run('node', 'tests/long.cjs', '--check')

@@ -108,3 +108,46 @@
  .switchRow input:before{display:none}
  button[aria-pressed=true],button[aria-current=page]{outline:2px solid Highlight}
 }
+
+/* The desk preview uses a fixed room coordinate system, even on narrow phones. */
+.layoutPanel{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.layoutArt{display:block;width:min(100%,53dvh);aspect-ratio:72/55;margin:auto;border-radius:19px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;background:#223451}
+.layoutArt *{animation:none!important;transition:none!important}
+.layoutArt:not(.lampOff) .glow{opacity:var(--brightness)}
+.layoutArt:not(.lampOff) .lamp{filter:brightness(calc(.48 + var(--brightness) * .57))}
+.layoutArt.dry .glassDrops{display:none}
+.layoutHandle{fill:transparent;cursor:grab;pointer-events:all;touch-action:none;vector-effect:non-scaling-stroke}
+.layoutHandle.chosen{stroke:#fff5cc;stroke-width:2;stroke-dasharray:6 4;fill:#fff7c80c}
+.layoutHandle:active{cursor:grabbing}
+.layoutTabs,.layoutTools,.layoutWoods{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.layoutTab,.layoutTools .secondary{font-size:13px;min-height:39px;padding:5px 9px;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--surface);flex:1}
+.layoutTab[aria-pressed=true]{background:var(--tint);border-color:var(--blue);color:var(--blue2);font-weight:650}
+.layoutTab.putAway{border-style:dashed;color:var(--muted)}
+.layoutTab.putAway:before{content:'+';margin-right:3px}
+.layoutTab.putAway[aria-pressed=true]{color:var(--blue2)}
+.layoutUndo{display:grid;place-items:center;flex:none;width:40px;min-height:40px;border-radius:14px;color:var(--blue);background:var(--tint)}
+.layoutUndo:disabled{opacity:.45}
+.layoutUndo .ico{width:19px;height:19px;margin:0}
+.layoutPanel small{color:var(--muted);line-height:1.45}
+#modal:has(.layoutPanel) #content{margin:12px 0 16px}
+@media(pointer:coarse){.layoutPanel button{min-height:44px}}
+@media(max-width:355px){.layoutTools{gap:4px}.layoutUndo{width:36px}.layoutTools #showPiece{font-size:12px}}
+@media(max-height:620px) and (min-width:720px){
+ #modal:has(.layoutPanel){width:min(790px,96vw);padding:16px 20px}
+ .layoutPanel{grid-template-columns:minmax(0,1.1fr) minmax(305px,1fr);gap:9px 15px}
+ .layoutArt{grid-row:1/span 4;width:100%}
+ .layoutTabs{display:grid;grid-template-columns:repeat(3,1fr)}
+ .layoutTools,.layoutWoods,.layoutPanel small{grid-column:2}
+}
+.layoutTools .secondary[data-move]{font-size:18px;min-width:36px}
+.layoutTools #showPiece{flex:1.9;white-space:nowrap}
+.layoutWoods span{font-size:13px;color:var(--muted)}
+.layoutWoods button{white-space:nowrap}
+.layoutWoods button:before{content:'';display:inline-block;background:var(--wood);width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.layoutStatus{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#resetLayout{margin-right:auto}
+@media(max-width:500px){
+ .layoutTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .layoutWoods .layoutTab,.layoutTools .secondary{padding-inline:5px}
+ .layoutPanel{gap:9px}
+}

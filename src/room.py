@@ -42,6 +42,18 @@ def draw():
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#182b5a"/><stop offset=".38" stop-color="#355897"/><stop offset=".7" stop-color="#888acd"/><stop offset=".9" stop-color="#f1adc1"/><stop offset="1" stop-color="#fcb087"/></linearGradient>
 <radialGradient id="moonFog"><stop stop-color="#ecf5ff" stop-opacity=".44"/><stop offset="1" stop-color="#b5ddff" stop-opacity="0"/></radialGradient>
 <linearGradient id="desk" gradientUnits="userSpaceOnUse" x1="-170" x2="850" y1="710" y2="850"><stop stop-color="#3f4156"/><stop offset=".38" stop-color="#5b4858"/><stop offset="1" stop-color="#222d50"/></linearGradient>
+<pattern id="oakGrain" width="554" height="119" patternUnits="userSpaceOnUse">
+<g stroke-linecap="round" fill="none">
+<path d="M-23 17Q50 6 139 14T304 13T584 19M-9 67Q81 57 130 64T224 62T336 67T561 66M93 94Q193 83 325 92T526 90" stroke="#6b4029" stroke-width="1.3" opacity=".36"/>
+<path d="M35 23Q160 3 231 29T431 24M37 82Q125 75 154 79T293 80M369 46Q415 38 506 46M-10 103Q94 108 152 107" stroke="#ffedbf" stroke-width="2" opacity=".38"/>
+<path d="M41 45C85 43 116 35 151 41S248 50 275 44M86 48Q143 36 192 48Q137 56 86 48Z" stroke="#855533" stroke-width="1.5" opacity=".55"/>
+</g></pattern>
+<pattern id="walnutGrain" width="621" height="118" patternUnits="userSpaceOnUse">
+<g stroke-linecap="round" fill="none">
+<path d="M-12 19C114 17 189 37 316 21S536 19 645 18M22 63Q164 69 211 59T327 64T555 62M58 98Q204 103 260 98T470 92T641 103" stroke="#402535" stroke-width="2" opacity=".55"/>
+<path d="M40 12Q126 14 194 18M129 33Q276 39 371 24M247 78C331 58 404 85 584 71M78 112L216 107" stroke="#eeb78b" stroke-width="1.6" opacity=".36"/>
+<path d="M311 43C359 56 381 25 449 41S550 53 593 45M349 48Q408 31 473 50Q417 63 349 48ZM379 48Q401 41 436 50Q412 54 379 48Z" stroke="#41253a" stroke-width="1.8" opacity=".55"/>
+</g></pattern>
 <linearGradient id="glass" x2=".7" y2=".95"><stop stop-color="#adc9ee" stop-opacity=".14"/><stop offset=".5" stop-color="#afddff" stop-opacity="0"/><stop offset="1" stop-color="#4f9cd6" stop-opacity=".2"/></linearGradient>
 <radialGradient id="halo"><stop stop-color="#ffdb86" stop-opacity=".9"/><stop offset=".44" stop-color="#ffc26a" stop-opacity=".32"/><stop offset="1" stop-color="#ff9c63" stop-opacity="0"/></radialGradient>
 <linearGradient id="shade" x2="1" y2=".3"><stop stop-color="#f38b61"/><stop offset=".48" stop-color="#ffe0a1"/><stop offset=".78" stop-color="#ffd38a"/><stop offset="1" stop-color="#ed9361"/></linearGradient>
@@ -103,6 +115,7 @@ def draw():
 <g fill="#ffda91"><circle cx="187" cy="51" r="4"/><circle cx="268" cy="62" r="5"/><circle cx="428" cy="37" r="4"/><circle cx="552" cy="22" r="5"/></g>
 <path d="M0 619h720v47H0Z" fill="#293b5c"/><path d="M0 620h720v6H0Z" fill="#8795b4"/>
 <path d="M0 665h720v236H0Z" fill="url(#desk)"/>
+<rect class="deskGrain" x="-2100" y="668" width="4920" height="231" fill="none" opacity=".6" pointer-events="none"/>
 <g id="sunPanes" opacity="0" fill="#ffe8ac" pointer-events="none">
 <path d="M96 666H307L411 891H104Z M325 666H634L785 891H436Z"/>
 <path d="M93 622H307L310 641H96Z M325 622H634L652 641H328Z"/>
@@ -110,9 +123,12 @@ def draw():
 <ellipse class="soundReflection" cx="429" cy="673" rx="280" ry="50" fill="url(#halo)"/>
 <path d="M0 666h720M0 747h720M0 868h720" stroke="#231f38" opacity=".5" stroke-width="3"/>
 <path d="M0 680h265M586 730h126M74 735h92M30 832h458M418 711h241" fill="none" stroke="#d59985" stroke-width="2" opacity=".26"/>
+<g data-piece="plant">
 <g transform="translate(571 524)"><ellipse cx="15" cy="101" rx="62" ry="7" fill="#162644" opacity=".55"/>
 <path d="M19 35q-55-89-64-88q34 85 64 92M19 35Q4-90-27-94q4 81 46 129M18 36Q80-68 60-95Q26-75 18 36M20 35Q-12-93 29-119q13 81-9 154M20 35Q106-9 98-55Q31-47 20 35M18 35Q-37-23-76-7q28 51 94 42" fill="#255565" stroke="#1b4355" stroke-width="3"/>
 <path d="M-21 26h82l-10 69q-30 12-62 0Z" fill="#8097af"/><path d="M20 26h41l-10 69q-15 6-22 5Z" fill="#486785"/><rect x="-26" y="21" width="92" height="11" rx="4" fill="#a4b2c0"/></g>
+</g>
+<g data-piece="lamp">
 <ellipse class="glow" fill="url(#halo)" cx="174" cy="693" rx="316" ry="107"/>
 <ellipse fill="#211f38" opacity=".44" cx="203" cy="691" rx="92" ry="14"/>
 <path d="M119 678q13-18 54-17t56 17v9q-56 18-110 0Z" fill="#50363d"/><ellipse cx="174" cy="678" rx="56" ry="11" fill="#916054"/>
@@ -123,11 +139,14 @@ def draw():
 <ellipse cx="174" cy="528" rx="93" ry="10" fill="#c5835a"/><ellipse class="lamp" cx="174" cy="526" rx="90" ry="9" fill="#ffecac"/>
 <g stroke="#a06f51" fill="#dca562"><path d="M220 531v62"/><circle cx="220" cy="594" r="5"/></g>
 <g class="glow"><ellipse cx="174" cy="527" rx="86" ry="7" fill="#fff3cb"/><path d="M98 531h152l79 152H7Z" fill="#ffcd75" opacity=".11"/></g>
+</g>
+<g data-piece="mug">
 <g transform="translate(226 640)"><ellipse cx="49" cy="74" rx="63" ry="11" fill="#261f3e" opacity=".55"/><path d="M72 15Q119 9 98 42Q90 55 73 52" fill="none" stroke="#c3bfca" stroke-width="10"/>
 <path d="M9 2h72l-7 56q-2 18-28 17Q21 75 16 58Z" fill="#e1deda"/><path d="M54 3h27l-7 55q-5 18-32 17Z" fill="#b7b7c8"/>
 <ellipse cx="45" cy="2" rx="36" ry="8" fill="#f2e4d7"/><ellipse cx="45" cy="3" rx="31" ry="5" fill="#995c47"/>
 <path d="M28 27q9 8 19 1" fill="none" stroke="#ac6e60" stroke-width="3" stroke-linecap="round"/>
 <path class="steam" d="M42 -4C12-44 71-44 32-85M57-7c17-25-17-30-4-51" fill="none" stroke="url(#steam)" stroke-width="3" stroke-linecap="round"/>
+</g>
 </g>
 ''' + foreground() + '''
 </svg>'''
@@ -204,6 +223,7 @@ def foreground():
 <path class="rightToes" d="M84 145q-2 4-1 7m11-7q-2 4-1 7" fill="none" stroke-linecap="round" opacity=".75"/></g>
 </g>
 </g>
+<g data-piece="book">
 <g transform="translate(96 738) rotate(-6)">
 <path d="M2 9H167L196 70H26Z" fill="#141b34" opacity=".54"/>
 <path d="M0 9H162L186 62H23Q19 62 18 58Z" fill="#213652"/>
@@ -214,6 +234,8 @@ def foreground():
 <path d="M10 2L27 46M59 14H122M66 20H119" stroke="#e4bd89" stroke-width="1.4" opacity=".66"/>
 <path d="M126 49v22l7-5 6 5V49Z" fill="#cb7164"/>
 </g>
+</g>
+<g data-piece="journal">
 <g transform="translate(376 726) rotate(5)">
 <path d="M-3 11L98 19 211 9 260 78 148 89 30 81Z" fill="#151e36" opacity=".58"/>
 <path d="M-3 4Q53 0 101 15Q151 -1 209 3L255 72Q198 72 146 81Q92 72 31 76Z" fill="#35506b"/>
@@ -227,5 +249,16 @@ def foreground():
 <path d="M153 65l67-23" stroke="#172740" stroke-width="7" stroke-linecap="round" opacity=".3"/>
 <path d="M151 62l67-23" stroke="#294860" stroke-width="5.5" stroke-linecap="round"/>
 <path d="M218 39l8-2" stroke="#e2a364" stroke-width="4.5" stroke-linecap="round"/>
+</g>
+</g>
+<g data-piece="whale" display="none">
+<ellipse cx="350" cy="831" rx="53" ry="9" fill="#101c38" opacity=".52"/>
+<g transform="translate(350 799)">
+<path d="M-42 9Q-46-21-18-25Q4-28 14-8Q31 10 38-6Q23-13 24-25Q40-26 43-17Q47-31 59-30Q60-14 48-6Q44 28-3 31Q-38 34-42 9Z" fill="#72adc0" stroke="#396080" stroke-width="2"/>
+<path d="M-42 9Q-22 22 8 16Q29 16 43 4Q38 27-3 30Q-36 33-42 9" fill="#f5e3cf"/>
+<path d="M-28-15Q-18-23-7-18" fill="none" stroke="#c3e8e8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="-25" cy="0" r="3.5" fill="#182b45"/><ellipse cx="-18" cy="5" rx="5" ry="2.5" fill="#df9e9f"/>
+<path d="M-4 6Q-6 24 16 22Q13 9 4 6" fill="#5088a8"/>
+</g>
 </g>
 """

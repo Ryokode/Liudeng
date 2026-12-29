@@ -69,6 +69,10 @@ Rest offers 1–60 minutes. Both layers fade together over the final 12 seconds.
 
 Tap the head to look out of the window, the back to roll over or the paws to stretch. Try a second tap for another reaction. Keyboard activation cycles through the poses. In reduced motion you still get a caption. These gestures do not read your writing or start any audio.
 
+### Arrange the desk
+
+Select **Scene → Arrange the desk** or find it in **Settings → Window & motion**. Drag the lamp, plant, mug, book, journal or whale. Select a piece to move it with the arrow buttons or keys. Hold Shift for larger steps. You can also put it away, undo a change or try oak and walnut finishes. Choose **Save** to keep the layout on this device. Cancel leaves the room untouched.
+
 ## Keep your writing
 
 Use Letters to start a draft, try fictional conversation practice or save a letter. **Make a letter** brings over your messages without replies. When adding to an existing letter, only messages you have yet to add are preselected. Change the selection to repeat or skip a paragraph. Clearing the page, opening a saved letter or restoring a draft resets these selections.
