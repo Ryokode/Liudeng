@@ -154,7 +154,8 @@ function renderCalendar(){
  try{if(!locked)items=collection.read().filter(r=>!r.expires).sort((a,b)=>b.time-a.time)}
  catch{container.replaceChildren(el('p','blank',tr('当前无法读取本机收藏，已停止写入。请使用原来的浏览器和文件位置。')));return}
  const section=el('section','dayCard'),bar=el('div','between');
- const title=el('h2','dayTitle',dateLabel(selectedDay,{weekday:'short',day:'numeric',month:'short'}));
+ const year=selectedDay.slice(0,4)===today.slice(0,4)?undefined:'numeric';
+ const title=el('h2','dayTitle',dateLabel(selectedDay,{year,weekday:'short',day:'numeric',month:'short'}));
  const add=button(english?'Check in':'记心情',()=>requestMood(selectedDay,null),'primary');
  add.id='newMood';add.prepend(glyph('plus'));bar.append(title,add);section.append(bar);
  container.replaceChildren(monthGrid(items,locked,today),section);

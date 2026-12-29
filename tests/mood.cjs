@@ -19,6 +19,7 @@ run(async({openCollection,waitFor,load,ev,call,wait,fit,resize})=>{
  await tap('#checkIn');assert.equal(await ev('saveMood.disabled'),true);
  await face(2);await input('moodNote','discarded');await tap('#x');assert.equal(await ev('localStorage.getItem("liudeng.win.shelf.1")'),empty);
  await tap('#todayMood');await day('2024-02-29');
+ assert.ok(await ev('document.querySelector(".dayTitle").textContent.includes("2024")||new Date().getFullYear()===2024'));
  assert.equal(await ev('document.querySelectorAll(".day").length'),29);
  await tap('#newMood');await face(3);await input('feelingLabel','Slow morning');await tap('.tagSuggestions button');
  await input('moodNote','A 🐈 <svg onload=throw>');await fit();await tap('#saveMood');await waitFor('!modal.open');
@@ -43,6 +44,7 @@ run(async({openCollection,waitFor,load,ev,call,wait,fit,resize})=>{
  };
  await writeNote();await tap('#x');assert.equal(await ev('localStorage.getItem("liudeng.win.shelf.1")'),beforeNote);
  await writeNote();await ok();await waitFor('!modal.open');
+ assert.ok(await ev('document.activeElement===document.querySelector(".dayNote")'));
  assert.ok(await ev('document.querySelector(".dayNote .moodNote").textContent==="NoteFixture <svg>\\nsecond line"&&!document.querySelector(".dayNote .moodNote svg")'));
  assert.ok(await ev('document.querySelector(".day[aria-pressed=true]").classList.contains("hasSaved")'));
  assert.deepEqual(await ev('Array.from(document.querySelectorAll(".moodRow"),e=>e.textContent)'),oldMoods);

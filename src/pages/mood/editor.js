@@ -9,7 +9,7 @@ function moodRow(record){
  const stamp=when.toLocaleTimeString(english?'en-US':'zh-CN',{hour:'2-digit',minute:'2-digit'});
  const title=feelingName(detail.index)+(detail.label?' · '+detail.label:'');
  const info=el('div','moodInfo');
- info.append(el('strong','',title),el('small','',localDay(when)===detail.day?stamp:(english?'Added ':'补记于 ')+dateLabel(localDay(when),{month:'short',day:'numeric'})));
+ info.append(el('strong','',title),el('small','',localDay(when)===detail.day?stamp:(english?'Added ':'补记于 ')+localDay(when)));
  summary.append(face(detail.index),info);
  if(record.tag)summary.append(rowTags(record.tag));
  const actions=el('div','moodActions');
@@ -45,7 +45,7 @@ function calendarFields(placeholder,body='',tag=''){
 }
 function dayNoteRow(record){
  const row=el('article','dayNote'),summary=el('div','moodSummary'),info=el('div','moodInfo');
- const added=dateLabel(localDay(record.time),{year:'numeric',month:'short',day:'numeric'});
+ const added=localDay(record.time);
  info.append(el('strong','',tr(dayNoteKind)),el('small','',(english?'Written on ':'写于 ')+added));
  summary.append(glyph('pen'),info);
  if(record.tag)summary.append(rowTags(record.tag));
@@ -74,8 +74,12 @@ function addDayNote(day){
      await collection.save([fresh,...items]);
      if(save.isConnected){
        dismiss();
-       $('addDayNote')?.focus({preventScroll:true});
-       toast(english?'Note saved':'已留下这句补记');
+       const {body}=dayNoteDetails(fresh);
+       const saved=all('.dayNote').find(row=>row.querySelector('.moodNote').textContent===body);
+       if(saved){
+         saved.tabIndex=-1;saved.setAttribute('aria-label',english?'Note saved':'已留下这句补记');
+         saved.focus({preventScroll:true});saved.scrollIntoView({block:'nearest'});
+       }
      }
    }catch(reason){error.textContent=collectionError(reason)}
    finally{save.disabled=false;editor.inert=false}

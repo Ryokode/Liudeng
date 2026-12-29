@@ -42,7 +42,7 @@
 .dayNote .ico{color:var(--blue);width:33px}
 .dayNote .moodNote{border-inline-start:3px solid var(--tint);padding-inline-start:12px}
 .moodSummary{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.moodInfo{display:grid;line-height:1.5;overflow-wrap:anywhere;flex:1;min-width:98px}
+.moodInfo{display:grid;line-height:1.5;overflow-wrap:anywhere;flex:1;min-width:min(100%,126px)}
 .moodInfo small{font-size:12px}
 .moodNote{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--reading)}
 .moodActions{display:flex;gap:12px;justify-content:end}
