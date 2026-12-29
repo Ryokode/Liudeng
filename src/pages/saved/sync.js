@@ -1,11 +1,15 @@
-// Connection material lives only in this page, optionally until Saved locks.
-// It never enters localStorage, native preferences, the API client or a backup.
+// Manual connections expire on lock. Only the explicit automatic setup can
+// save a local, encrypted profile. Both flows share the same preview.
 let activeCloud=null,knownCloud=null;
 const nutstoreDAV='https://dav.jianguoyun.com/dav/';
 const syncLabel=(zh,en)=>english?en:zh;
 function syncHint(zh,en){return el('small','muted',syncLabel(zh,en))}
-function forgetCloud(){knownCloud=null;if(activeCloud)dismiss()}
+function forgetCloud(){
+ stopAuto();autoLoading=false;knownCloud=null;
+ if(activeCloud)dismiss();
+}
 function pauseCloud(){
+ autoSession?.queue.pause();
  if(activeCloud?.connected)dismiss();
  else if($('davPassword'))$('davPassword').value='';
 }
@@ -13,18 +17,23 @@ window.addEventListener('pagehide',forgetCloud);
 function syncRow(){
  const group=el('div','syncRow'),header=el('div','libraryRow');
  const open=button(syncLabel('云同步','Cloud sync'),()=>{
+   if(autoClearing||autoLoading)return;
    if(!shelf)return unlockShelf(openCloud);
    openCloud();
  },'secondary');
  open.id='cloudSync';open.prepend(glyph('cloud'));header.append(open);
  if(knownCloud){
-   const end=button(syncLabel('断开连接','Disconnect'),()=>{forgetCloud();renderSettings()});
+   const end=button(syncLabel('断开连接','Disconnect'),()=>{
+     if(autoStored)return turnOffAuto();
+     forgetCloud();renderSettings();
+   });
    end.id='cloudForget';header.append(end);
  }
- const note=el('p','preferenceHint',knownCloud
-   ?syncLabel('仅本次解锁 · ','Until lock · ')+new URL(knownCloud.config.url).host
-   :syncLabel('WebDAV / 坚果云 · 手动同步加密收藏和心情','WebDAV / Nutstore · Manually sync encrypted entries and moods'));
- group.append(header,note);return group;
+ const toggle=setting(syncLabel('自动同步','Auto-sync'),autoStored,chooseAuto,'autoSync');
+ const box=toggle.querySelector('input');
+ box.disabled=autoLoading||autoClearing;box.setAttribute('aria-describedby','autoStatus');
+ const note=el('p','preferenceHint',autoDescription());note.id='autoStatus';note.role='status';
+ group.append(header,toggle,note);return group;
 }
 function syncError(error){
  const errors={
@@ -35,22 +44,30 @@ function syncError(error){
    remoteChanged:['其他设备可能改过云端文件。请重新连接，核对最新内容。','The cloud file changed. Reconnect to review the latest copy.'],
    cloudFormat:['无法识别此同步文件，未覆盖。请检查地址或应用版本。','Unrecognized sync file. Check the folder and app version.'],
    readonly:['网盘未提供强 ETag，本次只能接收云端记录。','The server did not return a strong ETag. Receive only.'],
+   autoReadonly:['网盘未提供强 ETag，无法开启自动同步。仍可以手动接收。','The server lacks a strong ETag. You can still receive manually.'],
+   review:['上次核对未完成。','The last review did not finish.'],
    folder:['请先在网盘创建文件夹，再填写它的 WebDAV 地址。','Create a folder on the server first and enter its WebDAV URL.'],
    rate:['请求过于频繁，请稍后重试。','Too many requests. Try again later.'],
    quota:['网盘空间不足。','Cloud storage is full.'],
    oversize:['云端文件过大，已停止读取。','The cloud file exceeds the size limit.'],
    timeout:['连接超时，请检查网络后重试。','The connection timed out. Check your network.'],
+   missing:['未找到原同步文件，未自动重建。','The original sync file is missing. It was not recreated.'],
+   profile:['无法保存本机的加密连接。请检查存储权限和空间。','Cannot save the encrypted connection. Check storage permissions and space.'],
+   localSave:['本机保存失败，请检查存储权限和空间。','Local save failed. Check storage permissions and space.'],
    writeUnknown:['无法核实云端写入结果。请重新连接并检查云端版本。','Cloud write could not be verified. Reconnect to check the file.'],
    partial:['云端写入已核实，本机未完成保存。请重新解锁后再同步。','Cloud write verified, but local save failed. Unlock again to sync.']
  };
  if(Object.hasOwn(errors,error?.message))return syncLabel(...errors[error.message]);
  return collectionError(error,syncLabel('无法连接。请检查 HTTPS 地址、网络和服务权限。','Cannot connect. Check the HTTPS address, network and permissions.'));
 }
-function openCloud(){
+function openCloud(setup=false){
  if(!shelf||shelfBusy||activeCloud||veil.open)return;
+ if(autoStored&&!autoSession)return toast(syncLabel('请先关闭自动同步，清除原连接后再设置。','Turn off auto-sync to clear the old connection first.'));
+ if(setup&&autoStored)return;
+ autoSession?.queue.pause();
  const owner=shelf,task=new AbortController(),{signal}=task;
  const run=activeCloud={connected:false};
- let config,client,keep=false;
+ let config,client,prepared,keep=false;
  const live=()=>activeCloud===run&&!signal.aborted&&shelf===owner&&$('modal').open&&!veil.open;
  const guard=()=>{
    if(!live()||shelfBusy||Date.now()>=idleDeadline)throw Error('relocked');
@@ -90,7 +107,9 @@ function openCloud(){
    const help=syncHint('在坚果云「账户信息 → 安全选项」中生成应用密码。指定子文件夹可选「其他 WebDAV」。',
      'Generate an app password under Nutstore account security. Use Other WebDAV for a subfolder.');
    const remember=setting(syncLabel('本次解锁期间记住连接','Keep connected until Saved locks'),false,v=>keep=v,'davRemember');
-   pane.append(help,remember,syncHint('账号和应用密码只发给所选网盘。先读取一个加密文件，核对后再同步。','Only your cloud service receives the login. Read one encrypted file and review before syncing.'));
+   pane.append(help);
+   if(!setup)pane.append(remember);
+   pane.append(syncHint('账号和应用密码只发给所选网盘。先读取一个加密文件，核对后再同步。','Only your cloud service receives the login. Read one encrypted file and review before syncing.'));
    if(windows||ios)pane.append(syncHint('此版本要求服务器开放跨域访问。坚果云建议在 Mac 或安卓端连接。','This version requires server support for CORS. Use Mac or Android for Nutstore.'));
    pane.append(hint);
    const go=button(syncLabel('连接并读取','Connect & read'),async()=>{
@@ -101,7 +120,7 @@ function openCloud(){
      await connect();
    },'primary');
    secret.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();go.click()}};
-   modal(syncLabel('云同步','Cloud sync'),pane);bottom(cancel(),go);
+   modal(setup?syncLabel('设置自动同步','Set up auto-sync'):syncLabel('云同步','Cloud sync'),pane);bottom(cancel(),go);
  }
  async function connect(){
    run.connected=true;
@@ -113,20 +132,22 @@ function openCloud(){
      guard();
      const snapshot=await client.read();
      guard();
-     if(!snapshot.exists&&!collection.read().some(row=>!row.expires)){
+     if(autoSession&&!snapshot.exists)throw Error('missing');
+     if(setup&&!snapshot.tag)throw Error('autoReadonly');
+     if(!setup&&!snapshot.exists&&!collection.read().some(row=>!row.expires)){
        outcome(syncLabel('暂无可同步的记录','Nothing to sync'),syncLabel('未找到云端文件，本机也没有收藏。请核对目录或先收藏一条记录。','No cloud file or local entries. Check the folder or save an entry first.'));return;
      }
-     if(knownCloud&&snapshot.exists){
+     if(knownCloud&&!setup&&snapshot.exists){
        try{
          const opened=await readSealed(snapshot.box,null,{strict:true,cached:knownCloud.keys});
          guard();review(snapshot,opened);return;
-       }catch{if(!live())return}
+       }catch{if(!live())return;if(autoSession)throw Error('cloudFormat')}
      }
-     if(knownCloud){knownCloud=null;renderSettings()}
+     if(knownCloud&&!setup){knownCloud=null;renderSettings()}
      unlock(snapshot);
    }catch(error){
      if(!live())return;
-     knownCloud=null;
+     if(!autoSession&&!setup)knownCloud=null;
      outcome(syncLabel('读取未完成','Could not read cloud file'),syncError(error));
    }
  }
@@ -154,7 +175,11 @@ function openCloud(){
      hint.textContent=tr('正在本机处理…');
      try{
        let opened;
-       if(create){
+       if(setup){
+         const salt=create?crypto.getRandomValues(new Uint8Array(16)):sealedParts(snapshot.box,true).salt;
+         prepared=await prepareAuto(owner.key,config,value,salt);
+         opened=create?{items:[],...prepared.keys}:await readSealed(snapshot.box,null,{strict:true,cached:prepared.keys});
+       }else if(create){
          const salt=crypto.getRandomValues(new Uint8Array(16));
          opened={items:[],salt,key:await backupKey(value,salt)};
        }else opened=await readSealed(snapshot.box,value,{strict:true});
@@ -179,38 +204,57 @@ function openCloud(){
      const now=collection.read();
      if(now.length!==original.length||now.some((row,i)=>!sameSavedRow(row,original[i])))throw Error('changed');
    };
-   const remember=()=>{if(keep)knownCloud={config,keys:{key,salt}}};
-   if(snapshot.exists&&keep){remember();renderSettings()}
+   const automatic=setup||!!autoSession;
+   const remember=()=>{if(keep&&!automatic)knownCloud={config,keys:{key,salt}}};
+   if(snapshot.exists&&keep&&!automatic){remember();renderSettings()}
    const apply=async result=>{
      if(!live())return;
-     const upload=!!(result.outgoing||result.pushed);
+     const upload=!!(result.outgoing||result.pushed||(setup&&!snapshot.exists));
      const receive=!!(result.incoming||result.pulled);
-     if(!upload&&!receive)return;
+     if(!upload&&!receive&&!automatic)return;
      run.committing=true;
+     // Keep the old queue stopped until the newly approved exclusions are
+     // safely saved. A failed or cancelled confirmation must not race a poll.
+     if(autoSession){
+       autoSession.queue.stop();autoSession.state='stopped';autoSession.reason='review';
+     }
      modal(syncLabel('正在同步','Syncing'),el('p','syncTarget',config.url),
        syncHint('正在核对两端的版本。中途离开时，已发送的修改可能生效。','Checking both versions. A write already sent may complete if you leave.'));
      bottom(cancel());
-     let wrote=false;
+     let wrote=false,applied=false;
      try{
        check();
        const data=upload?await sealWithKey(result.remote,key,salt):'';
-       await client.apply(snapshot,data,async()=>{
+       const verified=await client.apply(snapshot,data,async()=>{
          check();
-         if(await nativeRequest('current')!=='current')throw Error('changed');
+         if(await nativeRequest(automatic?'autoCurrent':'current')!=='current')throw Error('changed');
          check();
        });
        wrote=upload;
        check();
-       if(receive)await collection.save(result.local);
+       if(receive)await collection.save(result.local,()=>{if(!live())throw Error('relocked')});
        if(!live())return;
+       applied=true;
+       if(automatic){
+         if(!verified.tag)throw Error('autoReadonly');
+         const link=prepared||autoSession.link,seen=syncBaseline(result.local,result.remote);
+         const pending=automaticSelection(planSync(result.local,result.remote),seen).pending;
+         await saveAuto(owner,link,seen,guard);
+         autoStored=true;
+         if(!live()){paintAuto();return}
+         startAuto(owner,link,seen,verified.tag,pending);
+       }
        remember();
-       outcome(syncLabel('同步完成','Sync complete'),syncSummary(result)+
+       outcome(setup?syncLabel('自动同步已开启','Auto-sync enabled'):syncLabel('同步完成','Sync complete'),syncSummary(result)+
          (upload?syncLabel('。已回读核实云端文件。','. The cloud file was read back and verified.'):''));
      }catch(error){
-       if(live())outcome(syncLabel('同步未完成','Sync incomplete'),syncError(wrote?Error('partial'):error));
+       if(!live())return;
+       if(automatic&&applied){
+         outcome(syncLabel('自动同步未就绪','Auto-sync unavailable'),syncSummary(result)+' · '+syncError(error));
+       }else outcome(syncLabel('同步未完成','Sync incomplete'),syncError(wrote?Error('partial'):error));
      }
    };
-   showSyncReview(plan,config.url,snapshot,apply);
+   showSyncReview(plan,config.url,snapshot,apply,{setup,selection:autoSession&&automaticSelection(plan,autoSession.seen)});
  }
  if(knownCloud){config=knownCloud.config;keep=true;connect()}
  else connectForm();

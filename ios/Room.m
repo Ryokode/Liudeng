@@ -98,7 +98,10 @@
     self.room.shield.hidden = NO;
     [self.room.web evaluateJavaScript:@"window.roomPause?.()" completionHandler:nil];
 }
-- (void)sceneDidBecomeActive:(UIScene *)scene { self.room.shield.hidden = YES; }
+- (void)sceneDidBecomeActive:(UIScene *)scene {
+    self.room.shield.hidden = YES;
+    [self.room.web evaluateJavaScript:@"window.roomResume?.()" completionHandler:nil];
+}
 - (void)sceneDidDisconnect:(UIScene *)scene {
     [self.room.web.configuration.userContentController removeScriptMessageHandlerForName:@"ldBackup"
         contentWorld:WKContentWorld.pageWorld];

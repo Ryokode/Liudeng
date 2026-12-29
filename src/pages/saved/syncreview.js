@@ -76,16 +76,17 @@ function syncConflicts(records,choices,writable,update){
  }
  panel.append(nav,variants,label,hint);show();return panel;
 }
-function showSyncReview(plan,target,snapshot,apply){
+function showSyncReview(plan,target,snapshot,apply,{setup=false,selection=null}={}){
  const {uploads,downloads,conflicts,common,skipped}=plan;
  const writable=!!snapshot.tag;
  const choices=conflicts.map(()=>'skip');
- const send=new Set(writable?uploads.keys():[]),receive=new Set(downloads.keys());
+ const automatic=setup||!!selection;
+ const send=new Set(writable?(selection?.send??uploads.keys()):[]),receive=new Set(selection?.receive??downloads.keys());
  const pane=el('div','syncPane'),status=el('p','syncSummary');status.id='syncSummary';status.role='status';
  const detail=el('small','muted',english?'Already shared '+common+' · Conflicts '+conflicts.length+' · Skipped in trash '+skipped:
    '已有 '+common+' 条 · 待核对 '+conflicts.length+' 条 · 跳过回收站 '+skipped+' 条');
  const changed=uploads.length+downloads.length+conflicts.length;
- const cancel=button(changed?tr('取消'):syncLabel('完成','Done'),dismiss,changed?'textBtn':'primary');
+ const cancel=button(changed||automatic?tr('取消'):syncLabel('完成','Done'),dismiss,changed||automatic?'textBtn':'primary');
  const confirm=button('',()=>{
    if(confirm.disabled)return;
    confirm.disabled=true;
@@ -96,8 +97,12 @@ function showSyncReview(plan,target,snapshot,apply){
    try{
      const result=plan.resolve({choices,send,receive});
      const replace=result.pulled+result.pushed;
-     confirm.disabled=!(replace||result.incoming||result.outgoing);
-     confirm.textContent=replace?syncLabel('确认替换并同步','Replace & sync'):
+     const transfers=replace+result.incoming+result.outgoing;
+     confirm.disabled=!(transfers||(automatic&&writable));
+     confirm.textContent=setup?(replace?syncLabel('替换并开启','Replace & enable'):
+         !snapshot.exists&&!transfers?syncLabel('创建空文件并开启','Create empty file & enable'):
+         transfers?syncLabel('同步并开启','Sync & enable'):syncLabel('开启自动同步','Enable auto-sync')):
+       automatic&&!transfers?syncLabel('确认选择','Confirm choices'):replace?syncLabel('确认替换并同步','Replace & sync'):
        !snapshot.exists?syncLabel('创建并同步','Create & sync'):syncLabel('确认同步','Confirm sync');
      status.textContent=syncSummary(result);
    }catch(error){
@@ -106,14 +111,23 @@ function showSyncReview(plan,target,snapshot,apply){
    }
  }
  pane.append(el('small','syncTarget',target),detail);
+ if(automatic)pane.append(syncHint('确认后只自动同步今后新增的记录。未勾选的记录和版本差异会留待手动核对。',
+   'After confirmation only future additions sync automatically. Unchecked entries and conflicts stay for manual review.'));
+ if(setup)pane.append(syncHint('本机将加密保存连接信息。解锁收藏夹后恢复，关闭开关即可清除。','This device will store the encrypted connection. Unlocking Saved resumes sync. Turn off to remove it.'));
  if(!writable&&uploads.length+conflicts.length)pane.append(el('small','muted',syncError(Error('readonly'))));
  if(downloads.length)pane.append(syncSelection(syncLabel('接收云端新增','Receive from cloud'),'syncReceive',downloads,receive,update));
  if(uploads.length&&writable)pane.append(syncSelection(syncLabel('上传本机新增','Send to cloud'),'syncSend',uploads,send,update));
  if(conflicts.length)pane.append(syncConflicts(conflicts,choices,writable,update));
  if(changed){
-   pane.append(syncHint('仅同步所选收藏、心情和日历补记，不含草稿和回收站。删除不同步，已彻底删除的记录可能再次出现。','Only selected entries, moods and calendar notes sync. Drafts and trash stay local. Deletions do not sync, so removed entries may return.'),status);
+   if(!automatic)pane.append(syncHint('仅同步所选收藏、心情和日历补记，不含草稿和回收站。删除不同步，已彻底删除的记录可能再次出现。','Only selected entries, moods and calendar notes sync. Drafts and trash stay local. Deletions do not sync, so removed entries may return.'));
+   pane.append(status);
    update();
- }else pane.append(el('p','syncSummary',syncLabel('暂无需要同步的改动','No changes to sync')));
+ }else{
+   if(automatic)update();
+   pane.append(el('p','syncSummary',!snapshot.exists
+     ?syncLabel('确认后会创建空的加密文件，第一条新记录将在保存后同步。','Confirm to create an empty encrypted file. Your first new entry will sync after saving.')
+     :syncLabel('暂无需要同步的改动','No changes to sync')));
+ }
  modal(syncLabel('核对同步内容','Review sync'),pane);
- bottom(cancel,...(changed?[confirm]:[]));
+ bottom(cancel,...(changed||automatic?[confirm]:[]));
 }

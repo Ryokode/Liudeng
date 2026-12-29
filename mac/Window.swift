@@ -61,6 +61,10 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         shelf=ShelfFile(directory:root.appendingPathComponent("Liudeng",isDirectory:true))
         #endif
         let config=WKWebViewConfiguration()
+        // The bridge is unavailable until didFinish. Expose only whether the
+        // switch is on, leaving the encrypted profile on disk until unlock.
+        let hasAutoProfile=manager.fileExists(atPath:autoFile.file.path)
+        config.userContentController.addUserScript(WKUserScript(source:"window.ldHasAutoProfile="+(hasAutoProfile ? "true":"false"),injectionTime:.atDocumentStart,forMainFrameOnly:true))
         config.userContentController.addUserScript(WKUserScript(source:"window.ldEnglish="+(english ? "true":"false"),injectionTime:.atDocumentStart,forMainFrameOnly:true))
         if let mix=UserDefaults.standard.string(forKey:"Mix1"), validMix(mix){
             config.userContentController.addUserScript(WKUserScript(source:"window.ldMix='\(mix)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))

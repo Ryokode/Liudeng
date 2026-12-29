@@ -16,6 +16,9 @@ extension RoomController {
         Task { @MainActor in
             do{
                 if let stage=ProcessInfo.processInfo.environment["LD_RESTART_MODE"]{
+                    let peer=ephemeral.appendingPathComponent("fictional-server.liudeng")
+                    if stage=="read" {try FixtureDAVProtocol.restore(Data(contentsOf:peer))}
+                    let originalCloud=FixtureDAVProtocol.snapshot()
                     let passed=try await web.callAsyncJavaScript(#"""
                     const $=q=>document.querySelector(q),tap=q=>$(q).click(),ok=()=>tap('#modalActions .primary');
                     const wait=async fn=>{for(let n=0;n<180;n++){if(fn())return;await new Promise(r=>setTimeout(r,24))}throw Error('Timed out: '+fn.toString())};
@@ -39,16 +42,28 @@ extension RoomController {
                       tap('#settings');tap('[data-theme=moss]');tap('[data-landscape=dusk]');
                       await wait(()=>document.documentElement.dataset.palette==='moss');
                       await webkit.messageHandlers.ldShelf.postMessage({action:'look',box:'moss|dusk|90|full|regular|0|0|0|0'});
+                      tap('#autoSync');ok();await wait(()=>$('#davURL'));
+                      tap('#content [data-value=other]');
+                      $('#davURL').value='https://dav.example.invalid/room/';
+                      $('#davAccount').value='fixture';$('#davPassword').value='app-password-only';ok();
+                      await wait(()=>$('#davAgain'));
+                      $('#davKey').value=$('#davAgain').value='fixture-sync-phrase';ok();
+                      await wait(()=>$('#syncConfirm'));ok();
+                      await wait(()=>$('.syncOutcome')&&$('#autoSync').checked);ok();
                       return 'write';
                     }
                     if(stage!=='read'||$('#message').value||$('#letter').value||$('#entries').textContent)throw Error('Unexpected restored draft');
                     if(document.documentElement.dataset.palette!=='moss'||$('#scene').dataset.view!=='dusk')throw Error('Missing appearance');
+                    tap('#settings');
+                    if(!$('#autoSync').checked||$('#cloudForget')||$('#autoStatus').textContent.includes('example.invalid'))throw Error('Cold start profile');
                     tap('[data-page=keeps]');
                     if($('.kept')||document.body.textContent.includes(phrase))throw Error('Not locked');
                     tap('#list .primary');await wait(()=>!!document.querySelector('[type=password]'));
                     if(document.querySelectorAll('[type=password]').length!==1)throw Error('No prior collection');
                     enter();ok();await wait(()=>$('.kept .body')?.textContent===phrase);
                     if(document.querySelectorAll('.kept').length!==1)throw Error('More than authorised');
+                    tap('#settings');ldWindow.wake();
+                    await wait(()=>$('#autoStatus').textContent.includes('上次检查'));
                     tap('[data-page=write]');tap('#draft');await wait(()=>!!$('[type=password]'));
                     enter();ok();await wait(()=>$('#dialogTitle').textContent.includes('恢复'));ok();
                     await wait(()=>$('#draft').textContent==='已加密暂存');
@@ -69,11 +84,15 @@ extension RoomController {
                     if(document.body.textContent.includes('MacMoodFixture'))throw Error('Mood not locked');
                     tap('#openCalendar');await wait(()=>!!$('[type=password]'));enter();ok();
                     await wait(()=>$('.moodNote')?.textContent==='MacMoodFixture');
+                    tap('#settings');await wait(()=>$('#autoStatus').textContent.includes('上次检查'));
+                    tap('#autoSync');await wait(()=>!$('#autoSync').checked);
                     await webkit.messageHandlers.ldShelf.postMessage({action:'look',box:'system|night|90|full|regular|0|0|0|0'});
                     return 'read';
                     """#,arguments:["stage":stage],in:nil,contentWorld:.page)
                     guard let actual=passed as? String,actual==stage else{throw ShelfFailure.unavailable}
-                    finishTest("OK restart "+stage,code:0)
+                    guard let updated=FixtureDAVProtocol.snapshot(),updated != originalCloud else{throw ShelfFailure.unavailable}
+                    if stage=="write" {try updated.write(to:peer,options:.atomic)}
+                    finishTest("OK restart "+stage+" including encrypted auto-sync",code:0)
                     return
                 }
                 let input=ProcessInfo.processInfo.environment["LD_CHECK_EXCHANGE"] ?? ""
@@ -142,7 +161,9 @@ extension RoomController {
                    tap('#backup');enter(fixturePass);ok();
                    await until(()=>!$('#modal').open&&$('#toast').textContent.includes('备份已保存'),'re-export');
                 }
-                tap('#settings');tap('#cloudSync');tap('#content [data-value=other]');
+                tap('#settings');
+                check(!$('#autoSync').checked&&!$('#autoSync').disabled,'automatic sync must default off');
+                tap('#cloudSync');tap('#content [data-value=other]');
                 type('#davURL','https://dav.example.invalid/room/');type('#davAccount','fixture');
                 type('#davPassword','app-password-only');tap('#davRemember');ok();
                 await until(()=>$('#davAgain'),'new WebDAV file');
@@ -153,7 +174,24 @@ extension RoomController {
                 check($('.syncOutcome').textContent.includes('已回读核实'),'cloud write confirmation');ok();
                 tap('#cloudSync');await until(()=>$('.syncSummary'),'repeat sync');
                 check(!$('#syncConfirm')&&$('.syncSummary').textContent.includes('暂无'),'should not write twice');
-                ok();tap('#cloudForget');
+                ok();tap('#autoSync');
+                check($('#autoConsent')?.textContent.includes('加密保存')&&!$('#autoSync').checked,'missing local storage notice');
+                ok();await until(()=>$('#davKey'),'auto sync key');
+                enter('cloud-phrase-fixture');ok();
+                await until(()=>$('#syncConfirm'),'enable without changes');
+                ok();await until(()=>$('.syncOutcome'),'enable sync');ok();
+                check($('#autoSync').checked,'automatic sync not enabled');
+                const localProfile=await webkit.messageHandlers.ldShelf.postMessage({action:'autoRead',box:''});
+                check(JSON.parse(localProfile).format==='liudeng-auto-1'&&!/example|fixture|password/.test(localProfile),'unencrypted connection');
+                tap('[data-page=keeps]');tap('#lockShelf');tap('#settings');
+                check($('#autoSync').checked&&!$('#cloudForget')&&!$('#autoStatus').textContent.includes('example.invalid'),'lock exposed cloud identity');
+                tap('[data-page=keeps]');tap('#list .primary');await until(()=>$('#content input[type=password]'),'unlock for sync');
+                enter(password);ok();await until(()=>!$('#modal').open,'unlock after auto');tap('#settings');
+                check($('#cloudForget')&&$('#autoStatus').textContent.includes('dav.example.invalid'),'restore encrypted profile');
+                ldWindow.wake();
+                await until(()=>$('#autoStatus').textContent.includes('上次检查'),'automatic foreground check');
+                tap('#cloudForget');await until(()=>!$('#autoSync').checked,'auto disconnect');
+                check((await webkit.messageHandlers.ldShelf.postMessage({action:'autoRead',box:''}))==='','profile still on disk');
                 check(!$('#cloudForget')&&localStorage.length===0,'browser store must be unused');
                 tap('[data-page=now]');tap('#end');ok();
                 check(ldWindow.quitState()==='empty','cleared state');
@@ -167,11 +205,12 @@ extension RoomController {
                 check(ldWindow.quitState()==='empty','cleared second draft');
                 tap('#rain');check(getComputedStyle($('.rain')).opacity==='0','rain is off');tap('#rain');
                 let blocked=0;
-                for(const o of [{action:'look',box:phrase},{action:'note',box:''},{action:'commit',box:phrase},{action:'read',box:'file'}]){
+                for(const o of [{action:'look',box:phrase},{action:'note',box:''},{action:'commit',box:phrase},{action:'read',box:'file'},
+                                {action:'autoWrite',box:encrypted},{action:'commit',box:localProfile},{action:'autoClear',box:phrase}]){
                     try{await webkit.messageHandlers.ldShelf.postMessage(o)}catch{blocked++}
                 }
-                check(blocked===4,'bridge accepted invalid input');
-                return 'OK file load, Unicode, local snippets, drafts, curtain, lock, wrong password, unlock, export, import, consent, practice, weather, bridge, offline WebDAV round trip';
+                check(blocked===7,'bridge accepted invalid input');
+                return 'OK file load, Unicode, local snippets, drafts, curtain, lock, wrong password, unlock, export, import, consent, practice, weather, bridge, offline WebDAV round trip, encrypted auto-sync and disconnect';
                 """#,arguments:["otherArchive":input],in:nil,contentWorld:.page)
                 let live=try Data(contentsOf:shelf.file)
                 let backup=try Data(contentsOf:ephemeral.appendingPathComponent("backup.liudeng"))

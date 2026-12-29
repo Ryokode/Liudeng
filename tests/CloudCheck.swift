@@ -6,6 +6,12 @@ import Foundation
 final class FixtureDAVProtocol: URLProtocol, @unchecked Sendable {
     private static let lock = NSLock()
     private static var fixture: Data?
+    static func restore(_ snapshot:Data) throws {
+        try ShelfEnvelope.validate(snapshot)
+        lock.lock()
+        defer {lock.unlock()}
+        fixture=snapshot
+    }
     static func snapshot() -> Data? {
         lock.lock()
         defer {lock.unlock()}

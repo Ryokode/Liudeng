@@ -1,20 +1,21 @@
 // The Mac page uses a file in the app container. WKWebView has an ephemeral
 // data store. Only encrypted envelopes go through this tightly scoped bridge.
 let shelf=null,shelfBusy=false,opening=false;
-async function nativeRequest(action,box=''){
- if(windows||handheld)return browserShelf(action,box);
+async function nativeRequest(action,box='',guard){
+ if(windows||handheld)return browserShelf(action,box,guard);
  const host=globalThis.webkit?.messageHandlers?.ldShelf;
  if(!macHost||!host||!['read','current','commit','export','draftRead','draftWrite','noteRead','noteWrite',
    'autoRead','autoCurrent','autoWrite','autoClear'].includes(action))throw Error('no storage bridge');
  return host.postMessage({action,box});
 }
-async function persistShelf(items){
+async function persistShelf(items,guard){
  if(shelfBusy||!shelf)throw Error('not unlocked');
  shelfBusy=true;
  try{
    const current=shelf,blob=await sealWithKey(items,current.key,current.salt);
    if(shelf!==current)throw Error('relocked');
-   const ok=await nativeRequest('commit',blob);
+   if(guard)guard();
+   const ok=await nativeRequest('commit',blob,guard);
    if(ok==='changed')throw Error('changed');
    if(ok!=='saved')throw Error('not saved');
    current.items=items;

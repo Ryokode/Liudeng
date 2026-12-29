@@ -16,6 +16,50 @@ const letter={kind:'未寄信',time:60,text:'给 ABC\n\n内容',addr:3};
 const pass='fixture-cloud-phrase',secret='fixture-app-password',user='test-account';
 const server='https://dav.example.invalid/dav';
 const target=webDAVConfig(server,user,secret);
+async function checkQueue(){
+ let now=1000000,online=true,timer=null,run=0,status,fail='',hold;
+ const create=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/services/autoqueue.js'),'utf8')+'\ncreateAutoQueue',{
+   Date:{now:()=>now},AbortController,
+   setTimeout(fn,delay){assert.equal(timer,null);return timer={fn,delay}},
+   clearTimeout(id){if(timer===id)timer=null}
+ });
+ function fire(){
+   const {fn,delay}=timer;timer=null;now+=delay;
+   return fn();
+ }
+ const options={eligible:()=>online,report:s=>status=s,execute:async signal=>{
+   run++;
+   if(fail==='hold')await new Promise(resolve=>{hold={signal,resolve}});
+   else if(fail)throw Error(fail);
+   return 0;
+ }};
+ const q=create(options);
+ assert.equal(timer.delay,1500);
+ online=false;q.wake();assert.equal(timer,null);
+ online=true;q.wake(true);await fire();
+ assert.equal(timer.delay,120000);
+ q.edited();now+=3200;q.edited();assert.equal(timer.delay,4000);
+ fail='hold';const running=fire();
+ q.wake(true);assert.equal(timer,null);
+ q.edited();assert.ok(hold.signal.aborted);assert.equal(timer,null);
+ hold.resolve();await running;
+ assert.equal(timer.delay,4000);assert.equal(run,2);
+ fail='network';
+ for(const delay of [30000,120000,300000]){
+   await fire();assert.equal(status,'retry');
+   q.wake(true);q.edited();assert.equal(timer.delay,delay);
+ }
+ await fire();assert.equal(status,'stopped');assert.equal(timer,null);
+ q.edited();q.wake();assert.equal(timer,null);
+ for(const reason of ['denied','writeUnknown','missing','profile','readonly']){
+   fail=reason;const next=create(options);await fire();next.wake(true);
+   assert.equal(status,'stopped');assert.equal(timer,null);
+ }
+ fail='hold';const last=create({...options,justChecked:true});
+ assert.equal(timer.delay,120000);
+ const pending=fire();last.stop();hold.resolve();await pending;
+ assert.equal(timer,null);assert.ok(hold.signal.aborted);
+}
 async function checkAuto(local,cloud){
  const baseline=api.syncBaseline(local,cloud);
  const next=planSync([...local.filter(r=>r!==trash),row('added here',78),row('ambiguous',80)],
@@ -28,6 +72,8 @@ async function checkAuto(local,cloud){
  assert.ok(automatic.remote.some(r=>r.time===78)&&automatic.local.some(r=>r.time===79));
  assert.ok(!automatic.remote.some(r=>r.time===1)&&!automatic.local.some(r=>r.time===3));
  assert.equal(planSync([a],[]).resolve(api.automaticSelection(planSync([a],[]),[1])).outgoing,0);
+ const collision=planSync([a,mood,trash],[a,other,row('ambiguous common',a.time),row('ambiguous edit',mood.time),row('ambiguous trash',trash.time)]);
+ assert.equal(collision.resolve(api.automaticSelection(collision,[])).incoming,0);
  const saved=await readSealed(await seal(local,'fixture local password'),'fixture local password');
  const remoteFile=await seal(cloud,pass);
  const cloudKey=(await readSealed(remoteFile,pass)).salt;
@@ -53,6 +99,7 @@ async function checkAuto(local,cloud){
  await assert.rejects(api.openAuto(saved.key,await api.sealAuto(saved.key,{...link,config:{...target,url:'http://example.invalid/Liudeng-Sync.liudeng'}},[])));
 }
 async function test(){
+ await checkQueue();
  assert.equal(target.url,server+'/Liudeng-Sync.liudeng');
  assert.equal(atob(target.auth),user+':'+secret);
  assert.equal(webDAVConfig(server+'/我的目录/',user,secret).url,server+'/'+encodeURIComponent('我的目录')+'/Liudeng-Sync.liudeng');
@@ -110,7 +157,10 @@ async function test(){
  let box='',version=0,writes=0,mode='';
  const peer=async p=>{
    assert.equal(p.url,target.url);assert.equal(p.auth,target.auth);
-   if(!p.match)return box?{status:200,box,tag:'"v'+version+'"'}:{status:404};
+   if(!p.box){
+     if(p.match==='"v'+version+'"'&&box)return {status:304};
+     return box?{status:200,box,tag:'"v'+version+'"'}:{status:404};
+   }
    if(mode==='race')return {status:412};
    assert.ok(p.box&&!p.box.includes(pass)&&!p.box.includes(secret)&&!p.box.includes('First'));
    if(p.match!==(box?'"v'+version+'"':'*'))return {status:412};
@@ -125,6 +175,10 @@ async function test(){
  assert.equal(writes,1);
  await assert.rejects(phone.apply(initial,encrypted,guard),/remoteChanged/);
  const state=await phone.read();
+ assert.equal((await phone.read(state.tag)).unchanged,true);
+ assert.equal((await phone.read('"old"')).box,encrypted);
+ await assert.rejects(connect(async()=>({status:304})).read(),/redirect/);
+ assert.equal(writes,1);
  const opened=await readSealed(state.box,pass,{strict:true});
  assert.equal(opened.key.extractable,false);
  assert.equal(opened.items[0].text,mood.text);

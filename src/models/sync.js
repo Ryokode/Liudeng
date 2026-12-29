@@ -70,7 +70,10 @@ function planSync(localRows,remoteRows){
    return {local:sorted(here),remote:sorted(there),pulled,pushed,
      incoming:here.length-local.length,outgoing:there.length-remote.length};
  }
- return {downloads,uploads,conflicts,common,skipped,resolve};
+ const reserved=new Set(trashed.map(row=>row.time));
+ used.forEach(i=>reserved.add(local[i].time));
+ paired.forEach(j=>reserved.add(remote[j].time));
+ return {downloads,uploads,conflicts,common,skipped,resolve,reserved};
 }
 
 // Creation times survive edits and are only used to veto automatic adds.
@@ -80,7 +83,7 @@ function syncBaseline(local,remote){
  return [...new Set([...local,...remote].map(row=>row.time))].sort((a,b)=>a-b);
 }
 function automaticSelection(plan,seen){
- const held=new Set(seen),candidates=new Set();
+ const held=new Set([...seen,...plan.reserved]),candidates=new Set();
  for(const {time} of [...plan.uploads,...plan.downloads]){
    if(candidates.has(time))held.add(time);
    candidates.add(time);

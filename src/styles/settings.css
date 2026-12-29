@@ -20,6 +20,11 @@
 .syncPane small,.syncTarget{font-size:13px;line-height:1.6}
 .syncTarget,.syncOutcome{overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
 .syncPane p,.syncOutcome{margin:0}
+#autoConsent{gap:15px}
+#autoConsent .settingTitle{gap:7px;font-size:15px;margin-bottom:5px}
+#autoConsent .ico{width:27px;height:27px;padding:5px;border-radius:9px}
+#autoConsent p{font-size:14px;line-height:1.65}
+#autoConsent small{border-top:1px solid var(--line);padding-top:10px}
 .syncPane :is(.switchRow,label,summary){cursor:pointer}
 .syncPane .switchRow{justify-content:flex-start;gap:8px}
 .syncPane .segmented{background:var(--tint);width:100%;flex-wrap:wrap}

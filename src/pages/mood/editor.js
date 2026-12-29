@@ -59,6 +59,7 @@ function addDayNote(day){
  const editor=el('div','moodEditor');
  const {note,tags,suggestions}=calendarFields(english?'What would you add today?':'现在想补上一句什么？');
  const hint=el('small','',english?'Saves a separate encrypted note. The original entries and mood counts stay as they were.':'会单独存入加密收藏，保留原文，不计入心情统计。');
+ if(autoStored)hint.textContent+=syncLabel('新补记会加密同步到网盘。',' New notes sync to your cloud encrypted.');
  const error=el('small','moodError');error.role='alert';
  const save=button(english?'Save note':'保存补记',async()=>{
    if(save.disabled||!note.value.trim())return;
@@ -100,7 +101,9 @@ function editMood(day,initial,original=null){
  const label=field(english?'Your own word (optional)':'用自己的词形容（可选）');
  label.id='feelingLabel';label.maxLength=20;label.value=existing?.label||'';
  const {note,tags,suggestions}=calendarFields(english?'What stood out? A few words are enough.':'有什么想记住的？也可以留空。',existing?.note,original?.tag);
- const hint=el('small','',english?'Saves to your encrypted collection and its backups. Nothing is sent online.':'保存到本机加密收藏，随收藏备份。不会联网发送。');
+ const hint=el('small','',autoStored
+   ?syncLabel('自动同步已开启。新增心情会加密同步，已有记录的版本差异可在「云同步」核对。','Auto-sync is on. New moods sync encrypted. Review different versions in Cloud sync.')
+   :syncLabel('保存到本机加密收藏，随收藏备份。不会自动上传。','Saves to your encrypted collection and backups. No automatic upload.'));
  const error=el('small','moodError');error.role='alert';
  const save=button(english?'Save':'保存记录',async()=>{
    if(index===null||save.disabled||saving)return;

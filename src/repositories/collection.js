@@ -2,8 +2,8 @@
 function createCollectionRepository(store){
  const listeners=new Set();
  function read(){return checked(store.read())}
- async function save(records){
-   await store.write(checked(records));
+ async function save(records,guard){
+   await store.write(checked(records),guard);
    for(const notify of listeners)notify();
  }
  function subscribe(notify){

@@ -101,6 +101,7 @@ public final class RoomActivity extends Activity {
         cover.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
         bars(immersive);
+        js("window.roomResume?.()");
     }
     private void authenticate(boolean enable){
         if(!resumed||challenge!=null||(!locked&&!enable))return;

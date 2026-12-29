@@ -3,7 +3,7 @@
 const browserKey=ios?'liudeng.ios.shelf.1':android?'liudeng.android.shelf.1':'liudeng.win.shelf.1';
 const autoStoreKey=browserKey+'.auto.1';
 let knownBrowserArchive=null,knownAutoBox=null;
-function browserShelf(action,box){
+function browserShelf(action,box,guard){
  if(!windows&&!handheld)throw Error('not portable');
  const read=()=>localStorage.getItem(browserKey)??'';
  const readAuto=()=>localStorage.getItem(autoStoreKey)??'';
@@ -16,11 +16,13 @@ function browserShelf(action,box){
  }
  if(action==='autoCurrent')return current()&&sameProfile()?'current':'changed';
  if(action==='autoClear'||action==='autoWrite'){
+   const expected=knownAutoBox;
    const change=()=>{
      if(action==='autoClear'){
        localStorage.removeItem(autoStoreKey);knownAutoBox='';return 'saved';
      }
-     if(!current()||!sameProfile())return 'changed';
+     if(guard)guard();
+     if(!current()||!sameProfile()||expected!==knownAutoBox)return 'changed';
      autoParts(box);
      localStorage.setItem(autoStoreKey,box);knownAutoBox=box;return 'saved';
    };
@@ -34,6 +36,7 @@ function browserShelf(action,box){
  if(action==='current')return current()?'current':'changed';
  if(action!=='commit')throw Error('not available');
  function storeBox(){
+   if(guard)guard();
    if(!current())throw Error('changed');
    const obj=JSON.parse(box);
    if(obj.format!=='liudeng-1'||box.length>2700000||typeof obj.data!=='string'||

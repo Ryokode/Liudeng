@@ -30,6 +30,8 @@ function reviewImport(records){
    }
  }
  const panels=[];
+ if(autoStored)panels.push(syncHint('自动同步已开启，新导入的记录也可能上传。若只想保存在本机，请先在设置里关闭自动同步。',
+   'Auto-sync is on. Imported additions may also upload. To keep them local, turn off auto-sync first.'));
  if(conflicts.length){
    let index=0;
    const versions=el('div','moodVersions'),nav=el('div','between reviewNav'),position=el('strong');

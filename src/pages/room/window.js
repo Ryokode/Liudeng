@@ -24,6 +24,7 @@ function reveal(){
  veil.close();document.body.classList.remove('covered');
  if(coveredFocus?.isConnected)coveredFocus.focus({preventScroll:true});
  coveredFocus=null;
+ resumeAuto(true);
 }
 veil.oncancel=e=>e.preventDefault();
 click('cover',conceal);click('returnRoom',reveal);
@@ -91,6 +92,7 @@ for(const [id,cls] of [['light','lampOff'],['rain','dry']]){
 document.addEventListener('visibilitychange',()=>{
  document.body.classList.toggle('sleeping',document.hidden);
  if(document.hidden){pauseCloud();flushDraft();mute();if(autoCover)conceal()}
+ else resumeAuto(true);
 });
 window.addEventListener('pagehide',()=>{
  yawn.reset();clearTimeout(catTimer);

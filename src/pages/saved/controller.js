@@ -45,7 +45,9 @@ function keep(item){
  if(planned.length>countMax||bytes>sizeMax)
    return capacityDialog(item,snapshot,planned,Error(planned.length>countMax?'length':'capacity'));
  const details=el('div');
- details.append(el('p','',tr('只把选中的这段文字放进本机的加密收藏。其他内容不保存。')),
+ details.append(el('p','',autoStored
+   ?syncLabel('自动同步已开启。选中的这段文字会加入加密收藏，并加密同步到网盘。','Auto-sync is on. This selection will be saved and synced to your cloud in encrypted form.')
+   :tr('只把选中的这段文字放进本机的加密收藏。其他内容不保存。')),
    el('small','muted',(english?'After saving: ':'预计保存后 ')+capacityText(planned,bytes)));
  confirmAction(tr('加入加密收藏？'),details,tr('确认收藏'),async()=>{
    let items;
