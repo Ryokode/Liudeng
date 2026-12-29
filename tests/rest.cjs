@@ -22,8 +22,9 @@ run(async({ev,call,load,fit,resize,wait,shot,errors})=>{
 })()`});
  await load('out/Windows/Liudeng.html');await fit();
  await hit('#changeView');await shot('views',.55);await hit('#x');
- for(const v of ['dawn','dusk','snow','night']){
+ for(const v of ['dawn','dusk','snow','summer','city','night']){
   await clickView(v);await wait(70);await shot('room-'+v,.7);
+  assert.equal(await ev('document.getElementById("scene").dataset.view'),v);
   assert.equal(await ev('gains.length'),0);
   assert.equal(await ev('Array.from(document.querySelectorAll(".view")).filter(el=>getComputedStyle(el).display!=="none").length'),1);
   await hit('#rain');await wait(20);
@@ -54,5 +55,5 @@ run(async({ev,call,load,fit,resize,wait,shot,errors})=>{
  }
  assert.deepEqual(errors,[]);assert.deepEqual(await ev('Object.keys(localStorage)'),['Liudeng.look.1.windows']);
  assert.equal(await ev("localStorage.getItem('Liudeng.look.1.windows')"),'system|night|90|full|regular|0|0|0|0');
- console.log('OK 4 scenes, gesture only, no audio on scene change, interval bounds, rest stop, appearance preferences only');
+ console.log('OK 6 scenes, gesture only, no audio on scene change, interval bounds, rest stop, appearance preferences only');
 }).catch(e=>{console.error(e.message.slice(0,310));process.exitCode=1});

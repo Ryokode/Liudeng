@@ -20,9 +20,17 @@ run(async({openCollection,waitFor,ev,load,call,wait})=>{
      await ev('(()=>{const t='+q('#letter')+';t.value='+JSON.stringify(sample)+';t.oninput()})()');
      await hit('#storeLetter');await ok();await waitFor('draftState.textContent.includes("已收藏")');await hit('[data-page=keeps]');
      await hit('#backup');await enter();await ok();
-     await until(()=>fs.readdirSync(tmp).some(x=>x.endsWith('.liudeng')));
-     const name=fs.readdirSync(tmp).find(x=>x.endsWith('.liudeng'));
-     const source=fs.readFileSync(path.join(tmp,name),'utf8');assert.ok(!source.includes('虚构便签'));assert.ok(source.length<2000);
+     // Chromium can create the final file before finishing the write.
+     let source;
+     await until(()=>{
+       const name=fs.readdirSync(tmp).find(x=>x.endsWith('.liudeng'));
+       if(!name)return false;
+       try{
+         source=fs.readFileSync(path.join(tmp,name),'utf8');
+         return JSON.parse(source).format==='liudeng-1';
+       }catch{return false}
+     });
+     assert.ok(!source.includes('虚构便签'));assert.ok(source.length<2000);
      fs.writeFileSync(path.join(folder,'windows-fixture.liudeng'),source,{mode:0o600});
      console.log('OK Windows export created');
    }else{

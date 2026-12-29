@@ -63,6 +63,8 @@ else:
 if args.test:
     # Only the shared page and a simulated host. No SDK or signing material.
     run(sys.executable, '-B', 'build.py', '--host', 'android')
-    for suite in ['smoke', 'features', 'home', 'options', 'language', 'appearance', 'scroll', 'mood', 'backup', 'storage', 'windows', 'ambience']:
+    for suite in ['smoke', 'features', 'home', 'options', 'language', 'appearance', 'scroll',
+                  'interaction', 'practice', 'mood', 'backup', 'storage', 'windows', 'ambience', 'rest']:
         run('node', 'tests/'+suite+'.cjs')
+    run('node', 'tests/long.cjs', '--check')
 print('Client resources built. See docs/BUILD.md to package Windows, Android or Mac.')
