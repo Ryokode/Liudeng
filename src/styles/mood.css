@@ -38,13 +38,15 @@
 .calendarKey{font-size:12px;text-align:center}
 .dayCard .muted{font-size:14px}
 .dayTitle{font-size:20px}
-.moodRow{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding-top:14px;border-top:1px solid var(--line)}
+.moodRow,.dayNote{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding-top:14px;border-top:1px solid var(--line)}
+.dayNote .ico{color:var(--blue);width:33px}
+.dayNote .moodNote{border-inline-start:3px solid var(--tint);padding-inline-start:12px}
 .moodSummary{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .moodInfo{display:grid;line-height:1.5;overflow-wrap:anywhere;flex:1;min-width:98px}
 .moodInfo small{font-size:12px}
 .moodNote{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--reading)}
 .moodActions{display:flex;gap:12px;justify-content:end}
-.removeMood{color:var(--danger)}
+.removeMood,.removeDayNote{color:var(--danger)}
 .periodCard .segmented button{min-width:62px}
 .periodDates{margin-top:-10px}
 .totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}

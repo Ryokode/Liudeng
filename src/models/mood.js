@@ -1,6 +1,6 @@
 // A civil date is part of the entry text so travelling does not move check-ins.
 // Keep the original collection envelope readable by older versions.
-const moodKind='心情';
+const moodKind='心情',dayNoteKind='日历补记';
 const feelings=[
  ['开心','Happy','#ffda88'],['安心','Calm','#a3dfc9'],['平常','Okay','#bfd9fa'],
  ['疲惫','Tired','#d3c3ee'],['难过','Sad','#ffbfae']
@@ -34,7 +34,19 @@ function moodDetails(item){
  if(index<0||!validDay(day)||label.length>20||note.length>600||line.includes('\r'))return null;
  return {day,index,label,note};
 }
-function entryDay(item){return moodDetails(item)?.day||localDay(item.time)}
+// The first line keeps the selected day readable even in older clients.
+// Creation time stays separate. These notes are never mood observations.
+function dayNoteRecord(day,body,tag,time){
+ const detail=body.trim();
+ if(!validDay(day)||!detail||detail.length>600||tag.length>32)throw Error('invalid note');
+ return {kind:dayNoteKind,time,text:day+'\n'+detail,...(tag.trim()?{tag:tag.trim()}:{})};
+}
+function dayNoteDetails(item){
+ if(item.kind!==dayNoteKind||item.text[10]!=='\n')return null;
+ const day=item.text.slice(0,10),body=item.text.slice(11);
+ return validDay(day)&&body.trim()&&body.length<=600?{day,body}:null;
+}
+function entryDay(item){return moodDetails(item)?.day||dayNoteDetails(item)?.day||localDay(item.time)}
 function moodCounts(records,start,end){
  const totals=feelings.map(()=>0);
  for(const item of records){

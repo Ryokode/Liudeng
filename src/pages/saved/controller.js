@@ -167,8 +167,8 @@ function renderKeeps({preserve=false}={}){
    shown+=batch.length;
    for(const record of batch){
      const row=el('article','kept'),meta=el('div','between'),tools=el('div','tools');
-     const mood=moodDetails(record);
-     const day=(mood?noon(mood.day):new Date(record.time)).toLocaleDateString(english?'en':'zh-CN');
+     const mood=moodDetails(record),calendar=mood||dayNoteDetails(record);
+     const day=(calendar?noon(calendar.day):new Date(record.time)).toLocaleDateString(english?'en':'zh-CN');
      const info=el('span','tiny',tr(record.kind)+' · '+day);
      info.prepend(mood?face(mood.index):glyph(record.kind==='未寄信'?'mail':'bookmark'));meta.append(info);
      if(record.tag)meta.append(el('span','tag',record.tag));
@@ -182,7 +182,7 @@ function renderKeeps({preserve=false}={}){
        tools.append(button(english?'Restore':'恢复',()=>changeSaved([record],'restore'),'textBtn restoreNote'),
          button(english?'Delete permanently':'彻底删除',()=>removeSaved([record]),'textBtn deleteNote'));
      }else{
-     if(mood)tools.append(button(english?'Calendar':'看这一天',()=>openDay(mood.day)));
+     if(calendar)tools.append(button(english?'Calendar':'看这一天',()=>openDay(calendar.day)));
      tools.append(button(tr('复制'),()=>copyText(entryText(record))),button(record.tag?tr('改标签'):tr('加标签'),e=>tagKept(record,followSavedEdit(e.currentTarget,'.tagNote')),'textBtn tagNote'));
      if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
      tools.append(button(record.pinned?(english?'Unpin':'取消置顶'):(english?'Pin':'置顶'),e=>changeSaved([record],'pin',followSavedEdit(e.currentTarget,'.pinNote')),'textBtn pinNote'),
@@ -290,7 +290,7 @@ function forgetRemoval(){
  clearTimeout(undoTimer);removed=null;undoUntil=0;$('undo').hidden=true;if($('undoMood'))$('undoMood').hidden=true;
 }
 function offerUndo(record,follow){
- forgetRemoval();removed=record;$('undo').hidden=false;if($('undoMood'))$('undoMood').hidden=!moodDetails(record);
+ forgetRemoval();removed=record;$('undo').hidden=false;if($('undoMood'))$('undoMood').hidden=!canUndoDay(record);
  if(follow?.(null))undoFollow=follow;
  else toast(tr('已移除，30 秒内可撤销'));
  undoUntil=Date.now()+30000;

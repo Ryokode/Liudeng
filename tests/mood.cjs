@@ -8,7 +8,7 @@ run(async({openCollection,waitFor,load,ev,call,wait,fit,resize})=>{
  const input=(id,value)=>ev('document.getElementById("'+id+'").value='+JSON.stringify(value));
  const day=async value=>{await tap('#jumpMonth');await ev('document.querySelector("#content input").value='+JSON.stringify(value));await ok()};
  const face=i=>tap('#content [data-feeling="'+i+'"]');
- const avoidSecrets=async()=>assert.equal(await ev('/MoodFixture|OldRoom|sample-test|fictional-key/.test(JSON.stringify(localStorage))'),false);
+ const avoidSecrets=async()=>assert.equal(await ev('/MoodFixture|OldRoom|sample-test|fictional-key|NoteFixture|TagFixture/.test(JSON.stringify(localStorage))'),false);
  const pass=()=>ev('document.querySelectorAll("#content input[type=password]").forEach(f=>f.value="sample-test-123")');
  await call('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'});
  await load('out/Windows/Liudeng.html');await resize(320,675);
@@ -34,6 +34,27 @@ run(async({openCollection,waitFor,load,ev,call,wait,fit,resize})=>{
  assert.deepEqual(await ev('[...document.querySelectorAll(".totals b")].map(e=>+e.textContent)'),[1,0,0,1,0]);
  await tap('.removeMood');await ok();await until('!undoMood.hidden');assert.equal(await count(),1);
  await tap('#undoMood');await until('document.querySelectorAll(".moodRow").length===2');assert.equal(await count(),2);
+ const oldMoods=await ev('Array.from(document.querySelectorAll(".moodRow"),e=>e.textContent)');
+ const beforeNote=await ev('localStorage.getItem("liudeng.win.shelf.1")');
+ const writeNote=async()=>{
+   await tap('#addDayNote');assert.ok(await ev('saveDayNote.disabled&&document.activeElement===moodNote'));
+   await input('moodNote',' NoteFixture <svg>\nsecond line ');await ev('moodNote.oninput()');
+   await input('moodTags','TagFixture');await fit();
+ };
+ await writeNote();await tap('#x');assert.equal(await ev('localStorage.getItem("liudeng.win.shelf.1")'),beforeNote);
+ await writeNote();await ok();await waitFor('!modal.open');
+ assert.ok(await ev('document.querySelector(".dayNote .moodNote").textContent==="NoteFixture <svg>\\nsecond line"&&!document.querySelector(".dayNote .moodNote svg")'));
+ assert.ok(await ev('document.querySelector(".day[aria-pressed=true]").classList.contains("hasSaved")'));
+ assert.deepEqual(await ev('Array.from(document.querySelectorAll(".moodRow"),e=>e.textContent)'),oldMoods);
+ assert.deepEqual(await ev('[...document.querySelectorAll(".totals b")].map(e=>+e.textContent)'),[1,0,0,1,0]);
+ await writeNote();await ok();await waitFor('document.querySelector(".moodError").textContent.includes("相同")');
+ await tap('#x');assert.equal(await ev('document.querySelectorAll(".dayNote").length'),1);
+ await tap('.removeDayNote');await ok();await waitFor('!undoMood.hidden&&!document.querySelector(".dayNote")');
+ await tap('#undoMood');await waitFor('!!document.querySelector(".dayNote")');
+ await tap('#seeDaySaved');assert.equal(await ev('dayFilter.value'),'2024-02-29');
+ await input('kindFilter','日历补记');await ev('kindFilter.onchange()');
+ assert.equal(await ev('document.querySelectorAll(".kept").length'),1);
+ await tap('.kept .tools button');assert.equal(await count(),2);await avoidSecrets();
  await tap('#nextMonth');assert.equal(await count(),0);await tap('.periodCard [data-value=week]');
  assert.deepEqual(await ev('[...document.querySelectorAll(".totals b")].map(e=>+e.textContent)'),[1,0,0,1,0]);
  await ev('document.querySelector(".day[aria-pressed=true]").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft"}))');
@@ -46,6 +67,7 @@ run(async({openCollection,waitFor,load,ev,call,wait,fit,resize})=>{
  await call('Emulation.setTimezoneOverride',{timezoneId:'Pacific/Auckland'});
  await load('out/Windows/Liudeng.html');await openCollection('sample-test-123');await tap('[data-page=calendar]');await day('2024-02-29');
  assert.equal(await count(),2);
+ assert.ok(await ev('document.querySelector(".dayNote").textContent.includes("NoteFixture")&&document.querySelector(".dayNote .tag").textContent==="TagFixture"'));
  assert.ok(await ev('document.querySelector(".moodNote").textContent==="Warm"'));
  await tap('#returnToday');assert.ok(await ev('nextMonth.disabled'));
  await tap('[data-page=now]');await tap('#homeFaces [data-feeling="4"]');await tap('#saveMood');await waitFor('!modal.open');
@@ -56,6 +78,9 @@ run(async({openCollection,waitFor,load,ev,call,wait,fit,resize})=>{
  document.querySelectorAll("#content input").forEach((n,i)=>n.value=["https://example.invalid","demo","fictional-key"][i]);`);
  await ok();await ok();await ev('message.value="Only me";message.oninput();say.click()');
  assert.deepEqual(await ev('outbox.map(s=>JSON.parse(s).messages)'),[[{role:'user',content:'Only me'}]]);
+ await tap('#todayMood');await tap('#addDayNote');await input('moodNote','fictional-key');await ev('moodNote.oninput()');
+ await ok();assert.ok(await ev('modal.open&&!!document.querySelector(".moodError").textContent&&outbox.length===1'));
+ await tap('#x');await tap('[data-page=now]');
  await tap('#onlyWrite');await tap('#settings');await tap('#language');
  await load('out/Windows/Liudeng.html');await tap('#homeFaces [data-feeling="1"]');
  await until('!!document.querySelector("#content input[type=password]")');
@@ -64,11 +89,11 @@ run(async({openCollection,waitFor,load,ev,call,wait,fit,resize})=>{
  await avoidSecrets();
  await tap('#todayMood');assert.equal(await count(),2);
  await tap('#moodLock');
- assert.equal(await count(),0);assert.equal(await ev('document.body.textContent.includes("MoodFixture")||!!document.querySelector(".logged")'),false);
+ assert.equal(await count(),0);assert.equal(await ev('/MoodFixture|NoteFixture|TagFixture/.test(document.body.textContent)||!!document.querySelector(".logged,#addDayNote")'),false);
  await load('out/Windows/Liudeng.html');await tap('#todayMood');await tap('#openCalendar');
  await until('!!document.querySelector("#content input[type=password]")');
  await pass();await ok();await until('!!document.querySelector(".moodNote")');
  assert.equal(await ev('document.querySelector(".moodNote").textContent'),'MoodFixture');
  await avoidSecrets();
- console.log('OK check-in consent, repeat entries, edit, tags, undo, leap day, local dates, week, language, API isolation and encrypted restart');
+ console.log('OK check-ins, separate calendar notes, repeat guard, undo, saved date filters, leap day, time zones, language, API isolation and encrypted restart');
 }).catch(e=>{console.error(e.stack.slice(0,650));process.exitCode=1});

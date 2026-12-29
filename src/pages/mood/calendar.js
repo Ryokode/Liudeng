@@ -84,7 +84,7 @@ function monthGrid(items,locked,today){
  const offset=(noon(start).getDay()+6)%7;
  const byDay=new Map();
  for(const r of items){
-   const detail=moodDetails(r),key=detail?.day||localDay(r.time);
+   const detail=moodDetails(r),key=detail?.day||dayNoteDetails(r)?.day||localDay(r.time);
    if(!byDay.has(key))byDay.set(key,{moods:[],saved:0});
    const v=byDay.get(key);
    if(detail)v.moods.push(detail.index);else v.saved++;
@@ -164,16 +164,24 @@ function renderCalendar(){
    section.append(el('p','muted',english?'Moods and saved items share a passphrase. Unlock to view entries.':'心情和收藏共用一个口令，解锁后才能看到记录。'),open);
    return;
  }
- const entries=items.filter(r=>entryDay(r)===selectedDay),moods=entries.filter(moodDetails);
- if(!moods.length)section.append(el('p','muted',english?'Nothing here yet. You can check in more than once a day.':'这一天还没有记录。同一天可以记下不同的感受。'));
+ const entries=items.filter(r=>entryDay(r)===selectedDay),moods=entries.filter(moodDetails),notes=entries.filter(dayNoteDetails);
+ if(!entries.length)section.append(el('p','muted',english?'Nothing here yet. You can check in more than once a day.':'这一天还没有记录。同一天可以记下不同的感受。'));
  for(const record of moods)section.append(moodRow(record));
+ for(const record of notes)section.append(dayNoteRow(record));
+ const actions=el('div','libraryRow');
+ const addNote=button(english?'Add a note':selectedDay===today?'给今天留一句':'给那天补一句',()=>addDayNote(selectedDay),'secondary');
+ addNote.id='addDayNote';addNote.prepend(glyph('pen'));actions.append(addNote);
  if(entries.length>moods.length){
    const see=button(english?'See saved items for this day':'查看这一天的收藏',()=>{
      savedView='all';$('dayFilter').value=selectedDay;$('kindFilter').value=$('query').value='';page('keeps');
    },'textBtn');
-   see.append(glyph('right'));section.append(see);
+   see.id='seeDaySaved';see.append(glyph('right'));actions.append(see);
  }
+ section.append(actions);
  const undo=button(tr('撤销移除'),()=>$('undo').click());
- undo.id='undoMood';undo.hidden=!removed||!moodDetails(removed);section.append(undo);
+ undo.id='undoMood';undo.hidden=!canUndoDay(removed);section.append(undo);
  container.append(periodCard(items));
+}
+function canUndoDay(record){
+ return !!record&&(moodDetails(record)||dayNoteDetails(record))?.day===selectedDay;
 }

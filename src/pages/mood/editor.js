@@ -20,20 +20,11 @@ function moodRow(record){
  if(detail.note)row.append(el('p','moodNote',detail.note));
  row.append(actions);return row;
 }
-function editMood(day,initial,original=null){
- if(!shelf)return;
- const existing=original?moodDetails(original):null;
- let index=initial,saving=false;
- const editor=el('div','moodEditor');
- const group=el('div','faces');group.role='group';
- group.setAttribute('aria-label',tr('心情'));
- const label=field(english?'Your own word (optional)':'用自己的词形容（可选）');
- label.id='feelingLabel';label.maxLength=20;label.value=existing?.label||'';
+function calendarFields(placeholder,body='',tag=''){
  const note=el('textarea');note.id='moodNote';note.rows=3;note.maxLength=600;note.spellcheck=false;note.autocomplete='off';
- note.placeholder=english?'What stood out? A few words are enough.':'有什么想记住的？也可以留空。';
- note.setAttribute('aria-label',note.placeholder);note.value=existing?.note||'';
+ note.placeholder=placeholder;note.setAttribute('aria-label',placeholder);note.value=body;
  const tags=field(english?'Tags, e.g. sleep, work':'标签，如 睡眠、工作');
- tags.maxLength=32;tags.id='moodTags';tags.value=original?.tag||'';
+ tags.maxLength=32;tags.id='moodTags';tags.value=tag;
  const suggestions=el('div','tagSuggestions');
  for(const t of english?['Sleep','Work','Friends','Family','Hobbies']:['睡眠','工作','朋友','家人','爱好']){
    const option=button(t,()=>{
@@ -49,6 +40,61 @@ function editMood(day,initial,original=null){
    for(const option of suggestions.children)press(option,chosen.includes(option.textContent));
  }
  tags.oninput=syncTags;syncTags();
+ return {note,tags,suggestions};
+}
+function dayNoteRow(record){
+ const row=el('article','dayNote'),summary=el('div','moodSummary'),info=el('div','moodInfo');
+ const added=dateLabel(localDay(record.time),{year:'numeric',month:'short',day:'numeric'});
+ info.append(el('strong','',tr(dayNoteKind)),el('small','',(english?'Written on ':'写于 ')+added));
+ summary.append(glyph('pen'),info);
+ if(record.tag)summary.append(el('span','tag',record.tag));
+ const actions=el('div','moodActions');
+ actions.append(button(tr('移除'),()=>removeSaved([record]),'textBtn removeDayNote'));
+ row.append(summary,el('p','moodNote',dayNoteDetails(record).body),actions);
+ return row;
+}
+function addDayNote(day){
+ if(!shelf||!validDay(day)||day>localDay(Date.now()))return;
+ const editor=el('div','moodEditor');
+ const {note,tags,suggestions}=calendarFields(english?'What would you add today?':'现在想补上一句什么？');
+ const hint=el('small','',english?'Saves a separate encrypted note. The original entries and mood counts stay as they were.':'会单独存入加密收藏，保留原文，不计入心情统计。');
+ const error=el('small','moodError');error.role='alert';
+ const save=button(english?'Save note':'保存补记',async()=>{
+   if(save.disabled||!note.value.trim())return;
+   if(chatService.containsKey(note.value)||chatService.containsKey(tags.value)){
+     error.textContent=english?'Remove the session key before saving.':'请先移除会话密钥再保存。';return;
+   }
+   save.disabled=true;editor.inert=true;
+   try{
+     const items=collection.read(),fresh=dayNoteRecord(day,note.value,tags.value,Date.now());
+     if(items.some(r=>!r.expires&&sameContent(r,fresh))){
+       error.textContent=english?'This note is already saved for that day.':'这天已经有相同的补记了。';return;
+     }
+     await collection.save([fresh,...items]);
+     if(save.isConnected){
+       dismiss();
+       $('addDayNote')?.focus({preventScroll:true});
+       toast(english?'Note saved':'已留下这句补记');
+     }
+   }catch(reason){error.textContent=collectionError(reason)}
+   finally{save.disabled=false;editor.inert=false}
+ },'primary');
+ save.id='saveDayNote';save.disabled=true;
+ note.oninput=()=>{save.disabled=!note.value.trim();error.textContent=''};
+ editor.append(hint,note,tags,suggestions,error);
+ modal(dateLabel(day,{year:'numeric',month:'short',day:'numeric'})+(english?' · Note':' · 补记'),editor);
+ bottom(button(tr('取消'),dismiss),save);note.focus();
+}
+function editMood(day,initial,original=null){
+ if(!shelf)return;
+ const existing=original?moodDetails(original):null;
+ let index=initial,saving=false;
+ const editor=el('div','moodEditor');
+ const group=el('div','faces');group.role='group';
+ group.setAttribute('aria-label',tr('心情'));
+ const label=field(english?'Your own word (optional)':'用自己的词形容（可选）');
+ label.id='feelingLabel';label.maxLength=20;label.value=existing?.label||'';
+ const {note,tags,suggestions}=calendarFields(english?'What stood out? A few words are enough.':'有什么想记住的？也可以留空。',existing?.note,original?.tag);
  const hint=el('small','',english?'Saves to your encrypted collection and its backups. Nothing is sent online.':'保存到本机加密收藏，随收藏备份。不会联网发送。');
  const error=el('small','moodError');error.role='alert';
  const save=button(english?'Save':'保存记录',async()=>{
