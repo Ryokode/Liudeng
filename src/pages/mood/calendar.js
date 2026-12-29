@@ -122,6 +122,76 @@ function monthGrid(items,locked,today){
  if(!locked)calendar.append(el('small','calendarKey',english?'Color dots show moods. A corner mark means other saved items.':'彩点表示心情，右上角小点表示当天还有收藏。'));
  return calendar;
 }
+function moodChart(trend){
+ const chart=el('div','moodTrend'),columns=el('div','trendColumns'),detail=el('div','trendDetail');
+ const sum=values=>values.reduce((a,b)=>a+b,0);
+ const countLabel=n=>english?n+(n===1?' check-in':' check-ins'):n+' 次记录';
+ const describe=values=>values.map((n,i)=>n?feelingName(i)+' '+n:'').filter(Boolean).join(' · ');
+ const {bins,days,prior,previous,previousUntil,until}=trend;
+ const peak=Math.max(1,...bins.map(bin=>sum(bin.counts)));
+ const week=bins.length===7;
+ const label=d=>dateLabel(d,{month:'short',day:'numeric'});
+ const title=el('div','between');
+ title.append(el('strong','',week?(english?'By day':'逐日变化'):(english?'By date range':'按日期分段')),
+   el('small','',english?'Days logged: '+days.size:'记录了 '+days.size+' 天'));
+ columns.setAttribute('role','group');
+ columns.setAttribute('aria-label',english?'Choose an interval':'选择日期段');
+ const buttons=[];
+ function focusBin(i){
+   buttons.forEach((b,j)=>press(b,j===i));
+   const {dates,counts}=bins[i];
+   const last=dates.at(-1)>until?until:dates.at(-1);
+   const heading=label(dates[0])+(last===dates[0]?'':' – '+label(last));
+   detail.replaceChildren(el('strong','',heading+' · '+countLabel(sum(counts))));
+   if(sum(counts))detail.append(el('span','',describe(counts)));
+   const jumps=el('div','trendDays');
+   for(const d of dates){
+     if(!days.has(d))continue;
+     const jump=button(label(d),()=>{
+       selectDay(d);
+       const h=document.querySelector('.dayTitle');
+       if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'})}
+     });
+     jump.dataset.jump=d;jump.setAttribute('aria-label',label(d)+' · '+describe(days.get(d)));jumps.append(jump);
+   }
+   if(jumps.childElementCount)detail.append(jumps);
+ }
+ detail.setAttribute('aria-live','polite');
+ bins.forEach(({dates,counts},i)=>{
+   const future=dates[0]>until,n=sum(counts);
+   const caption=week?dateLabel(dates[0],{weekday:'short'}):
+     String(noon(dates[0]).getDate())+(dates.length>1?'–'+noon(dates.at(-1)).getDate():'');
+   const b=button('',()=>focusBin(i),'trendBin'),bar=el('span','trendBar');
+   b.disabled=future;
+   const range=label(dates[0])+(week?'':' – '+label(dates.at(-1)));
+   b.setAttribute('aria-label',range+' · '+(future?(english?'Future':'未到日期'):describe(counts)||countLabel(0)));
+   for(const [j,value] of counts.entries())if(value){
+     const slice=el('i');slice.style.height=(100*value/peak)+'%';slice.style.backgroundColor=feelings[j][2];bar.append(slice);
+   }
+   b.append(el('span','',future?'–':String(n)),bar,el('span','',caption));
+   columns.append(b);buttons.push(b);
+ });
+ focusBin(bins.findIndex(b=>b.dates.includes(selectedDay)));
+ chart.append(title,columns,detail);
+ if(previous>='1900-01-01'){
+   const compare=el('details','trendCompare');
+   compare.append(el('summary','',(english?'Previous: ':'上一期 · ')+label(previous)+' – '+label(previousUntil)+' · '+countLabel(sum(prior))));
+   const table=el('table','trendTable'),head=table.createTHead().insertRow();
+   for(const label of (english?['Feeling','Previous','Selected']:['心情','上一期','本期'])){
+     const cell=el('th','',label);cell.scope='col';head.append(cell);
+   }
+   const body=table.createTBody();
+   feelings.forEach((feeling,i)=>{
+     const row=body.insertRow(),name=el('th','',feelingName(i));name.scope='row';
+     name.prepend(face(i));row.append(name);
+     row.insertCell().textContent=prior[i];row.insertCell().textContent=trend.counts[i];
+   });
+   compare.append(table);
+   chart.append(compare);
+ }
+ chart.append(el('small','',english?'Each check-in counts once. Colors show feelings, not intensity. Gaps mean no record.':'同一天可有多次记录。颜色表示类别，柱高表示次数，空白只表示未记录。'));
+ return chart;
+}
 function periodCard(items){
  const panel=el('section','periodCard'),heading=el('div','between');
  const title=el('h3'),graph=el('div','totals');
@@ -129,12 +199,11 @@ function periodCard(items){
  heading.append(title,choices);
  const span=el('small','periodDates');
  function draw(){
-   const start=moodScope==='week'?addDays(selectedDay,-((noon(selectedDay).getDay()+6)%7)):monthStart(selectedDay);
-   const end=moodScope==='week'?addDays(start,6):addDays(monthStart(start,1),-1);
-   const counts=moodCounts(items,start,end),total=counts.reduce((a,b)=>a+b,0);
+   const trend=moodTrend(items,selectedDay,moodScope,localDay(Date.now()));
+   const {start,until,counts}=trend,total=counts.reduce((a,b)=>a+b,0);
    title.textContent=english?total+(total===1?' check-in':' check-ins'):total+' 次心情记录';
    const label=d=>dateLabel(d,{month:'short',day:'numeric'});
-   span.textContent=label(start)+' – '+label(end);
+   span.textContent=label(start)+' – '+label(until);
    graph.replaceChildren();
    counts.forEach((count,i)=>{
      const col=el('div','totalItem'),bar=el('div','countBar'),fill=el('span');
@@ -142,8 +211,10 @@ function periodCard(items){
      col.append(face(i),el('span','',feelingName(i)),el('b','',String(count)),bar);
      graph.append(col);
    });
+   const next=moodChart(trend),current=panel.querySelector('.moodTrend');
+   if(current)current.replaceWith(next);else panel.append(next);
  }
- draw();panel.append(heading,span,graph);return panel;
+ panel.append(heading,span,graph);draw();return panel;
 }
 function renderCalendar(){
  const container=$('calendarBody'),today=localDay(Date.now());

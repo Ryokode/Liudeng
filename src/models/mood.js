@@ -47,11 +47,36 @@ function dayNoteDetails(item){
  return validDay(day)&&body.trim()&&body.length<=600?{day,body}:null;
 }
 function entryDay(item){return moodDetails(item)?.day||dayNoteDetails(item)?.day||localDay(item.time)}
-function moodCounts(records,start,end){
- const totals=feelings.map(()=>0);
- for(const item of records){
-   const mood=moodDetails(item);
-   if(mood&&mood.day>=start&&mood.day<=end)totals[mood.index]++;
+
+// Count explicit check-ins by their stored civil dates, never by note content.
+// A partial period is compared with the matching part of the previous one.
+function moodTrend(records,day,scope,today){
+ const week=scope==='week';
+ const start=week?addDays(day,-((noon(day).getDay()+6)%7)):monthStart(day);
+ const end=week?addDays(start,6):addDays(monthStart(start,1),-1);
+ const previous=week?addDays(start,-7):monthStart(start,-1);
+ const priorEnd=addDays(start,-1);
+ const until=today<end?today:end;
+ const aligned=week?addDays(until,-7):addDays(previous,noon(until).getDate()-1);
+ const previousUntil=until===end||aligned>priorEnd?priorEnd:aligned;
+ const blank=()=>feelings.map(()=>0);
+ const days=new Map(),counts=blank(),prior=blank();
+ for(const row of records){
+   if(row.expires)continue;
+   const m=moodDetails(row);
+   if(!m)continue;
+   if(m.day>=previous&&m.day<=previousUntil)prior[m.index]++;
+   if(m.day<start||m.day>until)continue;
+   if(!days.has(m.day))days.set(m.day,blank());
+   days.get(m.day)[m.index]++;counts[m.index]++;
  }
- return totals;
+ const bins=[];
+ for(let d=start;d<=end;d=addDays(d,1)){
+   if(week||!bins.length||bins.at(-1).dates.length===7)
+     bins.push({dates:[],counts:blank()});
+   const bin=bins.at(-1);
+   bin.dates.push(d);
+   days.get(d)?.forEach((n,i)=>bin.counts[i]+=n);
+ }
+ return {start,end,until,previous,previousUntil,counts,prior,bins,days};
 }

@@ -54,6 +54,25 @@
 .totalItem b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
 .countBar{width:88%;height:6px;overflow:hidden;border-radius:6px;background:var(--paper)}
 .countBar span{display:block;height:100%;border-radius:6px}
+.moodTrend{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+.trendColumns{display:flex;gap:4px;justify-content:space-between;align-items:stretch}
+.trendBin{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;padding:7px 0;border-radius:12px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.trendBin[aria-pressed=true]{background:var(--tint);color:var(--blue2);box-shadow:inset 0 0 0 1px var(--blue)}
+.trendBar{display:flex;height:74px;width:min(52%,24px);background:var(--paper);border-radius:7px;flex-direction:column-reverse;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.trendDetail{display:grid;gap:6px;background:var(--paper);padding:12px;border-radius:14px;overflow-wrap:anywhere}
+.trendDays{display:flex;flex-wrap:wrap;gap:7px}
+.trendDays button{padding:5px 10px;background:var(--tint);color:var(--blue2);border-radius:10px;min-height:36px}
+.trendCompare summary{cursor:pointer;color:var(--blue2);overflow-wrap:anywhere}
+.trendCompare p{margin-top:6px;color:var(--muted)}
+.moodTrend small{line-height:1.6}
+.trendTable{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+.trendTable th,.trendTable td{text-align:end;font-weight:400;padding:7px 2px;border-bottom:1px solid var(--line)}
+.trendTable th:first-child{text-align:start}
+.trendTable thead th{font-size:12px;color:var(--muted)}
+.trendTable td:last-child{font-weight:650}
+.trendTable .face{width:21px;height:21px;vertical-align:middle;margin-right:7px}
+@media(max-width:365px){.trendColumns{gap:2px}.trendBin{font-size:11px}}
+@media(forced-colors:active){.trendBar i{background:CanvasText!important;outline:1px solid Canvas}}
 body[data-size^=large] .day{font-size:calc(var(--reading) - 2px)}
 @media(max-height:810px),(max-width:820px){
  .moodStrip{padding:2px 8px 2px 13px;border-radius:17px}

@@ -79,6 +79,10 @@ If two check-ins share a day and creation time but have different text, review t
 
 On Android, optional app lock accepts system authentication. Collection and draft passphrases remain separate. On Mac and Windows, use Lock before leaving a shared device. The screen cover alone can be dismissed by anyone.
 
+### Review mood changes
+
+Unlock Mood. Choose Week for daily columns or Month for seven-day groups starting on the first. Column height counts check-ins. Select a column for a text breakdown, then a date to reopen the entry. Expand Previous to compare the preceding period. A period in progress uses the same elapsed days, capped at the previous month's end. Archived check-ins count, Trash does not. Gaps do not imply a feeling.
+
 ## Mac Keychain
 
 In a passphrase dialog, select **Save this passphrase to Keychain** and complete the operation. Confirm the system prompt. Next time choose **Unlock with Keychain** and authenticate. You can always enter the passphrase yourself. Keep your own copy, especially before moving to a different Mac.

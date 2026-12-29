@@ -6,6 +6,20 @@ const {repo,chat,planRestore,sameContent,sameSavedRow}=vm.runInNewContext(source
  {URL,TextEncoder,AbortController,setTimeout,clearTimeout});
 
 async function test(){
+ const {moodTrend}=vm.runInNewContext(read('models/mood')+';({moodTrend})');
+ const entry=(d,kind='开心')=>({text:d+' · '+kind,kind:'心情',time:1});
+ const series=[entry('2024-02-29'),entry('2024-03-01'),entry('2024-03-01','疲惫'),
+   entry('2024-03-02'),{...entry('2024-03-01'),expires:1},entry('2024-02-30')];
+ const month=moodTrend(series,'2024-03-01','month','2024-03-01');
+ assert.deepEqual([...month.counts],[1,0,0,1,0]);
+ assert.equal(month.previousUntil,'2024-02-01');assert.equal(month.prior[0],0);
+ assert.equal(month.days.size,1);assert.equal(month.bins.length,5);
+ const week=moodTrend(series,'2024-03-01','week','2024-03-31');
+ assert.equal(week.start,'2024-02-26');assert.equal(week.end,'2024-03-03');
+ assert.deepEqual([...week.counts],[3,0,0,1,0]);
+ assert.equal(moodTrend(series,'2024-03-30','month','2024-03-30').previousUntil,'2024-02-29');
+ assert.equal(moodTrend([],'2025-01-01','week','2025-01-01').start,'2024-12-30');
+ assert.equal(moodTrend([],'2025-02-01','month','2025-04-01').bins.length,4);
  let data=[],events=0,fail=false;
  const records=repo({read:()=>data,async write(items){
    if(fail)throw Error('locked');
