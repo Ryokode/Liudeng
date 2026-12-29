@@ -17,7 +17,38 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
  };
  try{
    await call('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir},null);
-   await load('out/Windows/Liudeng.html');await openCollection();await hit('[data-page=write]');
+   await load('out/Windows/Liudeng.html');
+   // Produce a liudeng-1 file independently of the client.
+   const fixture=rows=>{
+     const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12);
+     const key=crypto.pbkdf2Sync(pwd,salt,600000,32,'sha256');
+     const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+     const bytes=Buffer.concat([cipher.update(JSON.stringify(rows)),cipher.final(),cipher.getAuthTag()]);
+     return JSON.stringify({format:'liudeng-1',salt:salt.toString('base64'),iv:iv.toString('base64'),data:bytes.toString('base64')});
+   };
+   const verifyFile=async (file,secret=pwd)=>{
+     await hit('#verifyBackup');await upload(file);await enter(secret);await ok();
+   };
+   const state=()=>ev('JSON.stringify(Object.entries(localStorage).sort())');
+   const trial=path.join(dir,'saved-trial.liudeng');
+   const verifyRows=[{kind:'心情',time:2,text:'2026-01-01 · 平常\n隐私样本',tag:'隐藏标签',archived:true},
+     {kind:'心情',time:1,text:'2024-02-29 · 安心',pinned:true},{kind:'你',time:0,text:'回收样本',expires:1900000000000}];
+   fs.writeFileSync(trial,fixture(verifyRows));
+   await hit('#settings');await resize(320,568);
+   const empty=await state();
+   await verifyFile(trial,pwd+'?');await waitFor('content.textContent.includes("验证失败")');
+   assert.ok(await ev('!content.querySelector("input[type=password]").value'));await hit('#x');
+   await verifyFile(trial);await waitFor('!!document.querySelector("#backupSummary")');
+   assert.ok(await ev('backupSummary.innerText.includes("2 / 2000")&&backupSummary.innerText.includes("2024-02-29 – 2026-01-01")'));
+   assert.ok(await ev('content.innerText.includes("未解锁")&&!/隐私样本|隐藏标签|回收样本/.test(content.textContent)&&!content.querySelector("input")'));
+   assert.ok(await ev('modal.scrollWidth<=modal.clientWidth+1&&document.activeElement===modalActions.querySelector(".primary")'));
+   await ok();
+   await verifyFile(trial);await hit('#x');await wait(300);
+   assert.ok(await ev('!modal.open&&!content.textContent'));
+   fs.writeFileSync(trial,fixture([{kind:'你',text:'invalid',time:-1}]));
+   await verifyFile(trial);await waitFor('content.textContent.includes("验证失败")');await hit('#x');
+   assert.equal(await state(),empty);
+   await resize(1280,810);await hit('[data-page=now]');await openCollection();await hit('[data-page=write]');
    await ev('(()=>{const t=document.querySelector("#letter");t.value='+JSON.stringify(testText)+';t.oninput()})()');
    await hit('#storeLetter');await ok();await waitFor('draftState.textContent.includes("已收藏")');await hit('[data-page=keeps]');
    assert.equal(await count(),1);
@@ -39,6 +70,14 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
    const data=fs.readFileSync(f,'utf8'),other=fs.readFileSync(g,'utf8');
    assert.ok(!data.includes('收藏临时测试'));assert.notEqual(data,other);
    assert.notEqual(JSON.parse(data).iv,JSON.parse(other).iv);assert.notEqual(JSON.parse(data).salt,JSON.parse(other).salt);
+   await hit('#settings');const saved=await state();
+   await verifyFile(f);await waitFor('content.textContent.includes("收藏一致")');
+   assert.ok(!await ev('content.textContent.includes("收藏临时测试")'));await ok();
+   fs.writeFileSync(trial,fixture([]));
+   await verifyFile(trial);await waitFor('content.textContent.includes("有差异")');
+   assert.ok(await ev('backupSummary.innerText.includes("0 / 2000")&&!backupSummary.innerText.includes("记录日期")'));
+   await ok();assert.equal(await state(),saved);await hit('[data-page=keeps]');
+   console.log('OK verify only, before setup and unlocked, no writes, no text, no reminder changes, cancel and malformed files');
    await hit('.deleteNote');await ok();await check(async()=>await count()===0);assert.equal(await count(),0);
    await hit('#import');await upload(f);await enter(pwd+'?');await ok();
    const failed=()=>ev('document.querySelector("#content p[role=alert]")?.textContent?.includes("未导入")');
@@ -50,14 +89,6 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
    assert.equal(await ev('document.querySelector(".kept .body").textContent'),testText);
    await hit('#import');await upload(g);await enter(pwd);await ok();
    await check(()=>ev('!document.querySelector("#modal").open'));assert.equal(await count(),1);
-   // A synthetic liudeng-1 file generated independently of the client.
-   const fixture=rows=>{
-     const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12);
-     const key=crypto.pbkdf2Sync(pwd,salt,600000,32,'sha256');
-     const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
-     const bytes=Buffer.concat([cipher.update(JSON.stringify(rows)),cipher.final(),cipher.getAuthTag()]);
-     return JSON.stringify({format:'liudeng-1',salt:salt.toString('base64'),iv:iv.toString('base64'),data:bytes.toString('base64')});
-   };
    const rows=Array.from({length:401},(_,time)=>({time,kind:'你',text:'fixture-'+time+'!'}));
    const large=path.join(dir,'saved-large.liudeng');
    fs.writeFileSync(large,fixture(rows));
@@ -165,6 +196,13 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
    const pair=[1,2].map(time=>({time,kind:'心情',text:'2026-01-10 · 安心\n本机'+time}));
    const earlier=path.join(dir,'saved-pair.liudeng');
    fs.writeFileSync(earlier,fixture(pair.map(r=>({...r,text:r.text.replace('本机','备份')}))));
+   await seed(verifyRows);await hit('#settings');
+   const withTags=await state();
+   fs.writeFileSync(trial,fixture([verifyRows[1],verifyRows[0]]));
+   await verifyFile(trial);await waitFor('content.textContent.includes("收藏一致")');await ok();
+   fs.writeFileSync(trial,fixture([verifyRows[1],{...verifyRows[0],tag:'another'}]));
+   await verifyFile(trial);await waitFor('content.textContent.includes("有差异")');await ok();
+   assert.equal(await state(),withTags);
    await seed(pair);await hit('[data-page=keeps]');await hit('#import');await upload(earlier);await enter(pwd);await ok();
    await waitFor('!!document.querySelector("#moodVersion")');
    await ev('moodVersion.value="backup";moodVersion.onchange()');await hit('.reviewNav button:last-child');

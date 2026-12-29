@@ -73,8 +73,38 @@ function reviewImport(records){
  bottom(button(tr('取消'),dismiss),confirm);
 }
 
-function backupDialog(importing){
+// Both sources have passed checked(), which normalizes optional fields and key
+// order. Compare the whole multiset, including tags and pin/archive state.
+function matchesBackup(live,local){
+ if(live.length!==local.length)return false;
+ const sorted=items=>items.map(row=>JSON.stringify(row)).sort();
+ const other=sorted(local);
+ return sorted(live).every((value,i)=>value===other[i]);
+}
+function showBackupCheck(records){
+ const live=records.filter(row=>!row.expires),days=live.map(entryDay).sort();
+ const summary=el('div','copy');summary.id='backupSummary';
+ summary.append(el('strong','',capacityText(live)));
+ if(days.length){
+   const last=days[days.length-1],range=days[0]===last?days[0]:days[0]+' – '+last;
+   summary.append(el('p','',(english?'Entry dates · ':'记录日期 · ')+range));
+ }
+ let comparison=english?'Saved is locked. Only the selected file was checked.':'收藏夹未解锁，只验证了所选文件。';
+ if(shelf){
+   const same=matchesBackup(live,collection.read().filter(row=>!row.expires));
+   comparison=same?(english?'Matches the open collection.':'和当前打开的收藏一致。')
+     :(english?'Differs from the open collection.':'和当前打开的收藏有差异。');
+ }
+ const help=english?'No entries were imported. Trash, drafts and unsaved messages are excluded. This check does not change your backup reminder.'
+   :'没有导入任何记录。回收站、草稿和未收藏的对话不计入核对，备份提醒时间不变。';
+ modal(english?'Backup is readable':'备份可以读取',summary,comparison,el('small','muted',help));
+ const done=button(english?'Done':'完成',dismiss,'primary');
+ bottom(done);done.focus({preventScroll:true});
+}
+
+function backupDialog(mode){
  if(!globalThis.crypto?.subtle)return toast(tr('当前浏览器不支持本地加密，请在新版浏览器中打开'));
+ const reading=mode!=='export',verify=mode==='verify';
  const field=placeholder=>{
    const e=el('input');e.placeholder=placeholder;e.setAttribute('aria-label',placeholder);
    e.type='password';e.autocomplete='new-password';e.maxLength=256;return e
@@ -82,20 +112,26 @@ function backupDialog(importing){
  const password=field(tr('备份口令，至少 10 个字符')),again=field(tr('再输入一次口令'));
  const file=el('input');file.type='file';file.accept='.liudeng,application/octet-stream';file.setAttribute('aria-label',tr('选择留灯备份'));
  const hint=el('p','muted');hint.setAttribute('role','alert');
- if(importing)modal(tr('导入留灯备份'),tr('选择由留灯导出的文件。解密后先显示数量，经你确认才合并。'),file,password,hint);
+ const checkLabel=english?'Verify backup':'验证备份';
+ if(verify)modal(checkLabel,english?'Check a file on this device without importing it. You will see the entry count and date range, never the text.':'在本机检查文件能否读取。只显示数量、日期范围等概要，不显示正文，也不导入。',file,password,hint);
+ else if(reading)modal(tr('导入留灯备份'),tr('选择由留灯导出的文件。解密后先显示数量，经你确认才合并。'),file,password,hint);
  else modal(tr('加密备份收藏'),tr('导出全部收藏，包含心情记录，不含回收站、草稿和未收藏的对话。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。'),password,again,hint);
- const go=button(importing?tr('读取备份'):tr('导出加密文件'),async()=>{
-   if(!password.value||(!importing&&password.value.length<10))return hint.textContent=tr('请输入完整的备份口令。');
-   if(!importing&&password.value!==again.value)return hint.textContent=tr('两次输入的口令不同。');
-   if(importing&&(!file.files[0]||file.files[0].size>2700000))return hint.textContent=tr('请选择有效的留灯备份。');
-   go.disabled=true;hint.textContent=importing?tr('正在本机解密…'):tr('正在本机加密…');
-   const active=()=>$('modal').open && go.isConnected;
+ const go=button(verify?checkLabel:reading?tr('读取备份'):tr('导出加密文件'),async()=>{
+   if(!password.value||(!reading&&(!password.value.trim()||Array.from(password.value).length<10)))return hint.textContent=tr('请输入完整的备份口令。');
+   if(!reading&&password.value!==again.value)return hint.textContent=tr('两次输入的口令不同。');
+   if(reading&&(!file.files[0]||file.files[0].size>2700000))return hint.textContent=tr('请选择有效的留灯备份。');
+   go.disabled=file.disabled=password.disabled=again.disabled=true;
+   hint.textContent=reading?tr('正在本机解密…'):tr('正在本机加密…');
+   const active=()=>$('modal').open && go.isConnected && !veil.open;
    try{
-     if(importing){
-       const records=await unseal(await file.files[0].text(),password.value);
+     if(reading){
+       const contents=await file.files[0].text();
+       if(!active())return;
+       const records=await unseal(contents,password.value);
        if(!active())return;
        password.value='';
-       reviewImport(records);
+       if(verify)showBackupCheck(records);
+       else reviewImport(records);
      } else {
        const data=await seal(collection.read().filter(r=>!r.expires),password.value);
        if(active()){
@@ -109,12 +145,21 @@ function backupDialog(importing){
          if(active()){dismiss();toast(status==='saved'&&!ios?tr('备份已保存'):status==='cancel'?tr('已取消导出'):tr('已请求保存，请检查下载位置'))}
        }
      }
-   }catch{hint.textContent=importing?tr('未导入。请检查口令、文件和本机容量。'):tr('导出失败。请检查浏览器是否允许本地存储和下载。')}
-   finally{go.disabled=false}
+   }catch{
+     if(!active())return;
+     password.value=again.value='';
+     hint.textContent=verify?(english?'Could not verify. Check the passphrase and file.':'验证失败，请检查备份口令和文件。')
+       :reading?tr('未导入。请检查口令、文件和本机容量。'):tr('导出失败。请检查浏览器是否允许本地存储和下载。');
+   }finally{go.disabled=file.disabled=password.disabled=again.disabled=false}
  },'primary');
+ for(const input of [password,again])input.onkeydown=event=>{
+   if(event.key!=='Enter'||event.isComposing||event.repeat)return;
+   event.preventDefault();
+   if(!reading&&input===password)again.focus();else go.click();
+ };
  bottom(button(tr('取消'),dismiss),go);
 }
-click('backup',()=>backupDialog(false));click('import',()=>backupDialog(true));
+click('backup',()=>backupDialog('export'));click('import',()=>backupDialog('import'));
 
 // Store only the timeout, reminder interval and local export timestamps.
 const backupPrefKey='liudeng.backup.options.1.'+document.documentElement.dataset.host;
@@ -150,15 +195,17 @@ function backupCenter(){
        lastSaved=lastRequested;storeBackupOptions();renderSettings();
      }));
  }
+ const controls=el('div','libraryRow');
  if(shelf){
    const items=collection.read();
    card.append(el('p','preferenceHint',capacityText(items)));
    if(backupDue())card.append(el('p','preferenceHint',english?'Time for a local backup.':'可以备份一次本机收藏了。'));
-   const controls=el('div','libraryRow'),save=button(tr('加密备份'),()=>backupDialog(false),'secondary');
+   const save=button(tr('加密备份'),()=>backupDialog('export'),'secondary');
    save.disabled=!items.some(r=>!r.expires);
-   controls.append(save,button(tr('导入备份'),()=>backupDialog(true)));
-   card.append(controls);
- }else card.append(button(tr('打开收藏夹'),()=>unlockShelf(()=>renderSettings()),'secondary'));
+   controls.append(save,button(tr('导入备份'),()=>backupDialog('import')));
+ }else controls.append(button(tr('打开收藏夹'),()=>unlockShelf(()=>renderSettings()),'secondary'));
+ const verify=button(english?'Verify backup':'验证备份',()=>backupDialog('verify'));verify.id='verifyBackup';
+ controls.append(verify);card.append(controls);
  card.append(line('reminderDays',english?'Local reminder':'本机备份提醒',[0,7,30],remindDays,v=>remindDays=v),
    line('lockDelay',english?'Lock after inactivity':'闲置后锁定',[1,5,15,30,60],lockMinutes,v=>{lockMinutes=v;resetIdleLock()}));
  return card;
