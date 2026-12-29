@@ -6,6 +6,7 @@ run(async({call,ev,load,waitFor,resize,fit,wait,shot})=>{
    const master=AudioContext.prototype.createGain;
    AudioContext.prototype.createGain=function(){
      const node=master.call(this),probe=this.createAnalyser();
+     window.masterGain??=node.gain;
      node.connect(probe);
      window.rms=()=>{
        const data=new Float32Array(probe.fftSize);
@@ -27,6 +28,10 @@ run(async({call,ev,load,waitFor,resize,fit,wait,shot})=>{
  const hit=q=>ev('document.querySelector('+JSON.stringify(q)+').click()');
  const state=()=>ev('[scene.dataset.view,scene.dataset.ambience]');
  const motion=value=>call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
+ const levels=async expected=>{
+   assert.deepEqual(await ev('Array.from(document.querySelectorAll(".soundLevel input"),e=>[e.value,e.nextElementSibling.textContent,e.getAttribute("aria-valuetext"),e.style.getPropertyValue("--level")])'),
+     expected.map(n=>[String(n),n+'%',n+'%',n+'%']));
+ };
  const aligned=async(selector,index,seconds)=>{
    await wait(150);
    const delta=await ev(`(()=>{
@@ -42,14 +47,23 @@ run(async({call,ev,load,waitFor,resize,fit,wait,shot})=>{
  const pairs={night:['rain','eaves'],dawn:['surf','breeze'],dusk:['train','reeds'],snow:['snow','hearth']};
  assert.equal(await ev('document.querySelectorAll("[data-track]").length'),12);
  await hit('[data-track="breeze"]');assert.deepEqual(await state(),['dawn','breeze']);
+ await levels([24,80,22]);
  await hit('#purr');assert.equal(await ev('voices.length'),0);
  await hit('#mixPlay');await waitFor('voices.length===2');
+ await waitFor('Math.abs(masterGain.value-.42*.24**2)<.0001');
+ await ev('mixVolume.focus()');
+ for(const type of ['rawKeyDown','keyUp'])await call('Input.dispatchKeyEvent',{type,key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});
+ await levels([25,80,22]);
+ assert.equal(await ev('volume.value'),'25');
+ await waitFor('Math.abs(masterGain.value-.42*.25**2)<.0001');
+ await ev('mixVolume.value=24;mixVolume.oninput()');
  assert.equal(await ev('scene.dataset.purring'),'true');
  await aligned('.sleepcat',1,4.8);
  for(const [view,tracks] of Object.entries(pairs)){
    for(const id of tracks){
      await hit('[data-track="'+id+'"]');
      assert.deepEqual(await state(),[view,id]);
+     await levels([24,80,22]);
      if(id==='surf')await aligned('.viewDawn .waterShine',-1,6);
      if(id==='train'){
        await aligned('.train',-1,30);
@@ -89,6 +103,10 @@ run(async({call,ev,load,waitFor,resize,fit,wait,shot})=>{
  await hit('#mix');await hit('#freeMix');await resize(320,640);await fit();
  assert.equal(await ev('document.querySelectorAll(".mixCustom input").length'),16);
  await ev('document.querySelectorAll(".mixCustom input").forEach(e=>{e.value=24;e.oninput()})');
+ for(const value of ['dark','light']){
+   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value}]});
+   await wait(80);await levels([...Array(17).fill(24),22]);
+ }
  await hit('#saveMix');await hit('#mixPlay');
  await waitFor('voices.length===16');
  assert.ok(await ev('voices.every(v=>v.energy>0&&Number.isFinite(v.energy))'));

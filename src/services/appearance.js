@@ -73,7 +73,7 @@ function applyAppearance(){
     press($(control),!appearance[flag]);scene.classList.toggle(flag,appearance[flag]);
  }
  for(const output of all('.brightnessValue'))output.textContent=appearance.brightness+'%';
- for(const slider of all('.brightnessControl input'))slider.value=appearance.brightness;
+ for(const slider of all('#brightness, #quick-brightness'))slider.value=appearance.brightness;
  for(const b of all('.motionChoices button')){
    press(b,b.dataset.value===(stillMedia.matches?'off':appearance.motion));b.disabled=stillMedia.matches;
  }
