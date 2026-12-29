@@ -63,19 +63,35 @@ function fitArt(){
  $('cat').hidden=w<22||h<22;
 }
 new ResizeObserver(fitArt).observe($('scene'));fitArt();
-const cats=['耳朵动了一下，又睡着了。','尾巴往爪子底下收了收。','它抬起头，看了你一眼。','小猫打了个哈欠，伸了伸爪子。'];
+const cats=['耳朵动了一下，又睡着了。','尾巴往爪子底下收了收。','它抬起头，看了你一眼。','小猫打了个哈欠，伸了伸爪子。',
+ '它翻了个身，露出粉粉的肉垫。','它转过头，望了会儿窗外。','两只前爪伸了个长长的懒腰。'];
+const keyboardPets=[0,1,2,3,4,5,6,3];
+let keyboardIndex=0,lastPet=-1;
+function petAt(event){
+ if(!event.detail)return keyboardPets[keyboardIndex++%keyboardPets.length];
+ const r=$('cat').getBoundingClientRect();
+ const x=(event.clientX-r.left)/r.width,y=(event.clientY-r.top)/r.height;
+ if(x<.46){
+   if(y>.75)return 6;
+   if(y<.37)return 0;
+   return lastPet===5?2:5;
+ }
+ if(y>.71)return 1;
+ return lastPet===4?3:4;
+}
 const yawn=catYawn($('scene'));
 function canMoveCat(){
  const flags=document.body.classList;
  return !roomOutOfView&&!document.hidden&&!veil.open&&!flags.contains('reduced')&&!flags.contains('sleeping');
 }
-click('cat',()=>{
- const phrase=next(cats);
+click('cat',event=>{
+ lastPet=petAt(event);
+ const phrase=cats[lastPet];
  $('caption').textContent=tr(phrase);
  const scene=$('scene');
  yawn.reset();delete scene.dataset.pose;delete scene.dataset.pet;void scene.offsetWidth;
  if(canMoveCat()){
-   scene.dataset.pet=String(cats.indexOf(phrase));
+   scene.dataset.pet=String(lastPet);
    if(scene.dataset.pet==='3')yawn.start();
  }
  scheduleCat();
@@ -84,7 +100,7 @@ click('cat',()=>{
 });
 $('scene').addEventListener('animationend',event=>{
  const scene=$('scene');
- if(['earFlick','tuck','headLift'][scene.dataset.pet]===event.animationName)delete scene.dataset.pet;
+ if(['earFlick','tuck','headLift',null,'bellyTurn','peekOutside','longReach'][scene.dataset.pet]===event.animationName)delete scene.dataset.pet;
 });
 for(const [id,cls] of [['light','lampOff'],['rain','dry']]){
  click(id,()=>{setAppearance(cls,isOn($(id)));if(current==='preferences')syncRoomSwitches()});
@@ -186,7 +202,7 @@ function scheduleCat(first=!previousPose){
  }
  catTimer=setTimeout(()=>{
    if(!scene.dataset.pet&&canMoveCat()&&document.body.dataset.motion==='full'&&!scene.classList.contains('lampOff')){
-     const choices=['listen','groom','look','stretch','curl'].filter(x=>x!==previousPose);
+     const choices=['listen','groom','look','stretch','curl','roll','window','reach'].filter(x=>x!==previousPose);
      previousPose=first?'look':choices[Math.floor(Math.random()*choices.length)];
      scene.dataset.pose=previousPose;
      if(previousPose==='stretch')yawn.start();
@@ -201,6 +217,6 @@ new MutationObserver(()=>scheduleCat()).observe($('scene'),{attributes:true,attr
 new MutationObserver(()=>scheduleCat()).observe(veil,{attributes:true,attributeFilter:['open']});
 document.addEventListener('visibilitychange',()=>scheduleCat());
 $('scene').addEventListener('animationend',e=>{
- if(['washFace','look','earFlick','tuck'].includes(e.animationName))delete $('scene').dataset.pose;
+ if(['washFace','look','earFlick','tuck','bellyTurn','peekOutside','longReach'].includes(e.animationName))delete $('scene').dataset.pose;
 });
 scheduleCat(true);

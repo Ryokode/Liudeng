@@ -138,11 +138,22 @@ def foreground():
 <ellipse cx="160" cy="151" rx="151" ry="16" fill="#151b37" opacity=".48"/>
 <ellipse cx="140" cy="150" rx="111" ry="8" fill="#151b37" opacity=".33"/>
 <g class="pawShade" fill="#201c37" opacity="0"><ellipse cx="25" cy="155" rx="24" ry="5"/><ellipse cx="85" cy="157" rx="24" ry="5"/></g>
-<g class="catChest"><g class="sleepcat">
+<g class="catRibs"><g class="catChest"><g class="sleepcat">
 <path d="M69 93C78 62 90 45 116 30C145 7 185 5 217 17C251 29 277 53 286 85C298 115 281 139 254 147C226 156 186 150 148 147L66 141Z" fill="url(#catFur)"/>
 <path d="M132 24Q151 32 155 55Q167 41 162 15Q146 17 132 24M183 13Q204 30 199 52Q219 38 215 18Q199 13 183 13M233 26Q246 40 242 55Q255 46 257 43Q246 32 233 26Z" fill="#aaa9ce" opacity=".73"/>
 <path d="M235 65C262 77 274 98 265 114C257 128 234 134 210 130" fill="none" stroke="#aaa9c9" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
 </g></g>
+<g class="catBelly">
+<ellipse cx="186" cy="76" rx="72" ry="49" fill="#fbf5f4" stroke="#cdc8df" stroke-width="2"/>
+<path d="M169 53q7-8 14 0m-2 40q6-7 11-1m1-25q8-8 13-1" stroke="#d6cbdc" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<g class="backFeet" fill="url(#catFur)" stroke="#a8a6c2" stroke-width="1.8">
+<path d="M239 56C229 44 225 16 241 11C260 4 269 27 259 50Q255 63 239 56Z"/>
+<path d="M244 105C262 87 285 81 292 96C299 114 279 128 260 128Q240 127 244 105Z"/>
+<g fill="#dda3ab" stroke="none"><ellipse cx="245" cy="35" rx="9" ry="7"/><circle cx="236" cy="23" r="3.8"/><circle cx="245" cy="19" r="4"/><circle cx="254" cy="22" r="3.8"/>
+<ellipse cx="269" cy="108" rx="7" ry="9"/><circle cx="277" cy="97" r="4"/><circle cx="285" cy="102" r="4"/><circle cx="282" cy="111" r="4"/></g>
+</g>
+</g>
+</g>
 <g class="tailBase"><g class="catTail">
 <path d="M269 70C283 82 289 116 260 127C226 139 178 125 143 127C119 127 96 134 94 145C92 157 114 158 134 157C176 155 224 172 267 153C305 136 303 92 276 69Z" fill="url(#tailFur)"/>
 <path d="M279 103C270 150 185 123 143 127Q110 128 98 139" fill="none" stroke="#a19fbe" stroke-width="2.2" stroke-linecap="round"/>
@@ -152,6 +163,10 @@ def foreground():
 <path d="M14 143Q29 116 54 111L104 98Q120 106 104 141L87 151Q66 145 44 150Z" fill="#adaccd"/>
 <path d="M19 143Q39 110 87 119L74 143Q50 138 39 148Z" fill="#c5c2dd"/>
 <path d="M32 123Q56 141 107 132L104 120Z" fill="#79779d" opacity=".3"/>
+</g>
+<g class="frontLegs" fill="url(#catFur)" stroke="#b5b1ce" stroke-width="1.5">
+<path d="M102 102C80 98 70 113 60 122Q40 125 30 137Q28 151 47 150Q95 151 113 136Z"/>
+<path d="M132 115C112 109 92 120 85 139Q83 151 99 151L148 145Z"/>
 </g>
 <g class="catHead"><g class="yawnHead">
 <path class="catChin" d="M13 86C8 67 8 45 13 30C25 34 36 44 45 54C54 51 66 49 76 51Q105 52 124 65C139 78 147 96 143 113C137 137 112 149 79 150C49 153 22 145 12 130C3 118 5 101 13 86Z" fill="url(#catFur)"/>
@@ -173,7 +188,13 @@ def foreground():
 <path class="lip" d="M0 0q-4 7-10 4M0 0q4 7 10 4" stroke-width="1.8"/>
 </g></g>
 <g class="curious" fill="#433c53"><ellipse cx="37" cy="98" rx="5" ry="6"/><ellipse cx="92" cy="96" rx="5" ry="6"/><circle cx="39" cy="96" r="1.8" fill="#fff"/><circle cx="94" cy="94" r="1.8" fill="#fff"/></g>
-</g></g>
+</g>
+<g class="windowGaze">
+<path d="M13 86C8 67 8 45 13 30C25 34 36 44 45 54Q62 48 80 51Q93 28 110 20Q123 39 125 68C139 78 147 96 143 113C137 137 112 149 79 150C49 153 22 145 12 130C3 118 5 101 13 86Z" fill="url(#catFur)"/>
+<path d="M48 53q8 18 17 22q3-9-3-24m7 0q4 16 12 20q7-7 1-20M10 82q9 7 24 7Q22 78 10 75m2 26q9 5 22 2l-24-9" fill="#acaacc"/>
+<path d="M50 127q20 9 42 0m-24 6 5 3 6-4" stroke="#c4bfd8" stroke-width="2" fill="none"/>
+</g>
+</g>
 <g class="paws" fill="url(#catFur)" stroke="#b5b1ce" stroke-width="1.6">
 <g class="leftPaw">
 <path d="M17 139Q20 130 34 131Q49 131 53 141Q56 151 45 153H27Q13 152 17 139Z"/>

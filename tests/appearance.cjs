@@ -71,7 +71,15 @@ run(async({ev,call,load,wait,resize,fit})=>{
    }finally{window.requestAnimationFrame=original}
  })()`);
  assert.ok(yawn.every(Boolean),'yawn phases '+yawn);
- await ev('for(let i=0;i<4;i++)cat.click()');await wait(160);
+ await resize(1280,850);
+ for(const [x,y,action,animation] of [[.22,.56,'5','peekOutside'],[.2,.88,'6','longReach'],[.65,.49,'4','bellyTurn']]){
+   await ev('(()=>{const r=cat.getBoundingClientRect();cat.dispatchEvent(new MouseEvent("click",{detail:1,clientX:r.x+r.width*'+x+',clientY:r.y+r.height*'+y+'}))})()');
+   assert.equal(await ev('scene.dataset.pet'),action);
+   assert.ok(await ev('scene.getAnimations({subtree:true}).some(a=>a.animationName==="'+animation+'")'));
+ }
+ await tap('#cover');await wait(40);assert.ok(await ev('!scene.dataset.pose&&!scene.dataset.pet'));await tap('#returnRoom');
+ assert.deepEqual(await ev('Array.from({length:4},()=>{cat.click();return scene.dataset.pet})'),['4','5','6','3']);
+ await wait(160);
  assert.ok(await ev('scene.dataset.pet==="3"&&scene.querySelector(".yawnHead").hasAttribute("transform")'));
  await tap('#cat');
  assert.ok(await ev('scene.dataset.pet==="0"&&!scene.querySelector(".yawnHead").hasAttribute("transform")'));
@@ -80,6 +88,8 @@ run(async({ev,call,load,wait,resize,fit})=>{
  assert.ok(await ev('document.body.classList.contains("reduced")&&!scene.dataset.pet&&!scene.querySelector(".yawnHead").hasAttribute("transform")'));
  await ev('for(let i=0;i<4;i++)cat.click()');await wait(100);
  assert.ok(await ev('!scene.dataset.pet&&!scene.querySelector("#yawnShape").hasAttribute("d")'));
+ await tap('#cat');
+ assert.equal(await ev('scene.querySelector(".catBody").getAnimations({subtree:true}).length'),0);
  await tap('#settings');assert.ok(await ev('document.querySelector("#motionOptions [aria-pressed=true]").disabled'));
  await tap('[data-page=now]');await tap('#light');await tap('#rain');
  await resize(1366,850);await tap('#collapse');
