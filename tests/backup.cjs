@@ -68,7 +68,40 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    assert.equal(exported.length,401);assert.ok(!exported.some(r=>r.expires||r.text==='fixture-0!'));
    await hit('[data-view-key=bin]');await hit('.deleteNote');await ok();await waitFor('!document.querySelector(".kept")');
    await hit('#settings');assert.ok(await ev('preferences.textContent.includes("已请求导出")&&preferences.textContent.includes("尚未确认")'));
+   // Export a real check-in, edit it in place, then try every restore choice.
+   await hit('[data-page=now]');await hit('#homeFaces [data-feeling="2"]');
+   await ev('moodNote.value="傍晚散步 <svg>"');await hit('#saveMood');await waitFor('!modal.open');
+   await hit('[data-page=keeps]');await hit('#clearFilters');
+   const checkin=await backup(4);await waitFor('!modal.open');
+   const edit=async()=>{
+     await hit('[data-page=calendar]');await hit('.editMood');
+     await hit('#content [data-feeling="1"]');await ev('moodNote.value="天放晴了"');
+     await hit('#saveMood');await waitFor('!modal.open');await hit('[data-page=keeps]');
+   };
+   const review=async()=>{
+     await hit('#import');await upload(checkin);await enter(pwd);await ok();
+     await waitFor('!!document.querySelector("#moodVersion")');
+     assert.ok(await ev('content.textContent.includes("天放晴了")&&content.textContent.includes("傍晚散步 <svg>")&&!content.querySelector(".copy svg")'));
+     assert.equal(await ev('moodVersion.value'),'local');
+   };
+   const checkins=async n=>{
+     await hit('[data-page=calendar]');
+     assert.equal(await ev('document.querySelectorAll(".moodRow").length'),n);
+     assert.equal(await ev('Array.from(document.querySelectorAll(".totals b"),b=>+b.textContent).reduce((a,b)=>a+b,0)'),n);
+     await hit('[data-page=keeps]');
+   };
+   await edit();
+   const original=await ev('localStorage.getItem("liudeng.win.shelf.1")');
+   await review();await ev('moodVersion.value="both";moodVersion.onchange()');await hit('#x');
+   await review();await ok();await waitFor('toast.textContent==="已保留本机记录"');
+   assert.equal(await ev('localStorage.getItem("liudeng.win.shelf.1")'),original);await checkins(1);
+   await review();await ev('moodVersion.value="backup";moodVersion.onchange()');await ok();
+   await waitFor('list.textContent.includes("傍晚散步")&&!list.textContent.includes("天放晴了")');await checkins(1);
+   await edit();await review();await ev('moodVersion.value="both";moodVersion.onchange()');await ok();
+   await waitFor('list.textContent.includes("傍晚散步")&&list.textContent.includes("天放晴了")');await checkins(2);
+   await hit('#import');await upload(checkin);await enter(pwd);await ok();await waitFor('!modal.open');await checkins(2);
    assert.deepEqual(errors,[]);
+   console.log('OK edited check-ins, cancel, keep local, replace, keep both and repeat import');
    console.log('OK two exports, local browser download, different files, incorrect password, invalid backup, confirmed merge, exact Unicode, deduplication');
  }finally{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})}
 }).catch(e=>{console.error(e.message.slice(0,420));process.exitCode=1});

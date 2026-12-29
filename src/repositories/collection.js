@@ -11,12 +11,15 @@ function createCollectionRepository(store){
    return ()=>listeners.delete(notify);
  }
  function merge(incoming){
-   const items=read(),old=items.length,live=indexSaved(items);
-   for(const record of checked(incoming)){
-     if(live.has(record))continue;
-     items.push(record);live.add(record);
+   const snapshot=read(),plan=planImport(snapshot,checked(incoming));
+   async function commit(choices){
+     const current=read();
+     if(current.length!==snapshot.length||current.some((row,i)=>!sameSavedRow(row,snapshot[i])))throw Error('changed');
+     const result=plan.resolve(choices);
+     if(result.count||result.replaced)await save(result.items);
+     return result;
    }
-   return {count:items.length-old,items:checked(items.sort((a,b)=>b.time-a.time))};
+   return {...plan,commit};
  }
  return Object.freeze({read,save,subscribe,merge});
 }

@@ -67,6 +67,35 @@ async function test(){
  await records.save(letters);
  assert.equal(records.merge(letters.map(r=>({...r,text:r.text.replace(/^给 /,'To ')}))).count,0);
 
+ const local={kind:'心情',time:200,text:'2026-10-01 · 安心\n散步回来',tag:'现在',pinned:true,archived:true};
+ const before={kind:'心情',time:200,text:'2026-10-01 · 平常\n散步',tag:'旧版'};
+ await records.save([local]);
+ const review=records.merge([before,before,{...local,tag:'从前'},{...before,expires:300}]);
+ assert.equal(review.count,0);assert.equal(review.duplicates,2);assert.equal(review.conflicts.length,1);
+ assert.deepEqual({...review.resolve().items[0]},local);
+ assert.equal(review.resolve(['both']).count,1);
+ assert.equal(records.merge([{...before,time:201}]).count,1);
+ assert.equal(records.merge([{...before,text:'2026-10-02 · 平常'}]).count,1);
+ assert.equal(records.merge([{...before,text:'unsupported legacy text'}]).count,1);
+ assert.equal(records.merge([before,{...before,text:before.text+'!'}]).conflicts[0].replaceable,false);
+ await records.save([{...local,tag:'另外的标签'}]);
+ await assert.rejects(review.commit(['backup']),/changed/);
+ assert.equal(records.read()[0].tag,'另外的标签');
+ await records.merge([before]).commit(['backup']);
+ assert.deepEqual({...records.read()[0]},{...before,pinned:true,archived:true});
+ await records.merge([local]).commit(['both']);
+ assert.equal(records.read().length,2);assert.equal(records.merge([local,before]).conflicts.length,0);
+ const ambiguous=records.merge([{...before,text:before.text+'!'}]);
+ assert.throws(()=>ambiguous.resolve(['backup']),/ambiguous/);
+ await records.save([{...local,expires:300}]);
+ assert.equal(records.merge([before]).count,1);
+ await records.save([local,...many.slice(1)]);
+ const full=records.merge([before]);
+ assert.throws(()=>full.resolve(['both']),/length/);
+ await assert.rejects(full.commit(['both']),/length/);
+ assert.deepEqual({...records.read()[0]},local);
+ assert.equal(full.resolve(['backup']).items.length,2000);
+
  const requests=[];
  const api=chat((url,options)=>new Promise(resolve=>{
    requests.push({url,options,messages:JSON.parse(options.body).messages,

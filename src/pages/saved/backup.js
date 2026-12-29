@@ -1,3 +1,70 @@
+function reviewImport(records){
+ const plan=collection.merge(records),{count,duplicates,conflicts}=plan;
+ if(!count&&!conflicts.length){dismiss();toast(tr('没有新的收藏需要导入'));return}
+ const choices=conflicts.map(()=>'local');
+ const summary=el('p','',english
+   ?'New: '+count+' · Already saved: '+duplicates+' · Possible edits: '+conflicts.length
+   :'新增 '+count+' 条 · 已存在 '+duplicates+' 条 · 可能是同一条的不同版本 '+conflicts.length+' 条');
+ const status=el('small','muted');status.role='status';
+ const confirm=button('',async()=>{
+   confirm.disabled=true;
+   dismiss();
+   try{
+     const result=await plan.commit(choices);
+     toast(result.count||result.replaced?tr('已合并收藏'):(english?'Kept local entries':'已保留本机记录'));
+   }catch(error){
+     toast(error.message==='changed'
+       ?(english?'Collection changed. Reopen it and review the backup again.':'收藏已变化，请重新打开收藏夹并核对备份。')
+       :tr('未导入，原收藏保持不变'));
+   }
+ },'primary');
+ function update(){
+   try{
+     const {items,count:added,replaced}=plan.resolve(choices);
+     const bytes=encoder.encode(JSON.stringify(items)).length;
+     status.textContent=(english?'Add '+added+' · Replace '+replaced:'将新增 '+added+' 条，替换 '+replaced+' 条')+
+       ' · '+items.length+' / '+countMax+' · '+Math.ceil(bytes/1000)+' / '+sizeMax/1000+' KB';
+     confirm.textContent=replaced?(english?'Merge and replace '+replaced:'合并并替换 '+replaced+' 条')
+       :added?tr('合并收藏'):(english?'Keep local':'保留本机');
+     confirm.disabled=false;
+   }catch{
+     status.textContent=english?'Not enough collection capacity. No changes made.':'合并后超出容量，未修改原收藏。';
+     confirm.textContent=tr('合并收藏');confirm.disabled=true;
+   }
+ }
+ const panels=[];
+ if(conflicts.length){
+   let index=0;
+   const versions=el('div','moodVersions'),nav=el('div','between'),position=el('strong');
+   const previous=button(english?'Previous':'上一条',()=>{index--;show()});
+   const next=button(english?'Next':'下一条',()=>{index++;show()});
+   nav.append(previous,position,next);nav.hidden=conflicts.length===1;
+   const label=el('label','libraryRow',english?'For this check-in':'这一条');
+   const select=el('select');select.id='moodVersion';label.append(select);
+   select.onchange=()=>{choices[index]=select.value;update()};
+   const hint=el('small','muted');
+   const describe=r=>entryText(r)+(r.tag?'\n# '+r.tag:'');
+   function show(){
+     const {local,backup,replaceable}=conflicts[index];
+     previous.disabled=index===0;next.disabled=index===conflicts.length-1;
+     position.textContent=(index+1)+' / '+conflicts.length;
+     versions.replaceChildren(el('strong','',english?'On this device':'本机记录'),
+       el('div','copy',local.map(describe).join('\n\n')),el('strong','',english?'In the backup':'备份记录'),
+       el('div','copy',describe(backup)));
+     select.replaceChildren(new Option(english?'Keep local':'保留本机','local'));
+     if(replaceable)select.add(new Option(english?'Use backup':'使用备份','backup'));
+     select.add(new Option(english?'Keep both':'两条都留','both'));select.value=choices[index];
+     hint.textContent=replaceable
+       ?(english?'Using the backup replaces the check-in and tags. Pin and archive settings stay local.':'使用备份会替换心情内容和标签，保留本机置顶和归档状态。')
+       :(english?'Several versions match. They cannot safely replace one another.':'同一时间有多个版本，无法确定要替换哪一条，只能保留本机或另存。');
+   }
+   show();panels.push(nav,versions,label,hint);
+ }
+ update();
+ modal(conflicts.length?(english?'Review check-ins':'核对心情记录'):tr('合并 ')+count+tr(' 条新收藏？'),summary,...panels,status);
+ bottom(button(tr('取消'),dismiss),confirm);
+}
+
 function backupDialog(importing){
  if(!globalThis.crypto?.subtle)return toast(tr('当前浏览器不支持本地加密，请在新版浏览器中打开'));
  const field=placeholder=>{
@@ -19,18 +86,8 @@ function backupDialog(importing){
      if(importing){
        const records=await unseal(await file.files[0].text(),password.value);
        if(!active())return;
-       const join=()=>collection.merge(records.filter(r=>!r.expires));
-       let preview;
-       try{preview=join()}catch{
-         hint.textContent=english?'Not enough collection capacity. No changes made.':'合并后超出容量，未修改原收藏。';return;
-       }
-       const count=preview.count,duplicates=records.filter(r=>!r.expires).length-count;
-       const summary=(english?'Skipped duplicates: ':'跳过重复项：')+duplicates+' · '+preview.items.length+' / '+countMax+' · '+Math.ceil(encoder.encode(JSON.stringify(preview.items)).length/1000)+' / 1800 KB';
-       if(!count){dismiss();toast(tr('没有新的收藏需要导入'));return}
-       confirmAction(tr('合并 ')+count+tr(' 条新收藏？'),summary,tr('合并收藏'),async()=>{
-         try{await collection.save(join().items);toast(tr('已合并收藏'))}
-         catch{toast(tr('未导入，原收藏保持不变'))}
-       });
+       password.value='';
+       reviewImport(records);
      } else {
        const data=await seal(collection.read().filter(r=>!r.expires),password.value);
        if(active()){

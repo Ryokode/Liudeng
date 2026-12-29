@@ -62,6 +62,51 @@ function indexSaved(items){
  return {add,has:item=>group(item).some(x=>sameContent(x,item))};
 }
 
+// An edit keeps its creation time. A matching time and civil day are only a
+// reason to ask, never enough to replace a check-in without a choice.
+function planImport(local,incoming){
+ const live=indexSaved(local),moods=new Map(),additions=[],conflicts=[];
+ const keyFor=row=>{
+   const mood=moodDetails(row);
+   return mood&&mood.day+'/'+row.time;
+ };
+ for(const [index,row] of local.entries()){
+   const key=!row.expires&&keyFor(row);
+   if(!key)continue;
+   if(!moods.has(key))moods.set(key,{indices:[],variants:0});
+   moods.get(key).indices.push(index);
+ }
+ let duplicates=0;
+ for(const row of incoming){
+   if(row.expires)continue;
+   if(live.has(row)){duplicates++;continue}
+   live.add(row);
+   const group=moods.get(keyFor(row));
+   if(group){group.variants++;conflicts.push({group,row})}
+   else additions.push(row);
+ }
+ // Previous versions could already contain several variants. Do not
+ // guess which entry to replace in a many-to-one or one-to-many match.
+ const candidates=conflicts.map(({group,row})=>({
+   local:group.indices.map(i=>local[i]),backup:row,
+   replaceable:group.indices.length===1&&group.variants===1
+ }));
+ function resolve(choices=[]){
+   const items=local.concat(additions);
+   let replaced=0;
+   conflicts.forEach(({group,row},i)=>{
+     if(choices[i]==='both')items.push(row);
+     if(choices[i]==='backup'){
+       if(!candidates[i].replaceable)throw Error('ambiguous');
+       const index=group.indices[0],{pinned,archived}=local[index];
+       items[index]={...row,pinned,archived};replaced++;
+     }
+   });
+   return {count:items.length-local.length,replaced,items:checked(items.sort((a,b)=>b.time-a.time))};
+ }
+ return {count:additions.length,duplicates,conflicts:candidates,resolve};
+}
+
 function planRestore(items,targets,now){
  const live=indexSaved(items),restore=[];
  let expired=0,duplicates=0;
