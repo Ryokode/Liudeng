@@ -174,6 +174,18 @@ browser(async({openCollection,waitFor,call,ev,load,wait,resize,errors})=>{
    await hit('.reviewNav button:first-child');assert.equal(await ev('moodVersion.value'),'backup');await ok();
    await waitFor('document.querySelectorAll(".kept").length===3');
    assert.deepEqual(await ev('Array.from(list.querySelectorAll(".body"),e=>e.textContent.slice(-3)).sort()'),['备份1','备份2','本机2']);
+   const variants=path.join(dir,'saved-variants.liudeng');
+   fs.writeFileSync(variants,fixture([pair[0],{...pair[0],text:pair[0].text+'改'}]));
+   await seed([pair[0]]);await hit('[data-page=keeps]');
+   const importVariants=async()=>{
+     await hit('#import');await upload(variants);await enter(pwd);await ok();
+   };
+   await importVariants();await waitFor('!!document.querySelector("#moodVersion")');
+   assert.deepEqual(await ev('Array.from(moodVersion.options,o=>o.value)'),['local','both']);
+   await ev('moodVersion.value="both";moodVersion.onchange()');await ok();await waitFor('document.querySelectorAll(".kept").length===2');
+   const bothVersions=await ev('localStorage.getItem("liudeng.win.shelf.1")');
+   await importVariants();await waitFor('!modal.open');
+   assert.equal(await ev('localStorage.getItem("liudeng.win.shelf.1")'),bothVersions);
    const unchanged=()=>ev('letter.value==="星".repeat(9000)&&beforeSave===localStorage.getItem("liudeng.win.shelf.1")');
    const long=Array.from({length:66},(_,i)=>({kind:'未寄信',addr:0,text:'星'.repeat(8996)+String(i).padStart(4,'0'),time:1800000000000+i}));
    assert.equal(Buffer.byteLength(JSON.stringify(long)),1785499);

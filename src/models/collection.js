@@ -74,23 +74,26 @@ function planImport(local,incoming){
  for(const [index,row] of local.entries()){
    const key=!row.expires&&keyFor(row);
    if(!key)continue;
-   if(!moods.has(key))moods.set(key,{indices:[],variants:0});
-   moods.get(key).indices.push(index);
+   if(!moods.has(key))moods.set(key,{index,local:[],variants:new Set()});
+   moods.get(key).local.push(row);
  }
  let duplicates=0;
  for(const row of incoming){
    if(row.expires)continue;
+   // An exact match still counts as a version in the backup. Count the
+   // different texts before deduplicating so input order cannot affect safety.
+   const group=moods.get(keyFor(row));
+   if(group)group.variants.add(row.text);
    if(live.has(row)){duplicates++;continue}
    live.add(row);
-   const group=moods.get(keyFor(row));
-   if(group){group.variants++;conflicts.push({group,row})}
+   if(group)conflicts.push({group,row});
    else additions.push(row);
  }
  // Previous versions could already contain several variants. Do not
  // guess which entry to replace in a many-to-one or one-to-many match.
  const candidates=conflicts.map(({group,row})=>({
-   local:group.indices.map(i=>local[i]),backup:row,
-   replaceable:group.indices.length===1&&group.variants===1
+   local:group.local,backup:row,
+   replaceable:group.local.length===1&&group.variants.size===1
  }));
  function resolve(choices=[]){
    const items=local.concat(additions);
@@ -99,7 +102,7 @@ function planImport(local,incoming){
      if(choices[i]==='both')items.push(row);
      if(choices[i]==='backup'){
        if(!candidates[i].replaceable)throw Error('ambiguous');
-       const index=group.indices[0],{pinned,archived}=local[index];
+       const {index}=group,{pinned,archived}=local[index];
        items[index]={...row,pinned,archived};replaced++;
      }
    });

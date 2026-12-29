@@ -77,6 +77,15 @@ async function test(){
  await records.save([local]);
  const review=records.merge([before,before,{...local,tag:'从前'},{...before,expires:300}]);
  assert.equal(review.count,0);assert.equal(review.duplicates,2);assert.equal(review.conflicts.length,1);
+ // If the backup also contains the local text, it represents two versions.
+ // Replacing one with the other would drop an entry on each reimport.
+ for(const incoming of [[before,local],[local,before],[before,before,local]]){
+   const mixed=records.merge(incoming);
+   assert.equal(mixed.conflicts[0].replaceable,false);
+   assert.throws(()=>mixed.resolve(['backup']),/ambiguous/);
+   assert.equal(mixed.resolve(['both']).items.length,2);
+ }
+ assert.equal(records.merge([before,before]).conflicts[0].replaceable,true);
  assert.deepEqual({...review.resolve().items[0]},local);
  assert.equal(review.resolve(['both']).count,1);
  assert.equal(records.merge([{...before,time:201}]).count,1);
