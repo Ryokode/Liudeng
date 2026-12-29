@@ -1,11 +1,46 @@
+// Track entry identity for this sheet only. Repeated wording can be intentional.
+let addedToLetter=new WeakSet();
+function replaceLetter(name,body,type){
+ addedToLetter=new WeakSet();
+ to.value=name;letter.value=body;chooseLetter(type);letterChanged();
+}
 click('turnLetter',()=>{
- const text=ownWords().join('\n\n');
- const previous=$('letter').value;
- const addition=(previous?'\n\n':'')+text;
- if(previous.length+addition.length>$('letter').maxLength)return toast(tr('信纸放不下这些字，请挑一小段手动复制'));
- const add=()=>{$('letter').value=previous+addition;letterChanged();page('write')};
- if(previous)confirmAction(tr('信纸上已经有文字'),tr('把本页你写的内容追加到原文之后？回复不会带过去。'),tr('追加'),add);
- else add();
+ const entries=ownEntries(),previous=letter.value;
+ if(!entries.length)return;
+ const lengthOf=rows=>rows.reduce((n,r)=>n+(n?2:0)+r.text.length,previous.length);
+ function appendSelected(rows){
+   letter.value=previous+(previous?'\n\n':'')+rows.map(r=>r.text).join('\n\n');
+   for(const row of rows)addedToLetter.add(row);
+   letterChanged();page('write');
+   letter.setSelectionRange(letter.value.length,letter.value.length);letter.scrollTop=letter.scrollHeight;
+ }
+ if(!previous&&!to.value&&lengthOf(entries)<=letter.maxLength)return appendSelected(entries);
+ const list=el('div','bridgeLines letterLines'),hint=el('small','muted');
+ hint.role='status';
+ const boxes=entries.map(entry=>{
+   const row=el('label'),box=el('input'),added=addedToLetter.has(entry);
+   box.type='checkbox';box.checked=!added;box.onchange=update;
+   row.append(box,el('span','',entry.text));
+   if(added)row.append(el('small','muted',english?'Added':'已带入'));
+   list.append(row);return box;
+ });
+ const chosen=()=>entries.filter((_,i)=>boxes[i].checked);
+ const confirm=button('',()=>{
+   const rows=chosen();
+   if(!rows.length||lengthOf(rows)>letter.maxLength)return;
+   dismiss();appendSelected(rows);
+ },'primary');
+ function update(){
+   const rows=chosen(),over=lengthOf(rows)>letter.maxLength;
+   confirm.textContent=english?'Append '+rows.length:'追加 '+rows.length+' 段';
+   confirm.disabled=over||!rows.length;
+   hint.textContent=over?(english?'Too long for this letter. Select fewer paragraphs.':'信纸放不下这么多字，可以少选几段。')
+     :!rows.length?(english?'Select a paragraph to add it again.':'还没选中段落。勾选后可以再带入一次。')
+     :(english?'Only your selected words will be appended.':'只追加选中的文字，不带回复。');
+ }
+ update();
+ modal(tr('写成信'),english?'New messages are selected for this letter.':'默认选中还没带入这封信的段落。',list,hint);
+ bottom(button(tr('取消'),dismiss),confirm);
 });
 click('handoff',()=>chatDraft());
 const to=$('to'),letter=$('letter');
@@ -15,6 +50,7 @@ function draftStatus(saved=false){
  $('draftState').dataset.state=hasText?(saved?'saved':'draft'):'empty';
 }
 function letterChanged(){
+ if(!letter.value)addedToLetter=new WeakSet();
  queueDraft();draftStatus();
  $('length').textContent=Array.from(letter.value).length+tr(' 字');
  $('copyLetter').disabled=$('storeLetter').disabled=!letter.value.trim();

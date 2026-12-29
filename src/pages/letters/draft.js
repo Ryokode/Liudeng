@@ -82,7 +82,7 @@ click('draft',async()=>{
      if(body&&(!['self','them','reach'].includes(body.kind)||!body.text.startsWith('>')||!name?.text.startsWith('>')||body.text.length>9001||name.text.length>65))throw Error();
      const start=restore=>{
        dismiss();
-       if(restore){letter.value=body.text.slice(1);to.value=name.text.slice(1);chooseLetter(body.kind);letterChanged()}
+       if(restore)replaceLetter(name.text.slice(1),body.text.slice(1),body.kind);
        draftSession={key:session.key,salt:session.salt,raw};writeDraft(false);
      };
      if(!body)return start(false);

@@ -6,8 +6,26 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
  const value=s=>ev(q(s)+'.value'),content=s=>ev(q(s)+'.textContent'),confirm=()=>tap('#modalActions .primary');
  await load('out/Windows/Liudeng.html');await openCollection();
  await tap('#onlyWrite');await input('#message','回家了');await tap('#say');assert.equal(await ev('document.querySelectorAll(".entry").length'),1);
+ await tap('#turnLetter');assert.equal(await value('#letter'),'回家了');
+ const again=async()=>{await tap('[data-page=now]');await tap('#turnLetter')};
+ const selections=()=>ev('Array.from(document.querySelectorAll(".letterLines input"),e=>e.checked)');
+ await tap('[data-page=now]');
  await tap('#shortWords');await input('#message','回家了');await tap('#say');assert.equal(await ev('document.querySelectorAll(".entry").length'),3);
+ await tap('#turnLetter');assert.deepEqual(await selections(),[false,true]);
+ await tap('.letterLines input');await tap('#x');assert.equal(await value('#letter'),'回家了');
+ await again();assert.deepEqual(await selections(),[false,true]);await confirm();
+ assert.equal(await value('#letter'),'回家了\n\n回家了');
+ await input('#letter','手动修改');await again();assert.deepEqual(await selections(),[false,false]);
+ assert.ok(await ev('document.querySelector("#modalActions .primary").disabled'));
+ await tap('.letterLines input');await confirm();assert.equal(await value('#letter'),'手动修改\n\n回家了');
+ await tap('#shred');await confirm();await input('#letter','甲'.repeat(8995));await again();
+ assert.deepEqual(await selections(),[true,true]);
+ assert.ok(await ev('document.querySelector("#modalActions .primary").disabled&&content.textContent.includes("少选")'));
+ await tap('.letterLines input');await confirm();assert.equal(await value('#letter'),'甲'.repeat(8995)+'\n\n回家了');
+ await tap('[data-page=now]');await input('#message','今天有雨');await tap('#say');await tap('#turnLetter');
+ assert.deepEqual(await selections(),[true,false,true]);await tap('#x');
  await tap('#end');await confirm();
+ console.log('OK letter selection by entry, cancel, repeated words, manual edits, clear and exact length');
  await tap('[data-page=write]');await input('#to','自己 🐈');await input('#letter','明天也可以慢一点。\n回家路上有棵花树。');
  assert.match(await content('#draftState'),/未保存/);await tap('#storeLetter');await confirm();await waitFor('draftState.textContent.includes("已收藏")');assert.match(await content('#draftState'),/已收藏/);
  await input('#letter','正在改的草稿');assert.match(await content('#draftState'),/未保存/);
@@ -26,6 +44,18 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
  await tap('[data-view-key=active]');assert.equal(await content('.tag'),'☕ 晚归');
  await tap('.resumeLetter');await tap('#x');assert.equal(await value('#letter'),'正在改的草稿');
  await tap('.resumeLetter');await confirm();assert.equal(await value('#to'),'自己 🐈');assert.match(await value('#letter'),/^明天/);
+ const draft=async()=>{
+   await tap('#draft');await ev('document.querySelectorAll("#content input").forEach(e=>e.value="letter-fixture-only")');await confirm();
+ };
+ await draft();await waitFor('draft.textContent==="已加密暂存"');
+ await tap('#draft');await tap('#modalActions button');
+ await tap('[data-page=now]');await input('#message','新的一段');await tap('#say');await tap('#turnLetter');await confirm();
+ await again();assert.deepEqual(await selections(),[false]);await tap('#x');
+ await tap('[data-page=keeps]');await tap('.resumeLetter');await confirm();
+ await again();assert.deepEqual(await selections(),[true]);await confirm();
+ await draft();await waitFor('!!document.querySelector("#content .copy")');await confirm();
+ await waitFor('draft.textContent==="已加密暂存"');await again();assert.deepEqual(await selections(),[true]);
+ await tap('#x');await tap('#end');await confirm();
  await tap('#settings');await tap('button[data-font=larger]');await tap('#contrastSwitch');assert.ok(await ev('document.body.classList.contains("contrast")'));
  await tap('[data-page=now]');await shot('large',.62);
  for(const [w,h] of [[1440,900],[1040,680],[840,620],[760,550],[390,844],[320,680]]){

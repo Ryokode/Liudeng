@@ -120,7 +120,7 @@ function continueLetter(r){
  const name=intro?intro[1]:'',body=intro?r.text.slice(intro[0].length):r.text;
  if(body.length>letter.maxLength)return toast(tr('这条收藏太长，无法完整放进信纸。可以用复制保留全文。'));
  const reopen=()=>{
-   stopDraft();to.value=name;letter.value=body;chooseLetter('self');letterChanged();draftStatus(true);
+   stopDraft();replaceLetter(name,body,'self');draftStatus(true);
    page('write');letter.focus();letter.setSelectionRange(body.length,body.length);
  };
  if((letter.value||to.value)&&!sameContent(currentLetter(),r))

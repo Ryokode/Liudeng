@@ -53,7 +53,9 @@ Rest offers 1–60 minutes. Both layers fade together over the final 12 seconds.
 
 ## Keep your writing
 
-Use Letters to start a draft, try fictional conversation practice or save a letter. Private draft protects one rolling copy under a separate passphrase. Hiding the page or leaving the app triggers a save of pending edits. A forced shutdown can interrupt it, so wait for **Encrypted** before closing. Clearing the encrypted copy stops autosave and leaves the page and passphrase intact. Wait for confirmation.
+Use Letters to start a draft, try fictional conversation practice or save a letter. **Make a letter** brings over your messages without replies. When adding to an existing letter, only messages you have yet to add are preselected. Change the selection to repeat or skip a paragraph. Clearing the page, opening a saved letter or restoring a draft resets these selections.
+
+Private draft protects one rolling copy under a separate passphrase. Hiding the page or leaving the app triggers a save of pending edits. A forced shutdown can interrupt it, so wait for **Encrypted** before closing. Clearing the encrypted copy stops autosave and leaves the page and passphrase intact. Wait for confirmation.
 
 Switching languages changes the displayed salutation on the writing page. Saving or importing the same addressed letter again keeps the original text and tags. This check uses the stored recipient length. It does not rewrite older entries.
 

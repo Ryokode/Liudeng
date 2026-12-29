@@ -119,7 +119,8 @@ function emptyLog(){
  cancelApi();log.length=0;state=conversationState();state.style=chosenStyle;followBottom=true;$('entries').replaceChildren();msg.value='';msg.oninput();updateChat();promptMode(mode);
 }
 click('end',()=>confirmAction(tr('放下这段？'),tr('清空当前对话和输入框，已收藏的内容和未寄信会保留。'),tr('清空这段'),()=>{emptyLog();toast(tr('这一页空出来了'))},true));
-function ownWords(){return log.filter(x=>x.type==='user').map(x=>x.text)}
+function ownEntries(){return log.filter(x=>x.type==='user')}
+function ownWords(){return ownEntries().map(x=>x.text)}
 
 // A manual snapshot of the composer only. No history, automatic saves or sends.
 const noteKey='liudeng.write.1.'+document.documentElement.dataset.host;

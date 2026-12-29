@@ -295,6 +295,8 @@ body.contrast{--muted:var(--ink);--faint:var(--ink);--line:var(--ink);--blue:var
 .libraryRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .libraryRow select{width:auto;max-width:100%;font:inherit;font-size:13px;padding:6px;border-radius:12px}
 .moodVersions{min-width:0;overflow-wrap:anywhere}
+.letterLines label{min-height:44px}
+.letterLines label small{margin-left:auto;white-space:nowrap}
 #content .moodVersions .copy{margin:6px 0 12px;max-height:20vh}
 .libraryRow button[aria-pressed=true]{background:var(--blue);color:var(--paper);border-radius:12px;padding-inline:10px}
 #list .tools{flex-wrap:wrap}
