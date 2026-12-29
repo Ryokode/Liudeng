@@ -17,6 +17,13 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     }
     private var english: Bool { UserDefaults.standard.bool(forKey:"RoomEnglish") }
     private func tr(_ zh:String,_ en:String)->String { english ? en : zh }
+    private var roomTitle: String {
+        #if LD_REVIEW
+        return tr("留灯 · 测试版","Liudeng · Test")
+        #else
+        return tr("留灯","Liudeng")
+        #endif
+    }
     private func validMix(_ value:String) -> Bool {
         value.utf8.count <= 67 && value.range(of:#"^((100|[0-9]{1,2}),){16}(100|[0-9]{1,2})\z"#,options:.regularExpression) != nil
     }
@@ -70,7 +77,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         let w=min(1320,max(820,usable.width-90)), h=min(850,max(550,usable.height-85))
         let rect=NSRect(x:0,y:0,width:w,height:h)
         window=NSWindow(contentRect:rect,styleMask:[.titled,.resizable,.closable,.miniaturizable],backing:.buffered,defer:false)
-        window.title=tr("留灯","Liudeng")
+        window.title=roomTitle
         window.isRestorable=false
         window.isReleasedWhenClosed=false
         window.delegate=self
@@ -172,7 +179,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
                 guard box=="en" || box=="zh" else {throw ShelfFailure.malformed}
                 UserDefaults.standard.set(box=="en",forKey:"RoomEnglish")
                 installMenu()
-                window.title=english ? "Liudeng":"\u{7559}\u{706f}"
+                window.title=roomTitle
                 replyHandler("saved",nil)
             case "noteRead":
                 replyHandler(try noteFile.read(),nil)
@@ -313,7 +320,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
             let item=NSMenuItem(),menu=NSMenu(title:title)
             bar.addItem(item);item.submenu=menu;return menu
         }
-        let app=addMenu(tr("留灯","Liudeng"))
+        let app=addMenu(roomTitle)
         app.addItem(withTitle:tr("关于留灯","About Liudeng"),action:#selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent:"")
         app.addItem(.separator())
         let cover=app.addItem(withTitle:tr("遮住文字","Cover text"),action:#selector(shield),keyEquivalent:".")

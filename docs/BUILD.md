@@ -11,6 +11,7 @@ From a clean clone, run `python3 -B dev.py --check` to inspect optional tools, t
 | iOS unsigned preview | `python3 -B ios/build.py` | Xcode with iPhoneOS SDK, arm64 target, iOS 16+ |
 | Android development | `python3 -B dev.py --android` | JDK, Android SDK Platform 35 and Build Tools 35.0.0. Set ANDROID_HOME |
 | Android release | `python3 -B android/build.py` | Same SDK and original signing files for updates |
+| Interactive Mac test | `zsh mac/build.zsh review` | Apple silicon Mac and Xcode Command Line Tools |
 | Mac arm64 | `mac/build.zsh release && mac/dmg.zsh` | Apple silicon Mac and Xcode Command Line Tools |
 | Windows launchers | `python3 -B win/build.py --exe` | Go 1.23+ |
 | Source archive | `python3 -B scripts/source.py` | Python |
@@ -22,6 +23,8 @@ Run `node tests/android.cjs` after building the Windows client resource and rele
 `python3 -B dev.py --isolated --test` also builds the Android HTML for `node tests/home.cjs`. This test runs with emulated touch and a simulated host, without an SDK or signing files. For the equivalent iOS page check after `python3 -B dev.py`, run `python3 -B build.py --host ios` and `node tests/ios.cjs --page`. Omit `--page` to verify the packaged resource against the IPA as well.
 
 To regenerate the 16 empty-state images, run `python3 -B dev.py`, `python3 -B build.py --host android` and `node tests/gallery.cjs`. The phone captures use a simulated host. Review tests/build/gallery/ before copying the PNG files to docs/images/.
+
+Use `zsh mac/build.zsh review` for a normal interactive window with a separate sandbox. Open `out/留灯测试版.app`. Its settings, saved entries and drafts stay separate from the release app. The review ZIP is for local testing only. The `check` build runs automated fixtures and exits. The build script checks the signature again after extracting each Mac ZIP.
 
 Android and Mac embed their own resources. The Windows ZIP contains Liudeng.exe and its verified local UI resource, kept at the original path for existing Edge profiles. Extract the entire folder. Start the app with Liudeng.exe. No standalone web package is produced.
 
@@ -104,6 +107,10 @@ node tests/rest.cjs --real
 最后一项约需一分钟，测试环境静音。它测量页面内音频信号和增益，不录音。去掉 --real 可以快速检查手动停止。
 
 ## 在 Mac 上测试应用容器
+
+手动试用请运行 `zsh mac/build.zsh review`，打开 `out/留灯测试版.app`。它有独立的应用标识和沙盒，设置、收藏和草稿与正式版分开。测试版 ZIP 仅供本地试用。构建脚本会解压 Mac ZIP 再次核验签名。
+
+下面的 `check` 模式执行自动测试后退出。
 
 测试包拥有独立的应用标识，不读取正式版收藏。测试的虚构记录写入私有临时目录。测试代码和互通用的样例口令不打入正式版。
 
