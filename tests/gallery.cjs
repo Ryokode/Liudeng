@@ -16,11 +16,12 @@ run(async({ev,call,resize,shot,wait,load,fit})=>{
  for(const prefix of ['', 'en-']){
    if(prefix){await tap('#settings');await tap('#language')}
    assert.equal(await ev('document.documentElement.lang'),prefix?'en':'zh-CN');
-   for(const [windowName,theme] of [['night','sea'],['dawn','moss'],['snow','snow'],['dusk','night']]){
+   for(const [windowName,theme] of [['night','sea'],['dawn','moss'],['snow','snow'],['dusk','night'],['summer','moss'],['city','night']]){
      await tap('#settings');await tap('[data-theme='+theme+']');
      await tap('[data-landscape='+windowName+']');
      if(windowName==='dusk')await take(prefix+'settings');
      await tap('[data-page=now]');
+     assert.equal(await ev('scene.dataset.view'),windowName);
      if(windowName==='dusk')await ev('document.querySelector(".train").getAnimations().forEach(a=>a.currentTime=0)');
      await take(prefix+windowName);
    }

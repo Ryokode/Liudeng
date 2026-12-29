@@ -20,7 +20,12 @@ Write a line, leave a letter unsent, or listen to the last train cross the bay. 
 | ![A train crossing the bay at dusk](docs/images/en-dusk.png) | ![A cabin lit against the snowy mountains](docs/images/en-snow.png) |
 | *Dusk takes the window seat.* | *Snow hides the way. A light remembers.* |
 
-Tap **Sound** to listen. Try Summer fields or Midnight city. By default, sounds follow the view. Switch on **Mix independently of the view** to blend sixteen sounds and save a favorite combination. All sounds are generated locally without a microphone.
+| Summer fields · Cicadas or a brook | Midnight city · Traffic or an air conditioner |
+| --- | --- |
+| ![Rice fields and a cottage under summer clouds](docs/images/en-summer.png) | ![A bus passing neon rooftops under a crescent moon](docs/images/en-city.png) |
+| *A small road winds through the rice fields.* | *A bus crosses the last pool of light.* |
+
+Tap **Sound** to listen. By default, sounds follow the view. Switch on **Mix independently of the view** to blend sixteen sounds and save a favorite combination. All sounds are generated locally without a microphone.
 
 - **Pet the cat.** It might tuck its tail under a paw or yawn and stretch. Turn on **Soft cat snores** and lower **Ambience** to zero to hear just the cat.
 - **Take a break.** Set a timer for 1–60 minutes. Both sounds fade over the last 12 seconds and end without an alarm. Hiding the room stops playback.
