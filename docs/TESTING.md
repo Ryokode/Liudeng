@@ -4,6 +4,13 @@
 
 Run commands from the [build guide](BUILD.md) using synthetic text and isolated profiles.
 
+## Seasons preview
+
+- Run the isolated suite. The layout and seasons checks cover touch, mouse, keys, compact screens, saved options, 24 month and hemisphere combinations, silent launch, custom mixes and motion settings. Appearance checks cover the cat's touch zones and interruption.
+- Mailbox checks cover month ends, leap years, local date changes, failed saves, pending and ready letters, locking, pagination, trash, backups and WebDAV previews. Mood checks include partial periods, archive handling and date navigation.
+- Run the Mac restart and exchange scripts on a clean local copy. The restart test includes a sealed letter, the seasonal selection and desk layout. Use only synthetic test credentials.
+- The Android 15 emulator check used the same embedded HTML in a temporary test host. Ten native taps exercised the season, desk, letter and mailbox. The app paused, resumed and restored its preferences after a cold start. Physical device performance and listener acceptance still require manual checks.
+
 ## Version 1.2.2
 
 - In a separate loopback HTTPS test, the production Java adapter made ten requests to a disposable TLS server. The test verified conditional creation, read-back, a 304 response, conflicting writes, authentication failure and redirect refusal. Web Crypto read back all three synthetic records. The fixture used process-local trust. No provider credentials or public WebDAV accounts were involved.

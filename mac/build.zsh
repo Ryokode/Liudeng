@@ -16,8 +16,8 @@ if [[ "$1" == "check" ]]; then
     dest=tests/build/RoomCheck.app
     flags=(-D LD_CHECK tests/MacCheck.swift tests/CloudCheck.swift)
 elif [[ "$1" == "review" ]]; then
-    dest=out/留灯测试版.app
-    archive=out/留灯测试版-Mac.zip
+    dest=out/留灯四季测试版.app
+    archive=out/留灯四季测试版-Mac.zip
     flags=(-D LD_REVIEW)
 fi
 stage="$(mktemp -d "$TMPDIR/LiudengBuild.XXXXXXXX")"
@@ -38,9 +38,9 @@ if [[ "$1" == "check" ]]; then
     /usr/bin/plutil -replace CFBundleIdentifier -string local.liudeng.roomcheck "$contents/Info.plist"
     /usr/bin/plutil -replace CFBundleDisplayName -string RoomCheck "$contents/Info.plist"
 elif [[ "$1" == "review" ]]; then
-    /usr/bin/plutil -replace CFBundleIdentifier -string local.liudeng.review.writefirst "$contents/Info.plist"
-    /usr/bin/plutil -replace CFBundleDisplayName -string 留灯测试版 "$contents/Info.plist"
-    /usr/bin/plutil -replace CFBundleName -string 留灯测试版 "$contents/Info.plist"
+    /usr/bin/plutil -replace CFBundleIdentifier -string local.liudeng.review.seasons "$contents/Info.plist"
+    /usr/bin/plutil -replace CFBundleDisplayName -string 留灯四季测试版 "$contents/Info.plist"
+    /usr/bin/plutil -replace CFBundleName -string 留灯四季测试版 "$contents/Info.plist"
 fi
 cp out/client/mac.html "$contents/Resources/Room.html"
 grep -q 'data-host="mac"' "$contents/Resources/Room.html"

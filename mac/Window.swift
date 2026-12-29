@@ -22,7 +22,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     private func tr(_ zh:String,_ en:String)->String { english ? en : zh }
     private var roomTitle: String {
         #if LD_REVIEW
-        return tr("留灯 · 测试版","Liudeng · Test")
+        return tr("留灯 · 四季测试版","Liudeng · Seasons Preview")
         #else
         return tr("留灯","Liudeng")
         #endif

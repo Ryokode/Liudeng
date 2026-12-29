@@ -85,7 +85,7 @@ private actor PhraseStore {
         }
         #else
         guard let bundle=Bundle.main.bundleIdentifier,
-              ["local.liudeng.window","local.liudeng.review.writefirst"].contains(bundle) else {return ["status":"failed"]}
+              ["local.liudeng.window","local.liudeng.review.seasons"].contains(bundle) else {return ["status":"failed"]}
         // The ad-hoc Mac build uses the default macOS file-based Keychain.
         // There is no shared access group, cloud sync flag or arbitrary query.
         let query:[String:Any]=[
@@ -96,7 +96,7 @@ private actor PhraseStore {
         let result:OSStatus
         switch request.action {
         case .remember:
-            let label=bundle=="local.liudeng.window" ? "留灯 · Liudeng" : "留灯测试版 · Liudeng Test"
+            let label=bundle=="local.liudeng.window" ? "留灯 · Liudeng" : "留灯四季测试版 · Liudeng Seasons Preview"
             let values:[String:Any]=[kSecValueData as String:request.secret,
                 kSecAttrGeneric as String:request.salt,kSecAttrLabel as String:label+" · "+slot.title(false)]
             let add=SecItemAdd(query.merging(values){_,new in new} as CFDictionary,nil)

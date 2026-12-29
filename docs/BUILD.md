@@ -24,7 +24,7 @@ Run `node tests/android.cjs` after building the Windows client resource and rele
 
 To regenerate the 20 empty-state images, run `python3 -B dev.py`, `python3 -B build.py --host android` and `node tests/gallery.cjs`. The phone captures use a simulated host. Review tests/build/gallery/ before copying the PNG files to docs/images/.
 
-Use `zsh mac/build.zsh review` for a normal interactive window with a separate sandbox. Open `out/留灯测试版.app`. Its settings, saved entries and drafts stay separate from the release app. The review ZIP is for local testing only. The `check` build runs automated fixtures and exits. The build script checks the signature again after extracting each Mac ZIP.
+Use `zsh mac/build.zsh review` for a normal interactive window with a separate sandbox. Open `out/留灯四季测试版.app`. Its settings, saved entries and drafts stay separate from the release app. The review ZIP is for local testing only. The `check` build runs automated fixtures and exits. The build script checks the signature again after extracting each Mac ZIP.
 
 Android and Mac embed their own resources. The Windows ZIP contains Liudeng.exe and its verified local UI resource, kept at the original path for existing Edge profiles. Extract the entire folder. Start the app with Liudeng.exe. No standalone web package is produced.
 
@@ -108,7 +108,7 @@ node tests/rest.cjs --real
 
 ## 在 Mac 上测试应用容器
 
-手动试用请运行 `zsh mac/build.zsh review`，打开 `out/留灯测试版.app`。它有独立的应用标识和沙盒，设置、收藏和草稿与正式版分开。测试版 ZIP 仅供本地试用。构建脚本会解压 Mac ZIP 再次核验签名。
+手动试用请运行 `zsh mac/build.zsh review`，打开 `out/留灯四季测试版.app`。它有独立的应用标识和沙盒，设置、收藏和草稿与正式版分开。测试版 ZIP 仅供本地试用。构建脚本会解压 Mac ZIP 再次核验签名。
 
 下面的 `check` 模式执行自动测试后退出。
 

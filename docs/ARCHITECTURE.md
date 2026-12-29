@@ -27,9 +27,15 @@ Appearance and window schedules run independently. src/pages/room/cycle.js refre
 
 A mood uses an ordinary collection entry with a date in its first line. Its timestamp preserves creation order. The stored civil date determines calendar placement even after a timezone change. The collection and backup validators, size cap and commit notifications are shared. The calendar never queries a model.
 
+## Seasons, desk and mailbox
+
+- The six base views and the seasonal overlay are independent. Keep a single clock for calendar changes. Neither the season nor the room layout is part of a synced entry. The Mac bridge validates the option names and integer positions before storing either preference.
+- Time letters use the existing encrypted collection envelope. A time letter starts with a civil date and optional recipient on two separate lines. Lists, filters, trash and sync previews use the envelope label. Only an explicit read of an active, due letter renders the rest. A legacy client with the passphrase can display the raw entry.
+- Weekly and monthly charts count check-ins. A calendar note and a time letter remain separate entry types.
+
 ## Paths to preserve
 
-- The cat's idle stretch and fourth tap share one SVG timeline in src/pages/room/yawn.js. Its frame callback only runs during the gesture. The room scheduler owns idle poses and cancellation.
+- The cat's idle stretch and second tap on its back share one SVG timeline in src/pages/room/yawn.js. Its frame callback only runs during the gesture. The room scheduler owns idle poses and cancellation.
 - Keychain access requires an explicit choice. The Mac bridge validates the main frame, purpose and salt. Item identity includes the bundle ID and purpose. The native host uses LocalAuthentication and the file-based Keychain. CommonCrypto derives the same key as the Web Crypto path. The check build replaces both authentication and storage with in-memory fixtures.
 - Sync reuses the collection envelope with a separate key. The preview selects additions and resolves paired edits. The client checks the collection revision and remote snapshot before a conditional PUT, then verifies the file before committing local changes. The Mac and Android bridges accept a single filename and encrypted writes only. See [the service contract](SYNC.md).
 - An authenticated `liudeng-auto-1` profile is the device opt-in. The collection key encrypts the profile and wraps the sync key in distinct AES-GCM contexts. Store no raw key or passphrase. Creation times from both sides only veto additions. They never select a replacement. Read the file unconditionally after unlock or a local edit. A foreground check may reuse the last strong ETag only while the local revision is unchanged. Stop transfers and drop live keys at lock.
@@ -41,9 +47,13 @@ Run `python3 -B dev.py` for a rebuild and Node checks when available. Run `pytho
 
 ## 中文说明
 
+四季与六扇窗独立组合，沿用同一个本地时钟。季节与书桌布置保存在本机，不进入同步。Mac 桥接层先校验选项和坐标。
+
+时光信使用现有加密收藏格式，正文前两行依次为拆信日期与可空的称呼。列表、搜索、回收站与同步预览只显示信封信息。仅主动打开到期且未删除的信才显示正文。解锁旧版收藏夹仍可读到原始条目。心情图表只统计心情打卡，排除补记和时光信。
+
 Mac 钥匙串由用户主动选择。原生桥接校验主页面、用途和盐值，按应用标识与用途区分项目。系统验证后访问本机钥匙串，使用 CommonCrypto 派生与网页端兼容的密钥。检查版使用内存模拟验证和存储。
 
-窗边猫的主动伸展和第四次点按共用 yawn.js 中的 SVG 动画，房间调度器负责触发和中断。
+窗边猫的主动伸展和第二次轻点猫背共用 yawn.js 中的 SVG 动画，房间调度器负责触发和中断。
 
 同步复用收藏文件格式，单独派生密钥。预览列出新增项和待核对的编辑。写入前复查本机与云端版本，按条件写入，再回读密文，最后提交本机改动。Mac 和安卓分别使用原生桥接，固定文件名且只接受加密数据写入。详见[接口约定](SYNC.md#webdav-云同步)。
 
