@@ -44,6 +44,29 @@ click('turnLetter',()=>{
 });
 click('handoff',()=>chatDraft());
 const to=$('to'),letter=$('letter');
+// Keep one live textarea, selection and undo history. Changing the layout
+// must never create a draft, touch the clipboard, or replace the letter.
+let writingFocus=false,letterPanelTop=0,letterScroll=0;
+function focusOnLetter(on,moveFocus=true){
+ if(current!=='write'||on===writingFocus)return;
+ const panel=matchMedia('(max-width:820px)').matches?$('home'):document.querySelector('.paper');
+ if(on)letterPanelTop=panel.scrollTop;
+ const range=letter.scrollHeight-letter.clientHeight;
+ if(on||range>0)letterScroll=range>0?letter.scrollTop/range:0;
+ writingFocus=on;
+ document.body.classList.toggle('writingFocus',on);
+ press($('focusLetter'),on);
+ if(!moveFocus)return;
+ panel.scrollTop=on?0:letterPanelTop;
+ letter.focus({preventScroll:true});
+ letter.scrollTop=letterScroll*(letter.scrollHeight-letter.clientHeight);
+ if(!on){
+   const bounds=letter.getBoundingClientRect();
+   if(bounds.top>=innerHeight||bounds.bottom<=0)letter.scrollIntoView({block:'nearest'});
+ }
+}
+click('focusLetter',()=>focusOnLetter(!writingFocus));
+click('coverLetter',()=>conceal());
 function draftStatus(saved=false){
  const hasText=!!(letter.value||to.value);
  $('draftState').textContent=hasText?(saved?tr('此版本已收藏'):tr('未保存的草稿')):tr('空白信纸');

@@ -31,7 +31,9 @@ addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key==='.'){e.preventDefault();conceal();return}
  if(e.key!=='Escape'||$('modal').open||e.defaultPrevented)return;
  e.preventDefault();
- if(watching)watch(false);else conceal();
+ if(watching)watch(false);
+ else if(writingFocus)focusOnLetter(false);
+ else conceal();
 });
 function fitArt(){
  const scene=$('scene'),art=scene.querySelector('.room');

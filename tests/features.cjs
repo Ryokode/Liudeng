@@ -34,6 +34,19 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
  await tap('#end');await confirm();
  console.log('OK letter selection by entry, cancel, repeated words, manual edits, clear and exact length');
  await tap('[data-page=write]');await input('#to','自己 🐈');await input('#letter','明天也可以慢一点。\n回家路上有棵花树。');
+ const selection=()=>ev('[letter.selectionStart,letter.selectionEnd,letter.selectionDirection,letter.value,to.value,JSON.stringify(localStorage)]');
+ await ev('letter.focus();letter.setSelectionRange(2,8,"backward")');const original=await selection();
+ await tap('#focusLetter');
+ assert.ok(await ev('document.activeElement===letter&&!document.querySelector("nav").offsetWidth&&!to.offsetWidth&&!lead.offsetWidth&&draft.offsetWidth>0'));
+ await tap('#coverLetter');assert.ok(await ev('curtain.open&&getComputedStyle(letter).visibility==="hidden"'));
+ await tap('#returnRoom');
+ const escape=ime=>ev('letter.dispatchEvent(new KeyboardEvent("keydown",{bubbles:true,key:"Escape",isComposing:'+ime+'}))');
+ await escape(true);assert.ok(await ev('document.body.classList.contains("writingFocus")'));
+ await escape(false);assert.ok(await ev('!document.body.classList.contains("writingFocus")&&!curtain.open'));
+ assert.deepEqual(await selection(),original);
+ await tap('#focusLetter');await tap('[data-page=calendar]');
+ assert.ok(await ev('!document.body.classList.contains("writingFocus")&&home.dataset.section==="calendar"'));
+ await tap('[data-page=write]');
  assert.match(await content('#draftState'),/未保存/);await tap('#storeLetter');await confirm();await waitFor('draftState.textContent.includes("已收藏")');assert.match(await content('#draftState'),/已收藏/);
  await input('#letter','正在改的草稿');assert.match(await content('#draftState'),/未保存/);
  await tap('[data-page=keeps]');
@@ -65,6 +78,8 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
    await tap('#draft');await ev('document.querySelectorAll("#content input").forEach(e=>e.value="letter-fixture-only")');await confirm();
  };
  await draft();await waitFor('draft.textContent==="已加密暂存"');
+ await tap('#focusLetter');await tap('#draft');assert.ok(await ev('modal.open'));
+ await tap('#x');await tap('#focusLetter');assert.ok(await ev('draft.textContent==="已加密暂存"'));
  await tap('#draft');await tap('#modalActions button');
  await tap('[data-page=now]');await input('#message','新的一段');await tap('#say');await tap('#turnLetter');await confirm();
  await again();assert.deepEqual(await selections(),[false]);await tap('#x');
@@ -81,9 +96,14 @@ browser(async({openCollection,waitFor,ev,load,resize,fit,shot,wait})=>{
      await tap('[data-page='+page+']');await fit();
      const [outer,client]=await ev('[document.querySelector(".paper").scrollWidth,document.querySelector(".paper").clientWidth]');
      assert.ok(outer<=client+1,'panel width '+[page,w,h,outer,client].join(' '));
+     if(page==='write'){
+       await tap('#focusLetter');await fit();
+       assert.ok(await ev('letter.clientHeight>=innerHeight*.48&&draft.getBoundingClientRect().bottom<=innerHeight&&focusLetter.getBoundingClientRect().top>=0&&home.scrollWidth<=innerWidth+1'),'focus layout '+[w,h]);
+       await tap('#focusLetter');
+     }
      if(page==='now' && w===840)await shot('narrow',.73);
      if(w===320&&page==='keeps')await shot('tags-small',.85);
    }
  }
- console.log('OK visible modes, draft status, tag, local date, reset filters, restore with consent, 5 pages x 6 sizes at maximum type');
+ console.log('OK writing focus, privacy, selection, IME, draft status, tag, local date, restore, 5 pages x 6 sizes at maximum type');
 }).catch(e=>{console.error(e.message.slice(0,320));process.exitCode=1});

@@ -9,6 +9,7 @@ if(android){
    if(veil.open)return false;
    if($('modal').open){dismiss();return true}
    if(watching){watch(false);return true}
+   if(writingFocus){focusOnLetter(false);return true}
    if(closeHomePanel())return true;
    if(current!=='now'){page('now');return true}
    return false;

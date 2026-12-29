@@ -69,7 +69,11 @@ main{width:min(93%,628px);min-width:0}
 #now .foot{margin-top:-4px}
 #now:not(.hasText) .conversation{justify-content:center;min-height:min-content}
 #write,#keeps,#preferences,#calendar{flex:1 0 auto;min-height:0;gap:15px;padding-block:24px}
-#write>.eyebrow,#keeps>.eyebrow{margin-bottom:-7px}
+#letterBar,#keeps>.eyebrow{margin-bottom:-7px}
+#letterBar .eyebrow{margin:0}
+#focusLetter{min-height:40px;gap:7px}
+#focusLetter[aria-pressed=false] span:last-child,#focusLetter[aria-pressed=true] span:first-of-type,
+body:not(.writingFocus) #coverLetter{display:none}
 .letter,.kept,.blank{border:1px solid var(--line)}
 .letter textarea{background-color:transparent}
 #write .letter .between>div:first-child{display:flex;flex-wrap:wrap;align-items:center}
@@ -352,3 +356,27 @@ body.contrast{--muted:var(--ink);--faint:var(--ink);--line:var(--ink);--blue:var
 .libraryRow button[aria-pressed=true]{background:var(--blue);color:var(--paper);border-radius:12px;padding-inline:10px}
 #list .tools{flex-wrap:wrap}
 #list input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+
+/* Keep the paper in the document so hiding the room also hides this view. */
+body.writingFocus #home[data-section=write]{display:block;height:100vh;height:100dvh;overflow:auto;padding:0}
+.writingFocus #home :is(header,#scene,#scrollHint),.writingFocus #write>:not(#letterBar,.letter),
+.writingFocus #letterBar .eyebrow,.writingFocus #write :is(.address,#lead){display:none}
+.writingFocus .paper{display:flex;flex-direction:column;height:100%;padding:0;overflow:visible}
+.writingFocus .paper main{width:min(92%,750px);flex:1;min-height:0;padding:0}
+.writingFocus #write{flex:1;min-height:185px;padding-block:clamp(8px,3vh,36px);gap:10px}
+.writingFocus #letterBar{margin:0}
+.writingFocus #write .letter{display:flex;flex:1;min-height:0;flex-direction:column;padding:clamp(10px,3vw,34px);padding-bottom:10px}
+.writingFocus #write #letter{flex:1;min-height:44px;max-height:none;resize:none;margin-block:0 10px;line-height:2;overflow:auto;background-attachment:local}
+.writingFocus #draft{min-height:40px}
+.writingFocus #toast{bottom:90px}
+.writingFocus .letterState{display:flex;gap:5px;align-items:center}
+@media(max-width:480px){
+ .writingFocus #write .letter .between{flex-wrap:nowrap}
+ html:lang(en) .writingFocus .letterState{align-items:end;gap:2px;text-align:right;font-size:12px}
+ html:lang(en) .writingFocus #length{padding:0;border:0}
+}
+@media(max-height:460px){
+ .writingFocus #write{padding-block:4px;gap:4px}
+ .writingFocus #write .letter{padding-block:8px 2px}
+ .writingFocus #write #letter{margin-bottom:0}
+}

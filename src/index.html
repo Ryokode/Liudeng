@@ -111,7 +111,11 @@
     <div id="starters" hidden></div>
    </section>
    <section id="write" hidden class="page">
-    <p class="eyebrow">没有收件地址</p>
+    <div id="letterBar" class="between">
+     <p class="eyebrow">没有收件地址</p>
+     <button id="coverLetter" class="plain icon" aria-label="暂时遮住文字" title="暂时遮住文字"><i data-i="eyeoff"></i></button>
+     <button class="textBtn" id="focusLetter" aria-pressed="false"><i data-i="expand"></i><span>专注写信</span><span>退出专注</span></button>
+    </div>
     <h1>写在这里，就够了。</h1>
     <p class="muted">留给自己，或写给心里那个没能好好说再见的人。</p>
     <div class="pills" id="letterChoices">

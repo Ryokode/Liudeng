@@ -29,6 +29,9 @@ run(async({openCollection,waitFor,load,call,ev,resize,fit,wait,checkPausedDraft}
  assert.equal(await ev('getComputedStyle(document.documentElement).getPropertyValue("--blue")'),'#116644');
  await tap('#themePolicy [data-value=system]');await ev('roomBack()');
  await tap('#focus');assert.equal(await ev('full'),true);await ev('roomBack()');assert.equal(await ev('full'),false);
+ await tap('[data-page=write]');await tap('#focusLetter');
+ assert.ok(await ev('roomBack()&&home.dataset.section==="write"&&!document.body.classList.contains("writingFocus")'));
+ assert.ok(await ev('roomBack()&&home.dataset.section==="now"'));
  await tap('[data-page=now]');await ev('message.value="虚构安卓便签";message.oninput();say.click()');
  await tap('.user button');await until('document.querySelectorAll("#content input").length===2');
  await pass();await yes();await until('dialogTitle.textContent.includes("加入加密")');await yes();

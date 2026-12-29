@@ -26,6 +26,7 @@ $('home').addEventListener('scroll',event=>{
 },{passive:true});
 function page(id){
  if(!routes.has(id))return;
+ if(writingFocus&&id!=='write')focusOnLetter(false,false);
  const previous=current;
  current=id;
  scrollHint.classList.remove('moving');
