@@ -5,6 +5,8 @@
 3. Verify signing identity, package names, version codes and file hashes. Keep a verified rollback copy. Publish only the APK, unsigned iOS preview IPA, Mac ZIP and DMG, two Windows ZIPs, source archive and SHA256SUMS.txt. Publish binaries only as release assets.
 4. Check anonymous downloads and compare SHA-256 digests. Document outstanding device tests and signing limitations. Do not advise users to bypass OS protections.
 
+The development build includes opt-in [WebDAV sync](SYNC.md). Before claiming support for a particular provider, check authentication, conditional writes, redirects, ETag availability and cancellation against an authorized test account with synthetic entries. Verify local-only deletion behavior and keep old backups readable.
+
 ---
 
 # 发布前核对
@@ -46,4 +48,4 @@
 
 ### 数据与隐私
 
-使用合成数据测试中断写入、读写权限改变、损坏备份、超量内容与标签迁移。对外征集试用反馈前明确收集目的和退出方法。不默认收集明文对话。云同步暂不启用，未来如需此功能，应单独评估端侧加密、冲突合并和删除传播。
+使用合成数据测试中断写入、读写权限改变、损坏备份、超量内容与标签迁移。对外征集试用反馈前明确收集目的和退出方法。不默认收集明文对话。开发版云同步默认关闭。宣称兼容具体服务前，需用获准的测试账号与虚构数据检查应用密码、端侧加密、ETag、并发写入、取消、冲突和删除不传播的行为。

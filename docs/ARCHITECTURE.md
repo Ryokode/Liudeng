@@ -13,6 +13,7 @@ Liudeng adapts three ideas from Kazumi's [core registration](https://github.com/
 | Data | src/models/mood.js, src/models/collection.js, src/repositories/collection.js | Validate, copy, merge and publish successful writes |
 | Services | src/services/ | Allowlisted appearance values, backup encryption and chat sessions |
 | Hosts | src/platform/ | Detect the shell and adapt storage and lifecycle events |
+| Cloud sync | src/models/sync.js, src/services/sync.js, src/platform/webdav.js | Plan changes, enforce file preconditions and route requests through a native or CORS transport |
 
 The build and source archive both read src/modules.json. Files share one function scope in manifest order. Register new files before their first use and keep startup in main.js. These boundaries are conventions, not a security sandbox.
 
@@ -24,7 +25,10 @@ Appearance and window schedules run independently. src/pages/room/cycle.js refre
 
 A mood uses an ordinary collection entry with a date in its first line. Its timestamp preserves creation order. The stored civil date determines calendar placement even after a timezone change. The collection and backup validators, size cap and commit notifications are shared. The calendar never queries a model.
 
-## Two paths to preserve
+## Paths to preserve
+
+- The cat's idle stretch and fourth tap share one SVG timeline in src/pages/room/yawn.js. Its frame callback only runs during the gesture. The room scheduler owns idle poses and cancellation.
+- Sync reuses the collection envelope with a separate key. The preview selects additions and resolves paired edits. The client checks the collection revision and remote snapshot before a conditional PUT, then verifies the file before committing local changes. The Mac and Android bridges accept a single filename and encrypted writes only. See [the service contract](SYNC.md).
 
 - A saved item passes through collection.save and the selected store. Only a successful write triggers subscribers. Use collection.merge to preview an import before committing. Keep the existing storage key and encrypted format.
 - The online page previews the provider and obtains consent. The chat service owns the active controller and up to six completed turns. Disconnect cancels the request and clears the session. A late response cannot populate a replacement session. Never log request options or persist credentials.
@@ -32,6 +36,10 @@ A mood uses an ordinary collection entry with a date in its first line. Its time
 Run `python3 -B dev.py` for a rebuild and Node checks when available. Run `python3 -B dev.py --test` for browser coverage. For Android use `python3 -B dev.py --android` followed by `node tests/android.cjs --dev` to exercise the development APK page with a simulated host.
 
 ## 中文说明
+
+窗边猫的主动伸展和第四次点按共用 yawn.js 中的 SVG 动画，房间调度器负责触发和中断。
+
+同步复用收藏文件格式，单独派生密钥。预览列出新增项和待核对的编辑。写入前复查本机与云端版本，按条件写入，再回读密文，最后提交本机改动。Mac 和安卓分别使用原生桥接，固定文件名且只接受加密数据写入。详见[接口约定](SYNC.md#webdav-云同步)。
 
 四个客户端分别使用 Android WebView、iOS 和 Mac WKWebView 和 Windows Edge 应用窗口，内部界面资源按平台生成，收藏统一加密保存。页面交互按功能放在 src/pages，导航集中在 navigation.js，平台差异放在 platform。新增文件先登记到 src/modules.json，构建与源码打包共用这份清单。各文件共享作用域，目录划分不提供安全隔离。
 

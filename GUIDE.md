@@ -4,7 +4,10 @@
 
 ## In the development build
 
-These four controls are in the local preview. The v1.2.1 download predates them.
+The v1.2.1 download predates these changes.
+
+- Tap the sleeping cat four times to watch a yawn and paw stretch. The cat also stretches on its own with full motion and the lamp on. Turning off motion or enabling system reduced motion stops the animation.
+- In **Settings → Data & backups → Cloud sync**, connect to Nutstore or an HTTPS WebDAV folder. Use a separate sync passphrase on both devices. Review the changes before each sync. Drafts and trash stay local. Deletions do not propagate. See [WebDAV sync](docs/SYNC.md).
 
 - In **Settings → Data & backups → Verify backup**, select a file and enter its backup passphrase. Check the dates, entry count and space used. Open Saved first if you want a comparison with your current collection. Checking a readable file leaves the reminder date unchanged. An old file can still be readable.
 - In **Mood**, choose a date and tap **Add a note**. A separate entry records the selected day and when you wrote the note. It leaves the original entries and mood counts alone. In earlier versions, look in Saved for the date on the first line.

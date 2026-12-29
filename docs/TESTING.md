@@ -6,6 +6,11 @@ Run commands from the [build guide](BUILD.md) using synthetic text and isolated 
 
 ## Local preview checks
 
+- Sample the cat's anticipation, peak and settling shapes. Verify that a new touch and a system motion change clear the animation without leaving a hidden pose active.
+- Exercise the sync planner and Web Crypto with `node tests/sync.cjs`. The isolated browser suite also runs `tests/cloud.cjs` with simulated Mac and Android bridges and a portable fetch adapter. Cases include selective upload and receive, edited moods, metadata, expired sessions, cancellation, concurrent changes, missing strong ETags and local failure after a verified remote write.
+- The Mac check build intercepts its own requests using an in-process URL protocol. Run `javac --release 11 -d tests/build android/WebDAV.java tests/WebDAVCheck.java` and `java -cp tests/build app.liudeng.room.WebDAVCheck` in a disposable JVM to test the Android adapter. Both use synthetic data. No production provider was contacted.
+- A local Mac check and a disposable Android 15 ARM64 emulator exchanged encrypted fixtures in both directions. The emulator checked selective receipt from a 2,000-item file at the byte limit. Provider-specific WebDAV behavior, physical Android devices, Windows and iOS device behavior remain unverified.
+
 `python3 -B dev.py --isolated --test` includes selection and input-method checks, practice, six scenes, timer cancellation and a long conversation at four viewport sizes. Use `node tests/rest.cjs --real` separately for a full minute of playback timing.
 
 - Verify a file before collection setup and while unlocked. Compare local storage before and after, including mismatched tags, cancellation, bad passphrases, malformed data and a different record order.
