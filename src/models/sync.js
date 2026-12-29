@@ -72,3 +72,21 @@ function planSync(localRows,remoteRows){
  }
  return {downloads,uploads,conflicts,common,skipped,resolve};
 }
+
+// Creation times survive edits and are only used to veto automatic adds.
+// Include *both* sides, even unselected entries and trash. This prevents a
+// later poll from undoing a manual exclusion or restoring a removed copy.
+function syncBaseline(local,remote){
+ return [...new Set([...local,...remote].map(row=>row.time))].sort((a,b)=>a-b);
+}
+function automaticSelection(plan,seen){
+ const held=new Set(seen),candidates=new Set();
+ for(const {time} of [...plan.uploads,...plan.downloads]){
+   if(candidates.has(time))held.add(time);
+   candidates.add(time);
+ }
+ const select=rows=>new Set([...rows.keys()].filter(i=>!held.has(rows[i].time)));
+ const send=select(plan.uploads),receive=select(plan.downloads);
+ const pending=plan.uploads.length-send.size+plan.downloads.length-receive.size+plan.conflicts.length;
+ return {send,receive,pending};
+}

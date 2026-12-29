@@ -2,9 +2,9 @@
 // collection validation still run, including the file exchanged across devices.
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const path=require('node:path'),fs=require('node:fs'),{webcrypto:crypto}=require('node:crypto');
-const src=['models/mood','models/collection','models/sync','services/backup','services/sync'];
+const src=['models/mood','models/collection','models/sync','services/backup','services/sync','services/autoprofile'];
 const code=src.map(file=>fs.readFileSync(path.join(__dirname,'../src/'+file+'.js'),'utf8')).join('\n');
-const api=vm.runInNewContext(code+'\n({planSync,webDAVConfig,createDAVClient,davTag,seal,readSealed,backupKey})',
+const api=vm.runInNewContext(code+'\n({planSync,webDAVConfig,createDAVClient,davTag,seal,readSealed,backupKey,prepareAuto,sealAuto,openAuto,syncBaseline,automaticSelection})',
  {crypto,URL,TextEncoder,TextDecoder,AbortController,Uint8Array,atob,btoa,setTimeout,clearTimeout});
 const {planSync,webDAVConfig,createDAVClient,davTag,seal,readSealed}=api;
 const day='2026-10-13',row=(text,time=1)=>({text,time,kind:'你'});
@@ -16,6 +16,42 @@ const letter={kind:'未寄信',time:60,text:'给 ABC\n\n内容',addr:3};
 const pass='fixture-cloud-phrase',secret='fixture-app-password',user='test-account';
 const server='https://dav.example.invalid/dav';
 const target=webDAVConfig(server,user,secret);
+async function checkAuto(local,cloud){
+ const baseline=api.syncBaseline(local,cloud);
+ const next=planSync([...local.filter(r=>r!==trash),row('added here',78),row('ambiguous',80)],
+   [...cloud,row('remote addition',79),row('same timestamp',80)]);
+ const selection=api.automaticSelection(next,baseline);
+ const automatic=next.resolve(selection);
+ assert.equal(automatic.incoming,1);assert.equal(automatic.outgoing,1);
+ assert.equal(automatic.pushed+automatic.pulled,0);
+ assert.equal(selection.pending,next.uploads.length+next.downloads.length+next.conflicts.length-2);
+ assert.ok(automatic.remote.some(r=>r.time===78)&&automatic.local.some(r=>r.time===79));
+ assert.ok(!automatic.remote.some(r=>r.time===1)&&!automatic.local.some(r=>r.time===3));
+ assert.equal(planSync([a],[]).resolve(api.automaticSelection(planSync([a],[]),[1])).outgoing,0);
+ const saved=await readSealed(await seal(local,'fixture local password'),'fixture local password');
+ const remoteFile=await seal(cloud,pass);
+ const cloudKey=(await readSealed(remoteFile,pass)).salt;
+ const link=await api.prepareAuto(saved.key,target,pass,cloudKey);
+ assert.equal(link.keys.key.extractable,false);
+ const encrypted=await api.sealAuto(saved.key,link,baseline);
+ assert.equal(JSON.parse(encrypted).format,'liudeng-auto-1');
+ for(const word of [target.url,target.auth,pass,secret,user,'fixture',JSON.stringify(baseline)])assert.ok(!encrypted.includes(word));
+ const restored=await api.openAuto(saved.key,encrypted);
+ assert.deepEqual(restored.config,target);assert.deepEqual(restored.seen,baseline);
+ assert.equal(restored.keys.key.extractable,false);
+ assert.equal((await readSealed(remoteFile,null,{strict:true,cached:restored.keys})).items.length,cloud.length);
+ await assert.rejects(api.openAuto(link.keys.key,encrypted));
+ await assert.rejects(api.openAuto(saved.key,remoteFile));
+ await assert.rejects(readSealed(encrypted,pass));
+ const edited=JSON.parse(encrypted);
+ edited.data=(edited.data[0]==='A'?'B':'A')+edited.data.slice(1);
+ await assert.rejects(api.openAuto(saved.key,JSON.stringify(edited)));
+ const times=Array.from({length:4000},(_,i)=>8000000000000+i);
+ const bigProfile=await api.sealAuto(saved.key,link,times);
+ assert.equal((await api.openAuto(saved.key,bigProfile)).seen.length,4000);
+ await assert.rejects(api.openAuto(saved.key,await api.sealAuto(saved.key,link,[-5])));
+ await assert.rejects(api.openAuto(saved.key,await api.sealAuto(saved.key,{...link,config:{...target,url:'http://example.invalid/Liudeng-Sync.liudeng'}},[])));
+}
 async function test(){
  assert.equal(target.url,server+'/Liudeng-Sync.liudeng');
  assert.equal(atob(target.auth),user+':'+secret);
@@ -31,6 +67,7 @@ async function test(){
  assert.equal(davTag('"a1"'),'"a1"');
  const local=[a,{...b,archived:true},mood,trash,note,letter];
  const cloud=[row('new',17),other,{...b,pinned:true},{...letter,text:'To ABC\n\n内容',time:111},row('hidden',3)];
+ await checkAuto(local,cloud);
  const plan=planSync(local,cloud);
  assert.equal(plan.common,1);assert.equal(plan.skipped,1);
  assert.equal(plan.conflicts.length,2);

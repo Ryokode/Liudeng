@@ -65,10 +65,12 @@ function createDAVClient(config,transport,signal){
    const latest=await request();
    if(latest.box!==snapshot.box||latest.tag!==snapshot.tag)throw Error('remoteChanged');
    await guard();
-   if(!data)return;
+   if(!data)return latest;
    await request(snapshot.tag,data);
    try{
-     if((await request()).box!==data)throw Error('mismatch');
+     const verified=await request();
+     if(verified.box!==data)throw Error('mismatch');
+     return verified;
    }catch{throw Error('writeUnknown')}
  }
  return {read:()=>request(),apply};

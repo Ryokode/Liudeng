@@ -9,6 +9,7 @@
   "models/sync.js",
   "services/backup.js",
   "services/sync.js",
+  "services/autoprofile.js",
   "platform/webdav.js",
   "platform/browser.js",
   "platform/storage.js",

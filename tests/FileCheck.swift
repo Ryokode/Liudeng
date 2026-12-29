@@ -37,6 +37,25 @@ struct ShelfCheck {
         precondition(check==b)
         let mode=(try manager.attributesOfItem(atPath:f.file.path)[.posixPermissions] as? NSNumber)?.intValue ?? 777
         precondition(mode & 0o077 == 0)
+        let profile=ShelfFile(directory:dir,autoProfile:true)
+        let second=ShelfFile(directory:dir,autoProfile:true)
+        let blank=try profile.read()
+        precondition(blank.isEmpty && profile.file != f.file)
+        let encoded=["format":"liudeng-auto-1","iv":Data(repeating:3,count:12).base64EncodedString(),
+                     "data":Data(repeating:4,count:48).base64EncodedString()]
+        let example=String(decoding:try JSONSerialization.data(withJSONObject:encoded),as:UTF8.self)
+        expectReject("collection used as profile"){try profile.commit(a)}
+        expectReject("profile used as collection"){try f.commit(example)}
+        expectReject("oversized profile"){try profile.commit(String(repeating:" ",count:131072)+example)}
+        expectReject("clearing collection"){try f.clearProfile()}
+        try profile.commit(example)
+        let loaded=try second.read()
+        precondition(loaded==example)
+        try profile.clearProfile()
+        expectReject("stale profile update after disconnect"){try second.commit(example)}
+        try profile.clearProfile()
+        let untouched=try f.read()
+        precondition(untouched==b && !manager.fileExists(atPath:profile.file.path))
         let broken=Data("not an archive".utf8)
         try broken.write(to:f.file,options:.atomic)
         expectReject("malformed read"){_ = try f.read()}

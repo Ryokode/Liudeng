@@ -11,6 +11,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     private var cloud: WebDAVTransfer?
     private lazy var noteFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("WriteCopy"))
     private lazy var draftFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("Draft"))
+    private lazy var autoFile = ShelfFile(directory:shelf.file.deletingLastPathComponent(),autoProfile:true)
     // Only fixed identifiers and small numeric options cross the appearance bridge.
     private func validLook(_ value:String) -> Bool {
         let pattern = #"^(system|clock|device|sea|night|spring|amber|moss|snow|oled)\|(night|dawn|dusk|snow|summer|city|auto)\|([1-9]0|100)\|(full|gentle|off)\|(regular|large|larger)(\|[01]){4}\z"#
@@ -216,6 +217,24 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
             case "draftWrite":
                 try draftFile.commit(box)
                 replyHandler("saved",nil)
+            case "autoRead":
+                guard box.isEmpty else {throw ShelfFailure.malformed}
+                replyHandler(try autoFile.read(),nil)
+            case "autoCurrent":
+                guard box.isEmpty else {throw ShelfFailure.malformed}
+                replyHandler(try shelf.unchanged() && autoFile.unchanged() ? "current":"changed",nil)
+            case "autoWrite":
+                guard try shelf.unchanged() else {replyHandler("changed",nil);return}
+                do {
+                    try autoFile.commit(box)
+                    replyHandler("saved",nil)
+                } catch ShelfFailure.conflict {
+                    replyHandler("changed",nil)
+                }
+            case "autoClear":
+                guard box.isEmpty else {throw ShelfFailure.malformed}
+                try autoFile.clearProfile()
+                replyHandler("saved",nil)
             case "read":
                 guard box.isEmpty else {throw ShelfFailure.malformed}
                 replyHandler(try shelf.read(),nil)
@@ -257,7 +276,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         panel.beginSheetModal(for:window){ [weak self] result in
             self?.isSheet=false
             guard result == .OK, let url=panel.url else {reply("cancel",nil);return}
-            guard url.isFileURL,url.standardizedFileURL != self?.noteFile.file.standardizedFileURL,url.standardizedFileURL != self?.draftFile.file.standardizedFileURL,url.standardizedFileURL != self?.shelf.file.standardizedFileURL else{
+            guard url.isFileURL,url.standardizedFileURL != self?.noteFile.file.standardizedFileURL,url.standardizedFileURL != self?.draftFile.file.standardizedFileURL,url.standardizedFileURL != self?.autoFile.file.standardizedFileURL,url.standardizedFileURL != self?.shelf.file.standardizedFileURL else{
                 reply(nil,"invalid destination");return
             }
             do{try bytes.write(to:url,options:.atomic);reply("saved",nil)}

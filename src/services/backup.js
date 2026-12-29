@@ -8,9 +8,12 @@ function from64(s){
  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  return bytes;
 }
+function backupParams(salt){
+ return {name:'PBKDF2',hash:'SHA-256',salt,iterations:600000};
+}
 async function backupKey(password,salt){
  const seed=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},seed,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ return crypto.subtle.deriveKey(backupParams(salt),seed,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function seal(records,password){
  const salt=crypto.getRandomValues(new Uint8Array(16));
