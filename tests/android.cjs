@@ -6,7 +6,7 @@ fs.mkdirSync(dir,{recursive:true});
 const apk=path.resolve(__dirname,process.argv.includes('--dev')?'../out/Liudeng-Android-dev.apk':'../out/Liudeng-Android-v1.2.0.apk');
 const page=execFileSync('unzip',['-p',apk,'assets/index.html']);
 fs.writeFileSync(path.join(dir,'android.html'),page);
-run(async({openCollection,waitFor,load,call,ev,resize,fit,wait})=>{
+run(async({openCollection,waitFor,load,call,ev,resize,fit,wait,checkPausedDraft})=>{
  await call('Page.addScriptToEvaluateOnNewDocument',{source:`
  window.dark=true;window.RoomHost={
    night:()=>dark,accent:dark=>dark?"#ccffaa":"#116644", protectedRoom:()=>false,fullscreen:on=>window.full=on,
@@ -39,7 +39,7 @@ run(async({openCollection,waitFor,load,call,ev,resize,fit,wait})=>{
  await tap('[data-page=keeps]');await tap('#backup');await pass();await yes();await until('!!window.box');
  const box=await ev('window.box');assert.equal(JSON.parse(box).format,'liudeng-1');
  assert.ok(!/虚构安卓便签|虚构心情测试/.test(box));
- await ev('roomPause()');assert.ok(await ev('curtain.open'));
+ await checkPausedDraft('tests/build/android.html');
  // Import into a Windows client protected by a different local passphrase.
  await load('out/Windows/Liudeng.html');await openCollection();await tap('[data-page=keeps]');await tap('#import');
  await ev(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(box)}],"test.liudeng"));document.querySelector("#content input[type=file]").files=dt.files})()`);

@@ -280,7 +280,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
             if let status=answer as? String,status=="empty",error==nil{self.replyToClose(true);return}
             let busy=(answer as? String)=="busy"
             let box=NSAlert()
-            box.messageText=busy ? tr("正在保存收藏","Saving"):tr("退出前，要再看一眼吗？","Before you leave")
+            box.messageText=busy ? tr("正在保存","Saving"):tr("退出前，要再看一眼吗？","Before you leave")
             box.informativeText=busy ? tr("这次保存结束后再退出。","Wait for the current save to finish."):tr("退出后，当前对话和未加密暂存的改动会消失。已确认的收藏会保留。","Unsaved changes and the current conversation will be lost. Saved entries stay.")
             box.addButton(withTitle:tr("回到留灯","Back to Liudeng"))
             if !busy{box.addButton(withTitle:tr("清空并退出","Clear and quit"))}

@@ -4,7 +4,7 @@ function keep(item){
  confirmAction(tr('加入加密收藏？'),details,tr('确认收藏'),async()=>{
    try{
      const items=collection.read();
-     if(items.some(x=>!x.expires&&same(x,item))){renderKeeps();return toast(tr('已经收藏了这一段'))}
+     if(items.some(x=>!x.expires&&sameContent(x,item))){renderKeeps();return toast(tr('已经收藏了这一段'))}
      if(items.length>=countMax)return toast(english?"Collection full. Back up and remove some entries.":"收藏已满，请先备份并整理。");
      items.unshift({...item,time:Date.now()});await collection.save(items);toast(tr('已收藏这一段'));
    }catch{toast(tr('未保存。请检查本机存储权限或剩余空间'))}
@@ -38,7 +38,8 @@ function renderKeeps(){
    const found=items.some(x=>!x.expires&&same(x,{kind:labelOf(entry.type),text:entry.text}));
    entry.save.textContent=found?tr('已收藏'):tr('收藏');entry.save.disabled=found;entry.save.classList.toggle('saved',found);
  }
- draftStatus(items.some(r=>!r.expires&&r.kind==='未寄信'&&r.text===letterText()));
+ const draft=currentLetter();
+ draftStatus(items.some(r=>!r.expires&&sameContent(r,draft)));
  $('backup').disabled=!items.some(r=>!r.expires);
  if(backupDue()&&items.some(r=>!r.expires))$('organize').append(el('small','',english?'Time for a local backup.':'可以备份一次本机收藏了。'));
  const selected=new Set();
@@ -104,7 +105,7 @@ function tagKept(r){
  const save=button(tr('保存标签'),async()=>{
     save.disabled=true;
     try{
-     const a=collection.read(),target=a.find(x=>x.time===r.time&&same(x,r));
+     const a=collection.read(),target=a.find(x=>sameSavedRow(x,r));
      if(!target)throw Error('moved');
      const text=field.value.trim();
      if(text)target.tag=text;else delete target.tag;
@@ -115,15 +116,14 @@ function tagKept(r){
  bottom(button(tr('取消'),dismiss),save);field.focus();
 }
 function continueLetter(r){
- const intro=r.text.match(/^(?:给|To) ([^\r\n]{1,64})\n\n/);
- const split=intro&&(r.addr===intro[1].length||(r.addr===undefined&&r.text.length>letter.maxLength));
- const name=split?intro[1]:'',body=split?r.text.slice(intro[0].length):r.text;
+ const intro=letterHeading(r,letter.maxLength);
+ const name=intro?intro[1]:'',body=intro?r.text.slice(intro[0].length):r.text;
  if(body.length>letter.maxLength)return toast(tr('这条收藏太长，无法完整放进信纸。可以用复制保留全文。'));
  const reopen=()=>{
    stopDraft();to.value=name;letter.value=body;chooseLetter('self');letterChanged();draftStatus(true);
    page('write');letter.focus();letter.setSelectionRange(body.length,body.length);
  };
- if((letter.value||to.value)&&letterText()!==r.text)
+ if((letter.value||to.value)&&!sameContent(currentLetter(),r))
     confirmAction(tr('替换信纸上的草稿？'),tr('将暂停加密暂存。目前未保存的改动会丢失。收藏里的原件会保留。'),tr('替换草稿'),reopen,true);
  else reopen();
 }
@@ -143,7 +143,7 @@ click('undo',async()=>{
  $('undo').disabled=true;
  try{
    const items=collection.read();
-   if(!items.some(x=>!x.expires&&same(x,record)))await collection.save([...items,record].sort((a,b)=>b.time-a.time));
+   if(!items.some(x=>!x.expires&&sameContent(x,record)))await collection.save([...items,record].sort((a,b)=>b.time-a.time));
    if(removed===record)forgetRemoval();
    toast(tr('已恢复收藏'));
  }catch{toast(tr('恢复失败，请检查容量和锁定状态'))}
@@ -185,20 +185,30 @@ async function changeSaved(rows,action){
  try{
    const items=collection.read(),targets=new Set();
    for(const row of rows){
-     const item=items.find(x=>!targets.has(x)&&x.time===row.time&&x.expires===row.expires&&same(x,row));
+     const item=items.find(x=>!targets.has(x)&&sameSavedRow(x,row));
      if(!item)throw Error('changed');
      targets.add(item);
      if(action==='pin')item.pinned=!item.pinned;
      if(action==='archive')item.archived=!item.archived;
      if(action==='archiveAll'||action==='unarchive')item.archived=action==='archiveAll';
      if(action==='trash')item.expires=Date.now()+binDays*86400000;
-     if(action==='restore'){
-       if(item.expires<=Date.now())throw Error('expired');
-       if(items.some(x=>!x.expires&&same(x,item)))return toast(english?'Already saved. Check All.':'已有相同收藏，请查看「全部」。');
-       delete item.expires;
+   }
+   if(action==='restore'){
+     const {restore,duplicates,expired}=planRestore(items,targets,Date.now());
+     if(!restore.length)return toast(expired
+       ?(english?'Nothing to restore. Selected entries expired or are already saved.':'没有可恢复的内容，所选条目已过期或已收藏。')
+       :(english?'Already saved. Check All.':'已有相同收藏，请查看「全部」。'));
+     if(duplicates||expired){
+       const summary=english
+         ?'To restore: '+restore.length+' · Duplicates left in Trash: '+duplicates+' · Expired: '+expired
+         :'可恢复 '+restore.length+' 条，重复的 '+duplicates+' 条保留在回收站，已过期 '+expired+' 条。';
+       // Re-check only the approved subset against a fresh snapshot.
+       return confirmAction(english?'Restore available entries?':'恢复可用的收藏？',summary,english?'Restore':'恢复',()=>changeSaved(restore,action));
      }
+     for(const item of restore)delete item.expires;
    }
    await collection.save(action==='delete'?items.filter(x=>!targets.has(x)):items);
+   if(action==='restore')toast(english?'Restored: '+rows.length:'已恢复 '+rows.length+' 条收藏');
    if(action==='delete'&&!rows[0].expires&&rows.length===1){
      offerUndo(rows[0]);toast(tr('已移除，30 秒内可撤销'));
    }

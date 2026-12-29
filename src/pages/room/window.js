@@ -77,10 +77,10 @@ for(const [id,cls] of [['light','lampOff'],['rain','dry']]){
 }
 document.addEventListener('visibilitychange',()=>{
  document.body.classList.toggle('sleeping',document.hidden);
- if(document.hidden){mute();if(autoCover)conceal()}
+ if(document.hidden){flushDraft();mute();if(autoCover)conceal()}
 });
 window.addEventListener('pagehide',()=>{
- stopDraft();toggleApi(false);forgetRemoval();if(rest)finishRest(false);mute();closeShelf();emptyLog();to.value='';letter.value='';$('query').value='';letterChanged();
+ stopDraft({flush:true});toggleApi(false);forgetRemoval();if(rest)finishRest(false);mute();closeShelf();emptyLog();to.value='';letter.value='';$('query').value='';letterChanged();
  if($('modal').open)dismiss();
 });
 

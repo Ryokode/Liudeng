@@ -103,6 +103,22 @@ async function browser(run) {
    await waitFor('!modal.open&&!lockShelf.hidden');
    await ev('document.querySelector("[data-page='+previous+']").click()');
  };
+ // Simulate mobile timer suspension and verify pause explicitly drains the draft.
+ const checkPausedDraft=async file=>{
+   await ev('document.querySelector("[data-page=write]").click();draft.click()');
+   await waitFor('!!document.querySelector("#content input[type=password]")');
+   const unlock=()=>ev('document.querySelectorAll("#content input[type=password]").forEach(e=>e.value="mobile-fixture-only");document.querySelector("#modalActions .primary").click()');
+   await unlock();await waitFor('draft.textContent==="已加密暂存"');
+   await ev('(()=>{const later=window.setTimeout;try{window.setTimeout=f=>later(f,60000);letter.value="虚构移动草稿";letter.oninput()}finally{window.setTimeout=later}roomPause()})()');
+   assert.ok(await ev('curtain.open'));
+   await waitFor('draft.textContent==="已加密暂存"');
+   assert.ok(!await ev('JSON.stringify(localStorage).includes("虚构移动草稿")'));
+   await load(file);
+   assert.equal(await ev('letter.value'),'');
+   await ev('document.querySelector("[data-page=write]").click();draft.click()');
+   await unlock();await waitFor('!!document.querySelector("#content .copy")');
+   assert.equal(await ev('document.querySelector("#content .copy").textContent.trim()'),'虚构移动草稿');
+ };
  const timeout=setTimeout(()=>p.kill(),105000);
  try {
    const {targetId}=await call('Target.createTarget',{url:'about:blank'});
@@ -113,7 +129,7 @@ async function browser(run) {
    await call('Network.setBlockedURLs',{urls:['http://*','https://*','ws://*','wss://*']});
    await call('Browser.setDownloadBehavior',{behavior:'deny'},null);
    await resize(1280);
-   await run({call,ev,resize,load,shot,fit,wait,errors,waitFor,openCollection});
+   await run({call,ev,resize,load,shot,fit,wait,errors,waitFor,openCollection,checkPausedDraft});
    assert.deepEqual(errors,[]);
  }finally{
    if(p.exitCode===null&&!p.signalCode)await call('Browser.close',{},null).catch(()=>p.kill());

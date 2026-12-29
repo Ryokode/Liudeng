@@ -6,7 +6,7 @@ const page=execFileSync('unzip',['-p',ipa,'Payload/Liudeng.app/Room.html']);
 assert.deepEqual(page,fs.readFileSync('out/client/ios.html'));
 fs.mkdirSync(path.join(__dirname,'build'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'build/ios.html'),page);
-run(async({load,ev,call,openCollection,resize,fit,waitFor,shot,wait})=>{
+run(async({load,ev,call,openCollection,resize,fit,waitFor,shot,wait,checkPausedDraft})=>{
  const tap=q=>ev('document.querySelector('+JSON.stringify(q)+').click()');
  const ok=()=>tap('#modalActions .primary');
  const pass=()=>ev('document.querySelectorAll("#content input[type=password]").forEach(x=>x.value="fixture-backup-123")');
@@ -28,7 +28,7 @@ run(async({load,ev,call,openCollection,resize,fit,waitFor,shot,wait})=>{
  await tap('[data-page=keeps]');await tap('#backup');await pass();await ok();await waitFor('!!window.box');
  const box=await ev('window.box');assert.equal(JSON.parse(box).format,'liudeng-1');
  assert.ok(!box.includes('虚构海湾便签'));
- await ev('roomPause()');assert.ok(await ev('curtain.open'));
+ await checkPausedDraft('tests/build/ios.html');
  await load('out/Windows/Liudeng.html');await openCollection();await tap('[data-page=keeps]');await tap('#import');
  await ev(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(box)}],"test.liudeng"));document.querySelector("#content input[type=file]").files=dt.files})()`);
  await pass();await ok();await waitFor('dialogTitle.textContent.includes("合并")');await ok();

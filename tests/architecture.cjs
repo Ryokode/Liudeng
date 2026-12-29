@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'), vm=require('node:vm');
 const read=name=>require('node:fs').readFileSync(require('node:path').join(__dirname,'../src',name+'.js'),'utf8');
 const source=['models/mood','models/collection','repositories/collection','services/chat'].map(read).join('\n');
-const {repo,chat}=vm.runInNewContext(source+'\n({repo:createCollectionRepository,chat:createChatService})',
+const {repo,chat,planRestore,sameContent,sameSavedRow}=vm.runInNewContext(source+'\n({repo:createCollectionRepository,chat:createChatService,planRestore,sameContent,sameSavedRow})',
  {URL,TextEncoder,AbortController,setTimeout,clearTimeout});
 
 async function test(){
@@ -32,6 +32,40 @@ async function test(){
  assert.equal(records.read().length,2000);
  await records.save([]);
  assert.equal(events,1);
+
+ const zh={kind:'未寄信',text:'给 A🐈\n\n正文\nTo me',addr:3,time:1,tag:'原文'};
+ const en={...zh,text:'To A🐈\n\n正文\nTo me',time:2};
+ for(const [a,b] of [[zh,en],[en,zh]]){
+   await records.save([a]);
+   assert.equal(records.merge([b]).count,0);
+   assert.deepEqual({...records.read()[0]},a);
+   for(const changed of [{addr:0},{addr:undefined},{addr:2},{text:b.text+'!'},
+     {text:b.text.replace('A','B')},{kind:'你'}]){
+     assert.equal(records.merge([{...b,...changed}]).count,1);
+   }
+ }
+ assert.ok(!sameContent({...zh,addr:0},{...en,addr:0}));
+ assert.ok(!sameContent(zh,{...zh,addr:0}));
+ assert.ok(!sameSavedRow(zh,{...zh,addr:0}));
+ assert.ok(!sameSavedRow(zh,{...zh,tag:'另一份'}));
+ assert.ok(!sameSavedRow(zh,{...zh,expires:200}));
+ assert.ok(!sameContent({...zh,kind:'心情'},{...zh,kind:'心情',time:2}));
+ const trashed={...en,expires:200},unique={...row,expires:300,pinned:true,archived:true};
+ const expired={...row,text:'expired',expires:100};
+ for(const selection of [[trashed,unique],[unique,trashed]]){
+   const plan=planRestore([zh,trashed,unique,expired],[...selection,expired],100);
+   assert.equal(plan.duplicates,1);assert.equal(plan.expired,1);
+   assert.equal(plan.restore.length,1);assert.equal(plan.restore[0],unique);
+   assert.equal(unique.expires,300);
+ }
+ const pair=[trashed,{...zh,expires:300}];
+ assert.equal(planRestore(pair,pair,100).restore.length,1);
+ assert.equal(planRestore([zh,...pair],pair,100).duplicates,2);
+ await records.save([]);
+ assert.equal(records.merge([en,zh]).count,1);
+ const letters=many.map(r=>({...zh,text:zh.text+r.time,time:r.time}));
+ await records.save(letters);
+ assert.equal(records.merge(letters.map(r=>({...r,text:r.text.replace(/^给 /,'To ')}))).count,0);
 
  const requests=[];
  const api=chat((url,options)=>new Promise(resolve=>{

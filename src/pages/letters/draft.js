@@ -1,42 +1,69 @@
 // Single encrypted slot, separate from exports. Never initialize it on page load.
 const draftKey='liudeng.draft.1.'+document.documentElement.dataset.host;
-let draftBusy=false,draftTimer;
-function stopDraft(){
- clearTimeout(draftTimer);draftSession=null;$('draft').textContent=tr('加密草稿');
+let draftBusy=false,draftTimer=null;
+function draftLabel(){
+ $('draft').textContent=tr(!draftSession?'加密草稿':draftSession.clearing?'正在清除…':
+   draftBusy||draftTimer!==null?'待加密…':'已加密暂存');
+}
+function stopDraft({flush=false}={}){
+ // Leaving the page must not cancel the final snapshot or a confirmed clear.
+ if(flush)flushDraft();
+ else if(draftSession&&!draftSession.clearing)draftSession.cancelled=true;
+ clearTimeout(draftTimer);draftTimer=null;draftSession=null;draftLabel();
 }
 function queueDraft(){
- if(!draftSession)return;
- $('draft').textContent=tr('待加密…');
- clearTimeout(draftTimer);draftTimer=setTimeout(()=>writeDraft(false),550);
+ if(!draftSession||draftSession.clearing)return;
+ clearTimeout(draftTimer);draftTimer=setTimeout(flushDraft,550);draftLabel();
+}
+function flushDraft(){
+ if(draftTimer!==null)writeDraft(false);
 }
 async function writeDraft(clear){
- const session=draftSession;if(!session)return;
- if(draftBusy){if(!clear)queueDraft();return}
- clearTimeout(draftTimer);draftTimer=null;draftBusy=true;
+ const session=draftSession;
+ if(!session||session.clearing)return;
+ clearTimeout(draftTimer);draftTimer=null;
+ session.clearing=clear;
+ // Seal before the page can erase its fields. Keep only the newest pending
+ // snapshot, and let a single writer advance the storage revision in order.
  const records=clear?[]:[{kind:letterType,text:'>'+letter.value,time:Date.now()},{kind:'to',text:'>'+to.value,time:Date.now()}];
+ session.pending=sealWithKey(records,session.key,session.salt).catch(()=>null);
+ if(draftBusy){draftLabel();return}
+ draftBusy=true;draftLabel();
  try{
-   const box=await sealWithKey(records,session.key,session.salt);
-   if(session!==draftSession)return;
-   if(macHost)await nativeRequest('draftWrite',box);
-   else{
+   while(session.pending){
+     const pending=session.pending;session.pending=null;
+     const box=await pending;
+     if(session.cancelled)return;
+     if(session.pending)continue;
+     if(!box)throw Error('encryption');
+     if(macHost){
+       if(await nativeRequest('draftWrite',box)!=='saved')throw Error('write');
+       session.raw=box;
+       continue;
+     }
      const commit=()=>{
+       if(session.cancelled||session.pending)return;
        if((localStorage.getItem(draftKey)||'')!==session.raw)throw Error();
-       localStorage.setItem(draftKey,box);
+       localStorage.setItem(draftKey,box);session.raw=box;
      };
      if(navigator.locks)await navigator.locks.request(draftKey,commit);else commit();
    }
-   session.raw=box;
    if(session!==draftSession)return;
-   if(clear){stopDraft();toast(tr('已清除加密副本，信纸保留'))}
-   else if(records[0].text==='>'+letter.value&&records[1].text==='>'+to.value)$('draft').textContent=tr('已加密暂存');
- }catch{stopDraft();toast(tr('暂存失败，已停止。请检查存储空间或其他窗口。'))}
- finally{draftBusy=false}
+   if(session.clearing){stopDraft();toast(tr('已清除加密副本，信纸保留'))}
+ }catch{
+   if(session===draftSession)stopDraft();
+   toast(tr(session.clearing?'清除失败，请重新解锁并检查加密副本。':'暂存失败，已停止。请检查存储空间或其他窗口。'));
+ }finally{draftBusy=false;draftLabel()}
 }
 click('draft',async()=>{
- if(draftBusy)return toast(tr('正在写入，请稍后再试'));
+ if(draftBusy&&(!draftSession||draftSession.clearing))return toast(tr('正在写入，请稍后再试'));
  if(draftSession){
+   const session=draftSession;
    modal(tr('加密草稿'),tr('暂停会保留上次写入的副本。清除副本不会清空信纸。'));
-   bottom(button(tr('暂停暂存'),()=>{dismiss();stopDraft()}),button(tr('清除加密副本'),()=>confirmAction(tr('删除加密草稿？'),tr('当前信纸保留。删除无法撤销。'),tr('删除'),()=>writeDraft(true),true),'primary danger'));
+   bottom(button(tr('暂停暂存'),()=>{dismiss();stopDraft()}),button(tr('清除加密副本'),()=>confirmAction(tr('删除加密草稿？'),tr('当前信纸保留。删除无法撤销。'),tr('删除'),()=>{
+     if(session!==draftSession)return toast(tr('清除失败，请重新解锁并检查加密副本。'));
+     writeDraft(true);
+   },true),'primary danger'));
    return;
  }
  let raw;

@@ -20,7 +20,7 @@ FILES = {
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
     "tests": ("FileCheck.swift MacCheck.swift ios.cjs ambience.cjs android.cjs architecture.cjs appearance.cjs scroll.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
               "features.cjs gallery.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
-              "options.cjs smoke.cjs windows.cjs"),
+              "options.cjs smoke.cjs storage.cjs windows.cjs"),
 }
 for module in json.loads((ROOT/'src/modules.json').read_text(encoding='utf8')):
     if not re.fullmatch(r'[a-z_/]+[.]js',module):

@@ -53,7 +53,9 @@ Rest offers 1–60 minutes. Both layers fade together over the final 12 seconds.
 
 ## Keep your writing
 
-Use Letters to start a draft, try fictional conversation practice or save a letter. Private draft protects one rolling copy under a separate passphrase. Wait until the encrypted status appears before closing. Clear the encrypted copy separately from the page.
+Use Letters to start a draft, try fictional conversation practice or save a letter. Private draft protects one rolling copy under a separate passphrase. Hiding the page or leaving the app triggers a save of pending edits. A forced shutdown can interrupt it, so wait for **Encrypted** before closing. Clearing the encrypted copy stops autosave and leaves the page and passphrase intact. Wait for confirmation.
+
+Switching languages changes the displayed salutation on the writing page. Saving or importing the same addressed letter again keeps the original text and tags. This check uses the stored recipient length. It does not rewrite older entries.
 
 Open Saved to search, tag or continue a letter. Undo applies to the most recent removal for 30 seconds. Use Back up to export an encrypted .liudeng file and Import to review and merge entries. Drafts stay separate. Verify a restore before uninstalling or moving your files. To migrate from a retired build, export an encrypted backup there first. The new clients do not read or delete old browser data.
 
@@ -70,5 +72,7 @@ After 15 idle minutes Saved and Mood lock. Open text editors defer locking and u
 Inbox hides archived entries. All includes them. Pins appear first, then items follow the selected time order. Archiving leaves mood history intact. Select entries to archive, unarchive or remove together. Changing filters clears selection. The meter shows whichever limit is closer, entries or serialized bytes.
 
 Trash is off in each new window. Single removal then allows 30 seconds to undo, while confirmed bulk removal is permanent. Choose 7 or 30 days before removing to retain entries inside the encrypted collection. Trash uses capacity and is excluded from exports. Unlocking clears expired entries. Changing the setting leaves existing deadlines alone. Restore or permanently remove trashed items before downgrading. Older apps ignore organization flags and may display trashed entries as ordinary records.
+
+If only some selected entries can be restored, review the counts before confirming. Duplicates stay in Trash with their tags and original expiration dates. Among matching copies in the selection, the first one selected is eligible if no copy is already saved.
 
 Settings → Data & backups shows capacity after unlock. Choose 1, 5, 15 (default), 30 or 60 minutes for locking. Optional reminders appear in Saved and Settings after 7 or 30 days. No background jobs run. On Windows and iOS, verify the exported file before marking the request confirmed. Reminder settings and export dates stay on this device.

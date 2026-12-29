@@ -1,4 +1,4 @@
 if(ios){
  $('sendHelp').textContent=tr('回车换行');
- window.roomPause=()=>{mute();if(autoCover)conceal()};
+ window.roomPause=()=>{flushDraft();mute();if(autoCover)conceal()};
 }

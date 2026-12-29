@@ -459,6 +459,8 @@
  "口令不匹配或文件无法打开，原收藏未被改动。": "Wrong passphrase or unreadable file. Original kept.",
  "收藏已锁上。当前对话和草稿仍在。": "Locked. Conversation and drafts remain open.",
  "待加密…": "Encrypting…",
+ "正在清除…": "Clearing…",
+ "清除失败，请重新解锁并检查加密副本。": "Could not clear the encrypted copy. Unlock again to check it.",
  "已清除加密副本，信纸保留": "Encrypted copy cleared. Page kept.",
  "已加密暂存": "Encrypted",
  "暂存失败，已停止。请检查存储空间或其他窗口。": "Autosave stopped. Check free space and other windows.",

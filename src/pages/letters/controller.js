@@ -38,8 +38,9 @@ click('lead',()=>{
  }));
 });
 function letterText(){return (to.value.trim()?tr('给 ')+to.value.trim()+'\n\n':'')+letter.value.trim()}
+function currentLetter(){return {kind:'未寄信',text:letterText(),addr:to.value.trim().length}}
 click('copyLetter',()=>copyText(letterText()));
-click('storeLetter',()=>keep({kind:'未寄信',text:letterText(),addr:to.value.trim().length}));
+click('storeLetter',()=>keep(currentLetter()));
 click('shred',()=>confirmAction(tr('放下这封信？'),tr('只清空目前的称呼和正文。已收藏的版本和单独加密的草稿会保留。'),tr('清空草稿'),()=>{
  stopDraft();to.value='';letter.value='';$('starter').hidden=true;letterChanged();
 },true));

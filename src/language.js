@@ -35,7 +35,6 @@ function languageButton(){
      else localStorage.setItem(pref,english?'en':'zh');
      if(android)RoomHost.setEnglish(english);
    }catch{toast(english?'Language changed for this window only':'语言仅在本窗口生效')}
-   const draftLabel=$('draft').textContent;
    dismiss();paintLabels();
    $('timeTag').textContent=tr(time<5?'夜深了':time<11?'早上好':time<14?'中午好':time<18?'下午好':'晚上好');
    landscape(views().find(v=>v.id===$('scene').dataset.view));
@@ -43,7 +42,7 @@ function languageButton(){
    promptMode(mode);chooseLetter(letterType);
    $('length').textContent=Array.from(letter.value).length+tr(' 字');
    draftStatus($('draftState').dataset.state==='saved');
-   if(draftSession)$('draft').textContent=tr(['待加密…',dictionary['待加密…']].includes(draftLabel)?'待加密…':'已加密暂存');
+   draftLabel();
    for(const entry of log){
      entry.meta.firstChild.textContent=tr(labelOf(entry.type));
      entry.save.textContent=tr(entry.save.disabled?'已收藏':'收藏');

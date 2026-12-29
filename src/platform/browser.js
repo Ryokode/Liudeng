@@ -27,6 +27,7 @@ if(windows){
    }
  });
  addEventListener('beforeunload',e=>{
+   flushDraft();
    if(shelfBusy||draftBusy||$('moodNote')||msg.value.trim()||letter.value.trim()||to.value.trim()||log.some(x=>x.type==='user')){
      e.preventDefault();e.returnValue=true;
    }
