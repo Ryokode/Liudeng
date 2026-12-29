@@ -134,6 +134,12 @@ function openCloud(setup=false){
    bottom(cancel());
    try{
      guard();
+     // Manual review can reuse the saved login. A disconnect in another
+     // window must invalidate it before even an authenticated GET.
+     if(autoSession){
+       if(await nativeRequest('autoCurrent')!=='current')throw Error('changed');
+       guard();
+     }
      const snapshot=await client.read();
      guard();
      if(autoSession&&!snapshot.exists)throw Error('missing');
@@ -151,6 +157,9 @@ function openCloud(setup=false){
      unlock(snapshot);
    }catch(error){
      if(!live())return;
+     if(autoSession&&error.message==='changed'){
+       autoSession.queue.stop();autoSession.state='stopped';autoSession.reason='changed';
+     }
      if(!autoSession&&!setup)knownCloud=null;
      outcome(syncLabel('读取未完成','Could not read cloud file'),syncError(error));
    }
@@ -250,7 +259,7 @@ function openCloud(setup=false){
        }
        if(automatic){
          if(!verified.tag)throw Error('autoReadonly');
-         const link=prepared||autoSession.link,seen=syncBaseline(result.local,result.remote);
+         const link=prepared||autoSession.link,seen=syncBaseline(result.local,result.remote,autoSession?.seen);
          const pending=automaticSelection(planSync(result.local,result.remote),seen).pending;
          await saveAuto(owner,link,seen,guard);
          autoStored=true;

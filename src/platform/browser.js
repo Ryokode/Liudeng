@@ -11,7 +11,10 @@ function browserShelf(action,box,guard){
  const sameProfile=()=>knownAutoBox!==null&&knownAutoBox===readAuto();
  if(action==='autoRead'){
    knownAutoBox=readAuto();
-   if(knownAutoBox.length>autoLimit)throw Error('profile');
+   if(knownAutoBox.length>autoLimit){
+     knownAutoBox=null;
+     throw Error('profileTooLarge');
+   }
    return knownAutoBox;
  }
  if(action==='autoCurrent')return current()&&sameProfile()?'current':'changed';

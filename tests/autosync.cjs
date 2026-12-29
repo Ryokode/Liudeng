@@ -112,6 +112,10 @@ run(async({call,ev,load,openCollection,resize,wait,waitFor,fit})=>{
  assert.ok(await ev('autoSync.checked&&autoStatus.textContent.includes("无法读取")&&peer.attempts===0'));
  await lock();await tap('#autoSync');await waitFor('!autoSync.checked');
  assert.equal(await get(profile),null);
+ await put(profile,'x'.repeat(131073));await load(phone);await open();
+ assert.ok(await ev('autoSync.checked&&autoStatus.textContent.includes("无法读取")&&peer.attempts===0'));
+ await tap('#autoSync');await waitFor('!autoSync.checked&&!autoSync.disabled');
+ assert.equal(await get(profile),null);assert.equal(await get(key),saved);
  // Do not silently recreate a missing file, retry a denied password or
  // proceed with a weak ETag. Manual cloud sync remains separately available.
  for(const [mode,message] of [['missing','未找到'],['denied','无权限'],['readonly','ETag']]){
@@ -130,6 +134,12 @@ run(async({call,ev,load,openCollection,resize,wait,waitFor,fit})=>{
  await ev('mockShelf='+JSON.stringify(await seal([mood],secondPass))+';true');await peer(first);await open(secondPass);
  await setup();await finish();
  assert.ok(await ev('autoSync.checked&&!!mockProfile&&peer.writes===0'));
+ // A stale window must not transmit a login after another window disconnects.
+ const beforeStale=await ev('peer.stale=true;peer.attempts');
+ await tap('#cloudSync');await waitFor('!!document.querySelector(".syncOutcome")');
+ assert.ok(await ev('content.innerText.includes("已发生变化")'));
+ assert.equal(await ev('peer.attempts'),beforeStale);
+ await ok();await ev('peer.stale=false');
  // Use the actual Android ciphertext in the Mac bridge and return a new
  // encrypted entry to Android. A failed local save must be retried on unlock.
  const profileBeforeFailure=await ev('mockProfile');

@@ -72,6 +72,12 @@ async function checkAuto(local,cloud){
  assert.ok(automatic.remote.some(r=>r.time===78)&&automatic.local.some(r=>r.time===79));
  assert.ok(!automatic.remote.some(r=>r.time===1)&&!automatic.local.some(r=>r.time===3));
  assert.equal(planSync([a],[]).resolve(api.automaticSelection(planSync([a],[]),[1])).outgoing,0);
+ const absent=api.syncBaseline([],[],api.syncBaseline([],[a]));
+ const restoredFromStale=planSync([],[a]);
+ assert.equal(restoredFromStale.resolve(api.automaticSelection(restoredFromStale,absent)).incoming,0);
+ const history=api.syncBaseline([a],[],Array.from({length:4000},(_,i)=>i+2));
+ assert.equal(history.length,4000);assert.equal(history[0],1);
+ assert.equal(history[1],3);assert.equal(history.at(-1),4001);
  const collision=planSync([a,mood,trash],[a,other,row('ambiguous common',a.time),row('ambiguous edit',mood.time),row('ambiguous trash',trash.time)]);
  assert.equal(collision.resolve(api.automaticSelection(collision,[])).incoming,0);
  const saved=await readSealed(await seal(local,'fixture local password'),'fixture local password');

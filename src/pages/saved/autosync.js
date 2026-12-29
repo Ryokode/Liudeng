@@ -61,8 +61,11 @@ async function loadAuto(owner=null){
    if(!autoStored||!owner)return;
    const {seen,...link}=await openAuto(owner.key,box);
    if(valid())startAuto(owner,link,seen);
- }catch{
-   if(valid())autoIssue='profile';
+ }catch(error){
+   if(valid()){
+     if(error?.message==='profileTooLarge')autoStored=true;
+     autoIssue='profile';
+   }
  }finally{
    if(valid()){autoLoading=false;paintAuto()}
  }
@@ -176,7 +179,7 @@ async function runAuto(s,signal){
  }
  // Only advance after the receiving device has actually committed its copy.
  // A cancelled or failed download must still be eligible on the next run.
- const seen=syncBaseline(result.local,result.remote);
+ const seen=syncBaseline(result.local,result.remote,s.seen);
  if(seen.length!==s.seen.length||seen.some((n,i)=>s.seen[i]!==n)){
    await saveAuto(owner,link,seen,guard);
    s.seen=seen;
