@@ -1,6 +1,6 @@
 # Liudeng · 留灯
 
-**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.2.2](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
+**English** · [简体中文](README.zh-CN.md)　 |　 [Download v1.3.0](#downloads) · [User guide](GUIDE.md) · [What’s new](CHANGELOG.md)
 
 A quiet place to put the words you almost sent.
 
@@ -25,9 +25,13 @@ Write a line, leave a letter unsent, or listen to the last train cross the bay. 
 | ![Rice fields and a cottage under summer clouds](docs/images/en-summer.png) | ![A bus passing neon rooftops under a crescent moon](docs/images/en-city.png) |
 | *A small road winds through the rice fields.* | *A bus crosses the last pool of light.* |
 
+Open **Scene → Seasons** to see cherry blossoms, summer fireflies, maple leaves or snow. Pick one season to keep it, follow the months in either hemisphere or turn seasonal details off. The setting uses your local date without requesting location. **Seasonal sound** is optional.
+
+Open **Arrange the desk** to move six objects, put them away or try another finish. Save the layout on this device or undo a change.
+
 Tap **Sound** to listen. By default, sounds follow the view. Switch on **Mix independently of the view** to blend sixteen sounds and save a favorite combination. All sounds are generated locally without a microphone.
 
-- **Pet the cat.** It might tuck its tail under a paw or yawn and stretch. Turn on **Soft cat snores** and lower **Ambience** to zero to hear just the cat.
+- **Pet the cat.** Touch its face, back or front paws to see it look outside, roll over, stretch or yawn. Turn on **Soft cat snores** and lower **Ambience** to zero to hear just the cat.
 - **Take a break.** Set a timer for 1–60 minutes. Both sounds fade over the last 12 seconds and end without an alarm. Hiding the room stops playback.
 - **Settle in.** Keep a favorite view or follow the local clock. Choose from seven palettes, dim the lamp, turn off weather effects or reduce motion.
 
@@ -39,7 +43,9 @@ Tap **Sound** to listen. By default, sounds follow the view. Switch on **Mix ind
 
 On a phone, start typing just below the window. Tap **Write** to choose a reply mode or **Find a prompt** when you want an opening line. On a larger screen, collapse the side rail for more writing space. Press Enter for a new line and Cmd/Ctrl + Enter to add your words to the room.
 
-**Write and save.** Choose **Save** for anything you want to keep. Unsaved writing normally disappears when you close or reload the window. In **Mood**, pick a face for today or an earlier day and look back over a week or a month. You choose the feeling yourself. Check-ins and other saved items share a limit of 2,000 entries or 1,800 KB, whichever comes first.
+**Write and save.** Choose **Save** for anything you want to keep. Unsaved writing normally disappears when you close or reload the window. In **Mood**, pick a face for today or an earlier day and look back over a week or a month. Select a bar to revisit those days or expand the previous period to compare counts. You choose the feeling yourself. Check-ins and other saved items share a limit of 2,000 entries or 1,800 KB, whichever comes first.
+
+**Write to your future self.** In **Letters**, choose **Seal for later**, pick a future date and confirm. Open **Time mailbox** when the day arrives. These letters belong to your encrypted collection and can be backed up and synced. The mailbox checks the local date on each device. Changing the clock or using an older client can reveal the text early after unlock.
 
 **Leave a letter unsent.** Bring your own messages into a letter. When you add more, only new paragraphs are preselected. You can also try a difficult conversation in a fictional scene. Liudeng never contacts the recipient. You can protect one draft with a separate passphrase. Collection backups exclude that draft.
 
@@ -52,20 +58,20 @@ On a phone, start typing just below the window. Tap **Write** to choose a reply 
 
 ## Downloads
 
-[v1.2.2 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.2.2) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Source-v1.2.2.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/SHA256SUMS.txt)
+[v1.3.0 test builds](https://github.com/Ryokode/Liudeng/releases/tag/v1.3.0) · [Source ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.3.0/Liudeng-Source-v1.3.0.zip) · [SHA-256 checksums](https://github.com/Ryokode/Liudeng/releases/download/v1.3.0/SHA256SUMS.txt)
 
 | Device | Download | Before you install |
 | --- | --- | --- |
-| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Android-v1.2.2.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
-| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-iOS-v1.2.2-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
-| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
-| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.2.2/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
+| Android 10+ | [Universal APK](https://github.com/Ryokode/Liudeng/releases/download/v1.3.0/Liudeng-Android-v1.3.0.apk) | Update Android System WebView. Testing includes an Android 15 emulator. |
+| iPhone and iPad · iOS 16+ | [Unsigned IPA](https://github.com/Ryokode/Liudeng/releases/download/v1.3.0/Liudeng-iOS-v1.3.0-no-sign.ipa) | Experimental arm64 build. Requires signing and provisioning before installation. No device testing yet. |
+| Apple silicon Mac · macOS 13+ | [DMG](https://github.com/Ryokode/Liudeng/releases/download/v1.3.0/Liudeng-Mac-arm64.dmg) or [ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.3.0/Liudeng-Mac.zip) | Open the disk image or extract the ZIP, then open 留灯.app. Ad hoc signed, without Apple notarization. |
+| Windows | [x64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.3.0/Liudeng-Windows-x64.zip) or [ARM64 ZIP](https://github.com/Ryokode/Liudeng/releases/download/v1.3.0/Liudeng-Windows-ARM64.zip) | Extract the entire archive and run Liudeng.exe with Edge installed. Both launchers are unsigned and await device testing. |
 
 Keep system protections enabled. The iOS preview was cross-built without the iPhoneOS SDK. Only its packaged interface was tested with a simulated host. See [test coverage](docs/TESTING.md).
 
 ## What stays on your device
 
-With [encrypted WebDAV sync](docs/SYNC.md), you can share Saved entries, moods and calendar notes across devices using a folder you control. Review the first transfer. **Auto-sync is off by default.** Enabling it saves an encrypted connection on this device and resumes foreground sync when you unlock Saved. Drafts and Trash stay local.
+With [encrypted WebDAV sync](docs/SYNC.md), you can share Saved entries including time letters, moods and calendar notes across devices using a folder you control. Review the first transfer. **Auto-sync is off by default.** Enabling it saves an encrypted connection on this device and resumes foreground sync when you unlock Saved. Drafts and Trash stay local.
 
 On Mac you can opt in to Keychain separately for Saved, each draft, backups and sync. Each request requires system authentication. Keep an independent copy of your passphrases.
 

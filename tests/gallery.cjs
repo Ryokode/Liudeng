@@ -18,14 +18,18 @@ run(async({ev,call,resize,shot,wait,load,fit})=>{
    assert.equal(await ev('document.documentElement.lang'),prefix?'en':'zh-CN');
    for(const [windowName,theme] of [['night','sea'],['dawn','moss'],['snow','snow'],['dusk','night'],['summer','moss'],['city','night']]){
      await tap('#settings');await tap('[data-theme='+theme+']');
+     const season={night:'frost',dawn:'blossom',dusk:'autumn',summer:'summer',snow:'frost',city:'summer'}[windowName];
+     await tap('#settingsBody [data-pick-season='+season+']');
      await tap('[data-landscape='+windowName+']');
+     assert.equal(await ev('scene.dataset.season'),season);
      if(windowName==='dusk')await take(prefix+'settings');
      await tap('[data-page=now]');
      assert.equal(await ev('scene.dataset.view'),windowName);
      if(windowName==='dusk')await ev('document.querySelector(".train").getAnimations().forEach(a=>a.currentTime=0)');
      await take(prefix+windowName);
    }
-   await tap('#settings');await tap('[data-theme=sea]');await tap('[data-landscape=night]');await tap('[data-page=now]');
+   await tap('#settings');await tap('[data-theme=sea]');await tap('#settingsBody [data-pick-season=blossom]');
+   await tap('[data-landscape=night]');await tap('[data-page=now]');
  }
  // Exercise the actual Android resource with an isolated host and emulated touch.
  await call('Emulation.setTouchEmulationEnabled',{enabled:true});
@@ -34,7 +38,8 @@ run(async({ev,call,resize,shot,wait,load,fit})=>{
  await resize(390,844);await load('out/client/android.html');
  for(const prefix of ['', 'en-']){
    if(prefix){await tap('#settings');await tap('#language')}
-   await tap('#settings');await tap('[data-theme=sea]');await tap('[data-landscape=night]');await tap('[data-page=now]');
+   await tap('#settings');await tap('[data-theme=sea]');await tap('#settingsBody [data-pick-season=blossom]');
+   await tap('[data-landscape=night]');await tap('[data-page=now]');
    await take(prefix+'phone',1);
    await tap('#todayMood');await take(prefix+'calendar',1);
    await tap('#settings');await tap('[data-theme=moss]');await take(prefix+'phone-settings',1);

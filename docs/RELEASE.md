@@ -6,7 +6,9 @@
 4. Check anonymous downloads and compare SHA-256 digests. Document outstanding device tests and signing limitations. Do not advise users to bypass OS protections.
 5. Check Keychain save, cancellation, retrieval and removal with synthetic passphrases on a disposable Mac account. Recheck after an update. Keep manual entry available and document any missing real-device checks.
 
-Version 1.2.2 includes opt-in [WebDAV sync](SYNC.md). Before claiming support for a particular provider, check authentication, conditional writes, redirects, ETag availability and cancellation against an authorized test account with synthetic entries. Verify local-only deletion behavior and keep old backups readable.
+Before upgrading or rolling back, keep an encrypted backup. Use synthetic letters to check that a previous client preserves the opening date and text. A previous client can display the text before the opening date after unlock.
+
+Version 1.3.0 includes opt-in [WebDAV sync](SYNC.md). Before claiming support for a particular provider, check authentication, conditional writes, redirects, ETag availability and cancellation against an authorized test account with synthetic entries. Verify local-only deletion behavior and keep old backups readable.
 
 ---
 
@@ -22,6 +24,8 @@ Version 1.2.2 includes opt-in [WebDAV sync](SYNC.md). Before claiming support fo
 - [ ] 提交前检查 git status 和 git diff --cached。确认没有备份、账号信息、口令、私钥、签名证书、用户目录路径、真实通信或测试缓存。
 - [ ] 从干净目录重新构建，核对发布版本与提交。安装包和 SHA-256 校验清单放到对应的 Release，避免把二进制制品加入源码历史。
 - [ ] 记录回退方式。保留前一版本和升级前的加密备份，用至少两台测试设备完成恢复验证。
+
+升级和回退前先保留加密备份。用虚构时光信核对旧版读写前后的日期与正文。旧版解锁后可能提前显示正文。
 
 ## 发布前补测
 

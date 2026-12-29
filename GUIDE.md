@@ -2,7 +2,14 @@
 
 [简体中文](使用说明.md)
 
-## New in 1.2.2
+## New in 1.3.0
+
+- Open **Scene** to choose a season or arrange the desk. You can keep a season year-round and opt in to seasonal sounds. Touch the cat’s face, back and paws for different reactions.
+- In **Letters**, choose **Seal for later**. An older app or a changed device date can reveal a letter early after you unlock Saved.
+- In **Mood**, choose **Week** or **Month**. Select a bar to revisit days or compare check-in counts with the previous period.
+- Cover the room or switch to another app to pause sound and motion. Sound stays off until you choose to play it again.
+
+## Features introduced in 1.2.2
 
 - Tap the cat’s back twice to watch a yawn and paw stretch. The cat also stretches on its own with full motion and the lamp on. Turning off motion or enabling system reduced motion stops the animation.
 - In **Settings → Data & backups → Cloud sync**, connect to Nutstore or an HTTPS WebDAV folder. Use a separate sync passphrase on both devices. Manual sync asks before every transfer. **Auto-sync** is off by default. If enabled, the encrypted connection stays on that device. Unlocking Saved resumes automatic sync of new entries while the app is in front. Turn it off to remove the saved connection. Drafts and trash stay local. Deletions do not propagate. See [WebDAV sync](docs/SYNC.md).

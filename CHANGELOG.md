@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased · Seasons preview
+## 1.3.0 · Seasons and letters to the future
 
 - Choose a fixed season or follow the calendar in either hemisphere. Cherry blossoms, fireflies, maple leaves and snow work with all six views. Sound follows the season only by request.
 - Move or put away six desk objects. Preview three finishes, undo edits, or reset the desk. Pet the cat to see it roll, gaze outside, stretch or yawn.
 - Explore weekly and monthly check-ins and compare matching periods. Open a bar to revisit individual days.
 - Seal a letter for a future date in Saved. The mailbox uses each device's local calendar. Changing the date or opening the collection in an older app can reveal text early.
-- Pause hidden scenes and limit background clock and audio work. Use the separate Mac review app to try the changes.
+- Pause hidden scenes, stop sound in the background and restore the local clock when the room returns.
 
 ## 1.2.2 · Encrypted sync and Mac Keychain
 
@@ -83,13 +83,13 @@ The original offline page included the window illustration, unsent letters, manu
 
 # 版本变化
 
-## 尚未发布 · 四季测试版
+## 1.3.0 · 窗边四季与时光信箱
 
 - 六扇窗都能搭配春樱、夏萤、秋枫和冬雪。可固定季节、跟随南北半球月份或关闭。季节声音独立开启。
 - 六件桌上物品可移动或收起，提供三种桌面、预览、撤销与复位。小猫会翻身、看窗外、伸爪和打哈欠。
 - 按周、月回看心情，查看上一期的记录次数，也能从图表回到某一天。
 - 在加密收藏夹里封存给未来的信。信箱按设备本地日期开放。调整时间或使用旧版可能提前看到正文。
-- 隐藏的窗景会停止动画，后台会暂停时钟和声音。Mac 试用包有独立的应用标识和数据目录。
+- 隐藏的窗景会停止动画，后台会暂停时钟和声音。回到房间后，时钟会重新校准。
 
 ## 1.2.2 · 加密云同步与 Mac 钥匙串
 

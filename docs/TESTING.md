@@ -4,8 +4,9 @@
 
 Run commands from the [build guide](BUILD.md) using synthetic text and isolated profiles.
 
-## Seasons preview
+## Version 1.3.0
 
+- A synthetic round trip between 1.3.0 and 1.2.2 preserved a full-length time letter, a check-in, an unsent letter, a calendar note, a tag, a pin and an archive flag. An older reader can show sealed text after unlock.
 - Run the isolated suite. The layout and seasons checks cover touch, mouse, keys, compact screens, saved options, 24 month and hemisphere combinations, silent launch, custom mixes and motion settings. Appearance checks cover the cat's touch zones and interruption.
 - Mailbox checks cover month ends, leap years, local date changes, failed saves, pending and ready letters, locking, pagination, trash, backups and WebDAV previews. Mood checks include partial periods, archive handling and date navigation.
 - Run the Mac restart and exchange scripts on a clean local copy. The restart test includes a sealed letter, the seasonal selection and desk layout. Use only synthetic test credentials.
