@@ -253,17 +253,29 @@ def summer_fields():
 def midnight_city():
     rng = Random(105)
     skyline = []
+    position = 0
     for layer, step in enumerate([29, 55, 89]):
+        # The windows of one row of buildings never overlap. Animate each phase
+        # together, below the next row, preserving the original one-in-three offset.
+        phases = {'cityPulse': [], 'cityPulse early': []}
         for x in range(-14,720,step):
             y = rng.randint(245,355)+layer*65
             color = ['#494379','#282f61','#171f42'][layer]
             skyline.append(f'<path fill="{color}" d="M{x} {y}h{step-3}V636H{x}Z"/>')
+            position += 1
             for yy in range(y+9,min(607,y+153),16):
                 for xx in range(x+6,x+step-8,13):
                     if rng.random() < .42:
                         lamp = rng.choice(['#ffc18d','#75cce0','#ae98ff','#fe9ca9'])
-                        cls = 'cityPulse' if rng.random()<.1 else ''
-                        skyline.append(f'<rect class="{cls}" x="{xx}" y="{yy}" width="7" height="5" fill="{lamp}" opacity=".72"/>')
+                        position += 1
+                        rect = f'<rect x="{xx}" y="{yy}" width="7" height="5" fill="{lamp}"'
+                        if rng.random()<.1:
+                            phases['cityPulse' if position % 3 else 'cityPulse early'].append(rect+'/>')
+                        else:
+                            skyline.append(rect+' opacity=".72"/>')
+        for cls, windows in phases.items():
+            if windows:
+                skyline.append(f'<g class="{cls}" opacity=".72">' + ''.join(windows) + '</g>')
     return """
 <g class="view viewCity">
 <defs><linearGradient id="midnightSky" x2="0" y2="1"><stop stop-color="#101632"/><stop offset=".56" stop-color="#443c81"/><stop offset="1" stop-color="#e17a9b"/></linearGradient></defs>

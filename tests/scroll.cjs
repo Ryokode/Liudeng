@@ -1,6 +1,7 @@
 // Synthetic touch and pointer input in the isolated browser, no external navigation.
 const run=require('./browser.cjs'),assert=require('node:assert/strict');
-run(async({ev,call,load,resize,wait,fit})=>{
+run(async({ev,call,load,resize,wait,waitFor,fit})=>{
+ const moving='scene.getAnimations({subtree:true}).filter(a=>a.playState==="running").length';
  const tap=q=>ev('document.querySelector('+JSON.stringify(q)+').click()');
  const scroll=position=>ev('home.scrollTop='+position);
  const coarse=enabled=>call('Emulation.setTouchEmulationEnabled',{enabled});
@@ -11,12 +12,20 @@ run(async({ev,call,load,resize,wait,fit})=>{
  await wait(300);
  assert.equal(await ev('home.clientWidth'),390);
  assert.ok(await ev('home.scrollHeight<=home.clientHeight+1'));
+ // Simulate a long home page and check actual clipping, not just display:none in Settings.
+ await ev('document.querySelector(".paper").style.minHeight="150vh"');
+ await scroll(1e5);await waitFor('scene.hasAttribute("data-away")');
+ assert.equal(await ev(moving),0);
+ await scroll(0);await waitFor('!scene.hasAttribute("data-away")&&'+moving+'>0');
+ await ev('document.querySelector(".paper").style.removeProperty("min-height")');
  await tap('#settings');await wait(320);await fit();
  assert.equal(await style('pointerEvents'),'none');
  await scroll(220);await wait(100);
  assert.equal(await style('opacity'),'0.5');
  assert.ok(await ev('scrollHint.getBoundingClientRect().top>9'));
  await scroll(1e5);await wait(120);
+ await waitFor('scene.hasAttribute("data-away")');
+ assert.equal(await ev(moving),0);
  assert.ok(await ev('scrollHint.getBoundingClientRect().bottom<document.querySelector("header").getBoundingClientRect().top'));
  await idle();
  await tap('#contrastSwitch');assert.equal(await style('display'),'none');
@@ -40,5 +49,13 @@ run(async({ev,call,load,resize,wait,fit})=>{
  assert.ok(await ev(panel+'.scrollTop>100'),'desktop thumb should remain draggable');
  await tap('[data-page=now]');await wait(300);
  assert.equal(await ev(panel+'.scrollTop'),0);
+ await tap('#focus');await tap('#changeView');
+ await wait(3200);
+ assert.ok(await ev('modal.open&&!document.body.classList.contains("quietIdle")'));
+ await tap('#x');await tap('#cover');await wait(200);
+ assert.equal(await ev(moving),0);
+ await tap('#returnRoom');await waitFor('document.body.classList.contains("quietIdle")');
+ assert.ok(await ev(moving+'>0'));
+ await tap('#focus');
  console.log('OK touch overlay, idle fade, dock clearance, contrast, theme and desktop scrollbar drag');
 }).catch(e=>{console.error(e.stack.slice(0,600));process.exitCode=1});

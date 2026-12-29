@@ -67,7 +67,7 @@ const cats=['耳朵动了一下，又睡着了。','尾巴往爪子底下收了�
 const yawn=catYawn($('scene'));
 function canMoveCat(){
  const flags=document.body.classList;
- return !document.hidden&&!veil.open&&!flags.contains('reduced')&&!flags.contains('sleeping');
+ return !roomOutOfView&&!document.hidden&&!veil.open&&!flags.contains('reduced')&&!flags.contains('sleeping');
 }
 click('cat',()=>{
  const phrase=next(cats);
@@ -89,8 +89,16 @@ $('scene').addEventListener('animationend',event=>{
 for(const [id,cls] of [['light','lampOff'],['rain','dry']]){
  click(id,()=>{setAppearance(cls,isOn($(id)));if(current==='preferences')syncRoomSwitches()});
 }
+// Host pause and WebView visibility may arrive in either order.
+let hostAsleep=false;
+function roomSleep(paused){
+ hostAsleep=paused;
+ document.body.classList.toggle('sleeping',hostAsleep||document.hidden);
+ if(paused)releaseScreen();
+ revealControls();refreshClock();
+}
 document.addEventListener('visibilitychange',()=>{
- document.body.classList.toggle('sleeping',document.hidden);
+ document.body.classList.toggle('sleeping',hostAsleep||document.hidden);
  if(document.hidden){pauseCloud();flushDraft();mute();if(autoCover)conceal()}
  else resumeAuto(true);
 });
@@ -103,11 +111,13 @@ window.addEventListener('pagehide',()=>{
 let quietTimer,showQuietClock=false,screenLease=null,leaseGeneration=0;
 function revealControls(){
  clearTimeout(quietTimer);document.body.classList.remove('quietIdle');
- if(watching)quietTimer=setTimeout(()=>{
-   if(!$('modal').open&&!veil.open)document.body.classList.add('quietIdle');
-   else revealControls();
- },3000);
+ if(watching&&!document.hidden&&!document.body.classList.contains('sleeping')&&!$('modal').open&&!veil.open)
+   quietTimer=setTimeout(()=>document.body.classList.add('quietIdle'),3000);
 }
+// Restart the idle countdown when a dialog closes, without polling while it is open.
+const quietDialogs=new MutationObserver(revealControls);
+for(const dialog of [veil,$('modal')])quietDialogs.observe(dialog,{attributes:true,attributeFilter:['open']});
+document.addEventListener('visibilitychange',revealControls);
 function releaseScreen(){
  leaseGeneration++;
  if(screenLease)screenLease.release().catch(()=>{});
@@ -152,6 +162,18 @@ veil.addEventListener('focusin',releaseScreen);
 
 // The cat reacts to time, the lamp and touch. Never inspect writing.
 let catTimer,previousPose='';
+let roomOutOfView=false;
+// A phone can scroll the entire room out of sight while the page stays active.
+// Resume on re-entry. CSS animationstart also rejoins any audible mix in progress.
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+ const entry=entries[entries.length-1];
+ const away=!entry.isIntersecting||entry.intersectionRatio===0;
+ if(away===roomOutOfView)return;
+ roomOutOfView=away;
+ const scene=entry.target;
+ scene.toggleAttribute('data-away',away);
+ scheduleCat();
+},{threshold:[0,.001]}).observe($('scene'));
 function scheduleCat(first=!previousPose){
  clearTimeout(catTimer);
  const scene=$('scene');

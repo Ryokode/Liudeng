@@ -44,6 +44,8 @@ On a phone, start writing just below the window or greeting. Tap **Write** above
 
 ## Take a break
 
+When the room scrolls completely out of view, its animations stop. Sounds you chose keep playing. A cover or a backgrounded app mutes them and pauses the room clock until you return. At zero volume the mixer fades out and stops the affected loops. Raising the level starts them again if playback is still on.
+
 Select Scene for the rainy window, morning sea, evening train, snowy cabin, summer fields or midnight city. Tap **Sound** to listen. Tap the sliders beside it or open **Settings → Window & motion → Ambience & sleeping cat** to mix the sounds. The room starts silent. Choose a listening spot and press **Play**.
 
 | Window | Local sounds |

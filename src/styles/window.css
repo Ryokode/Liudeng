@@ -45,6 +45,19 @@ body[data-motion=gentle] #scene .glassDrops{display:none}
 body[data-motion=gentle] #scene .sleepcat{animation-duration:9s;animation-timing-function:steps(18)}
 body.reduced *,body.reduced *:before,body.reduced *:after{animation:none!important;transition:none!important}
 body.sleeping *,body.covered #scene *{animation-play-state:paused!important}
+#scene[data-away] *{animation:none!important;transition:none!important}
+/* Hidden SVG groups can still create running animations for all their children. */
+#scene:not([data-view=night]) .viewNight *,
+#scene:not([data-view=dawn]) .viewDawn *,
+#scene:not([data-view=dusk]) .viewDusk *,
+#scene:not([data-view=summer]) .viewSummer *,
+#scene:not([data-view=city]) .viewCity *,
+#scene:not([data-view=snow]) .viewSnow *,
+#scene:not([data-season=blossom]) .season.blossom *,
+#scene:not([data-season=summer]) .season.summer *,
+#scene:not([data-season=autumn]) .season.autumn *,
+#scene:not([data-season=frost]) .season.frost *,
+#scene.dry .season *{animation:none!important}
 body[data-motion=gentle] #scene.dry .rain{opacity:0}
 .dusk .swatch{background:linear-gradient(#755789,#f6a075 66%,#895777)}
 .dusk .swatch:after{background:#433958;height:21%}
@@ -147,7 +160,7 @@ body[data-motion=full]:not(.reduced) #sunPanes{transition:opacity 1.2s,fill 1.2s
 .julyCloud{animation:clouds 48s ease-in-out infinite alternate}
 .julyBirds{animation:glide 27s linear infinite}
 .cityPulse{animation:litWindow 13s ease-in-out infinite alternate}
-.cityPulse:nth-child(3n){animation-delay:-9s}
+.cityPulse.early{animation-delay:-9s}
 .nightBus{animation:lastBus 24s linear infinite}
 @keyframes lastBus{0%{transform:translate(-115px,21px)}52%,100%{transform:translate(730px,-133px)}}
 @keyframes litWindow{0%,52%{opacity:.14}56%,100%{opacity:.81}}

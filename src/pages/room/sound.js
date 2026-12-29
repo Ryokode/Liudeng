@@ -1,6 +1,7 @@
 function updateVolume(){
  const level=Number($('volume').value)/100;
  $('volume').style.setProperty('--level',$('volume').value+'%');
+ if(volume&&outputEnabled!==(level>0))syncSoundscape();
  if(!volume||!audio)return;
  const now=audio.currentTime,gain=volume.gain,amplitude=.42*level*level;
  gain.cancelScheduledValues(now);
@@ -16,6 +17,7 @@ function updateVolume(){
 }
 // Preferences last for this window. No playback state is restored at launch.
 let audio=null,volume=null,ambientVoice=null,catVoice=null,soundEpoch=0;
+let outputEnabled=false;
 const sessionTracks={};
 const mixIds=Object.keys(soundNames),layers=new Map();
 const presetKey='liudeng.mix.1.'+document.documentElement.dataset.host;
@@ -25,7 +27,7 @@ function blendLabel(){return freeMix?(english?'Custom mix':'自由混音'):sound
 function blendVoices(){
  const total=Object.values(mixLevels).reduce((a,b)=>a+b,0);
  for(const id of mixIds){
-   const gain=(mixLevels[id]||0)/Math.max(total,100);
+   const gain=outputEnabled?(mixLevels[id]||0)/Math.max(total,100):0;
    const voice=layers.get(id);
    if(!gain){if(voice){retire(voice);layers.delete(id)}}
    else if(voice)voice.level.gain.setTargetAtTime(gain,audio.currentTime,.09);
@@ -98,17 +100,21 @@ function syncSoundscape(){
  selectedSound=sessionTracks[view]||soundPairs[view][0];
  if(volume){
    try{
+     // Keep the user's play intent and levels, but retire silent looping sources.
+     outputEnabled=Number($('volume').value)>0;
      if(freeMix){
        retire(ambientVoice);ambientVoice=null;blendVoices();
      }else{
        for(const voice of layers.values())retire(voice);
        layers.clear();
-       if(ambientVoice?.id!==selectedSound){
-       const next=voiceFor(selectedSound,bedLevel/100);
-       retire(ambientVoice);ambientVoice=next;
-     }else ambientVoice.level.gain.setTargetAtTime(bedLevel/100,audio.currentTime,.06);
+       if(!outputEnabled||!bedLevel){
+         retire(ambientVoice);ambientVoice=null;
+       }else if(ambientVoice?.id!==selectedSound){
+         const next=voiceFor(selectedSound,bedLevel/100);
+         retire(ambientVoice);ambientVoice=next;
+       }else ambientVoice.level.gain.setTargetAtTime(bedLevel/100,audio.currentTime,.06);
      }
-     if(purring){
+     if(outputEnabled&&purring&&purrLevel){
        if(!catVoice)catVoice=voiceFor('cat',purrLevel/100);
        else catVoice.level.gain.setTargetAtTime(purrLevel/100,audio.currentTime,.06);
      }else if(catVoice){retire(catVoice);catVoice=null}
@@ -123,7 +129,7 @@ async function toggleSound(){
    const ctx=audio=new (window.AudioContext||window.webkitAudioContext)();
    await ctx.resume();
    if(epoch!==soundEpoch)return;
-   if(document.hidden||veil.open)return mute();
+   if(document.hidden||hostAsleep||veil.open)return mute();
    volume=ctx.createGain();volume.gain.value=0;volume.connect(ctx.destination);
    syncSoundscape();updateVolume();
  }catch{if(epoch===soundEpoch){mute();toast(tr('当前窗口无法播放环境声'))}}

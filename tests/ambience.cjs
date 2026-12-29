@@ -79,10 +79,14 @@ run(async({call,ev,load,waitFor,resize,fit,wait,shot})=>{
  assert.ok(await ev('voices.every(v=>v.src.loop&&Number.isFinite(v.energy)&&v.energy>0)'));
  await ev('mixBed.value="0";mixBed.oninput()');
  assert.deepEqual(await ev('[scene.dataset.sounding,scene.dataset.purring]'),['false','true']);
- await waitFor('voices.filter(v=>!v.ended).length===2');
+ await waitFor('voices.filter(v=>!v.ended).length===1');
  await waitFor('rms()>0.00001');
+ await ev('mixCat.value="0";mixCat.oninput()');
+ await waitFor('voices.every(v=>v.ended)&&rms()<0.000001');
+ await ev('mixCat.value="22";mixCat.oninput()');
+ await waitFor('voices.filter(v=>!v.ended).length===1&&rms()>0.00001');
  await hit('#purr');assert.equal(await ev('scene.dataset.purring'),'false');
- await waitFor('voices.filter(v=>!v.ended).length===1&&rms()<0.000001');
+ await waitFor('voices.every(v=>v.ended)&&rms()<0.000001');
  await ev('mixBed.value="60";mixBed.oninput()');await hit('#x');
  await hit('#changeView');await hit('[data-landscape=night]');
  assert.deepEqual(await state(),['night','eaves']);
@@ -112,16 +116,28 @@ run(async({call,ev,load,waitFor,resize,fit,wait,shot})=>{
  assert.ok(await ev('voices.every(v=>v.energy>0&&Number.isFinite(v.energy))'));
  await hit('#x');await hit('#changeView');await hit('[data-landscape=dawn]');
  assert.equal(await ev('voices.length'),16);
+ await ev('volume.value=0;volume.oninput()');
+ await waitFor('voices.every(v=>v.ended)');
+ await hit('#mix');
+ assert.equal(await ev('sound.ariaPressed'),'true');
+ await ev('mixVolume.value=35;mixVolume.oninput()');
+ await waitFor('voices.filter(v=>!v.ended).length===16&&rms()>0.00001');
+ await hit('#x');
  await hit('#cover');await waitFor('voices.every(v=>v.src.context.state==="closed")');
  await load('out/Windows/Liudeng.html');await hit('#mix');await hit('#freeMix');await hit('#recallMix');
  assert.ok(await ev('Array.from(document.querySelectorAll(".mixCustom input")).every(e=>e.value==="24")&&voices.length===0'));
  require('node:fs').mkdirSync(require('node:path').join(__dirname,'build'),{recursive:true});
  await hit('#x');await resize(900,800);await hit('#focus');
  assert.ok(await ev('Array.from(quietTools.children).every(b=>getComputedStyle(b).position==="static")'));
- for(const [view,cls] of [['summer','Summer'],['city','City']]){
+ for(const [view,cls] of [['night','Night'],['dawn','Dawn'],['dusk','Dusk'],['snow','Snow'],['summer','Summer'],['city','City']]){
    await hit('#changeView');await hit('[data-landscape='+view+']');await wait(250);
    assert.equal(await ev('getComputedStyle(document.querySelector(".view'+cls+'")).display'),'inline');
-   await shot('build/'+view,.6);
+   assert.ok(await ev('Array.from(scene.querySelectorAll(".view,.season")).filter(g=>getComputedStyle(g).display==="none").every(g=>g.getAnimations({subtree:true}).length===0)'));
+   if(view==='city'){
+     assert.ok(await ev('scene.querySelectorAll(".cityPulse rect").length>60'));
+     assert.ok(await ev('scene.querySelectorAll(".cityPulse").length<=7'));
+   }
+   if(view==='summer'||view==='city')await shot('build/'+view,.6);
  }
  await load('out/Windows/Liudeng.html');assert.deepEqual(await state(),['city','traffic']);
  console.log('OK independent 16-channel mixer, saved levels, silent restart');

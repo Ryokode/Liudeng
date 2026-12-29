@@ -4,8 +4,8 @@ if(android){
  window.roomLockChanged=()=>{
    if($('appLock'))$('appLock').textContent=RoomHost.protectedRoom()?tr('关闭应用锁'):tr('开启应用锁 · 指纹或设备锁');
  };
- window.roomPause=()=>{backgroundCloud();flushDraft();mute();if(autoCover)conceal()};
- window.roomResume=foregroundCloud;
+ window.roomPause=()=>{backgroundCloud();flushDraft();mute();roomSleep(true);if(autoCover)conceal()};
+ window.roomResume=()=>{roomSleep(false);foregroundCloud()};
  window.roomBack=()=>{
    if(veil.open)return false;
    if($('modal').open){dismiss();return true}

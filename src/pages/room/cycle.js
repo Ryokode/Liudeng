@@ -55,6 +55,7 @@ click('changeView',()=>{
 let clockTask;
 function refreshClock(){
  clearTimeout(clockTask);
+ if(document.hidden||hostAsleep||veil.open)return;
  const date=new Date(),oldDay=$('roomDate').dateTime;
  time=date.getHours();
  const today=localDay(date),greeting=tr(time<5?'夜深了':time<11?'早上好':time<14?'中午好':time<18?'下午好':'晚上好');
@@ -76,13 +77,13 @@ function refreshClock(){
  }
  $('minuteHand').setAttribute('transform','rotate('+minute*6+')');
  $('hourHand').setAttribute('transform','rotate('+((time%12)*30+minute/2)+')');
- if(document.hidden)return;
  const boundary=new Date(date);
  if(watching)boundary.setMinutes(minute+1,0,20);
  else boundary.setHours(time+1,0,0,20);
  clockTask=setTimeout(refreshClock,Math.max(1000,boundary-date));
 }
-document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(clockTask):refreshClock());
+new MutationObserver(refreshClock).observe(veil,{attributes:true,attributeFilter:['open']});
+document.addEventListener('visibilitychange',refreshClock);
 addEventListener('pageshow',refreshClock);
 addEventListener('pagehide',()=>clearTimeout(clockTask));
 
