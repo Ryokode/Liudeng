@@ -152,21 +152,25 @@ click('noteDraft',async()=>{
    'One manual copy of the input only. Separate from letters and backups. Sending or closing keeps this copy. Clearing it keeps the passphrase, which cannot be recovered.':
    '仅手动暂存输入框中的一份文字，不含对话，与信件草稿和备份分开。提交或退出后副本仍在。清除副本后保留口令，口令无法找回。',
    pass,...(raw?[]:[again]),hint);
- const go=button(raw?tr('解锁'):tr('加密暂存'),async()=>{
-   if(!pass.value.trim()||Array.from(pass.value).length<10||(!raw&&pass.value!==again.value))return hint.textContent=tr('请检查口令长度和两次输入。');
+ const go=button(raw?tr('解锁'):tr('加密暂存'),async(value,cached,ticket)=>{
+   if(!cached&&(!value.trim()||Array.from(value).length<10||(!raw&&value!==again.value)))return hint.textContent=tr('请检查口令长度和两次输入。');
    const writable=snapshot.trim()&&!chatService.containsKey(snapshot);
    if(!raw&&!writable)return hint.textContent=english?'Enter text without a session key first.':'请先填写文字，不要包含会话密钥。';
    go.disabled=true;
    try{
      const salt=crypto.getRandomValues(new Uint8Array(16));
-     const session=raw?await readSealed(raw,pass.value):{key:await backupKey(pass.value,salt),salt,items:[]};
+     const session=raw?await readSealed(raw,value,{cached}):{key:await backupKey(value,salt),salt,items:[]};
      if(!go.isConnected||veil.open)return;
      const [saved]=session.items;
      if(session.items.length>1||(saved&&(saved.kind!=='write'||saved.text.length>msg.maxLength)))throw Error('invalid');
+     pass.value=again.value='';
+     if(raw&&ticket)await rememberPhrase(ticket,session.salt);
+     if(!go.isConnected||veil.open)return;
      const save=async clear=>{
        try{
          const box=await sealWithKey(clear?[]:[{text:snapshot,kind:'write',time:Date.now()}],session.key,session.salt);
          await storeNote(raw,box);
+         if(!raw&&ticket)await rememberPhrase(ticket,session.salt);
          toast(clear?(english?'Copy cleared':'已清除暂存副本'):tr('已加密暂存'));
        }catch{toast(failure)}
      };
@@ -186,6 +190,7 @@ click('noteDraft',async()=>{
    }catch{hint.textContent=failure}
    finally{go.disabled=false}
  },'primary');
+ bindPhrase('write',pass,go,raw?()=>sealedParts(raw).salt:null);
  bottom(button(tr('取消'),dismiss),go);
  pass.focus();
 });

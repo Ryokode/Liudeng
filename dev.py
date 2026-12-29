@@ -66,7 +66,7 @@ if args.test:
     run(sys.executable, '-B', 'build.py', '--host', 'android')
     run(sys.executable, '-B', 'build.py', '--host', 'mac')
     for suite in ['smoke', 'features', 'home', 'options', 'language', 'appearance', 'scroll',
-                  'interaction', 'practice', 'mood', 'backup', 'storage', 'cloud', 'autosync', 'windows', 'ambience', 'rest']:
+                  'interaction', 'practice', 'mood', 'backup', 'storage', 'cloud', 'autosync', 'keychain', 'windows', 'ambience', 'rest']:
         run('node', 'tests/'+suite+'.cjs')
     run('node', 'tests/long.cjs', '--check')
 print('Client resources built. See docs/BUILD.md to package Windows, Android or Mac.')

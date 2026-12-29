@@ -136,6 +136,10 @@ function renderSettings(){
    lock.id='appLock';privacy.append(lock);
  }
  const archive=button(english?'Saved items & encrypted backups':'管理收藏与加密备份',()=>page('keeps'),'secondary');
+ if(phraseHost){
+   const keys=button(english?'Manage Keychain passphrases':'管理钥匙串口令',managePhrases,'secondary');
+   keys.id='manageKeychain';keys.prepend(glyph('lock'));privacy.append(keys);
+ }
  privacy.append(archive,el('p','preferenceHint',english?'Saved items and moods lock when idle unless editing. They share one passphrase. Drafts are separate. Back up before moving or uninstalling.':'心情与收藏共用口令，闲置后锁定，编辑中暂缓。草稿单独加密。迁移或卸载前请先备份。'));
  const model=button(onlineChat?tr('联网模型 · 更换或断开'):tr('配置联网聊天模型'),configureChat,'secondary');
  model.id='modelSetup';

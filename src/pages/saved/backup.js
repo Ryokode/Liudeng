@@ -117,10 +117,10 @@ function backupDialog(mode){
  const checkLabel=english?'Verify backup':'验证备份';
  if(verify)modal(checkLabel,english?'Check a file on this device without importing it. You will see the entry count and date range, never the text.':'在本机检查文件能否读取。只显示数量、日期范围等概要，不显示正文，也不导入。',file,password,hint);
  else if(reading)modal(tr('导入留灯备份'),tr('选择由留灯导出的文件。解密后先显示数量，经你确认才合并。'),file,password,hint);
- else modal(tr('加密备份收藏'),tr('导出全部收藏，包含心情记录，不含回收站、草稿和未收藏的对话。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。'),password,again,hint);
- const go=button(verify?checkLabel:reading?tr('读取备份'):tr('导出加密文件'),async()=>{
-   if(!password.value||(!reading&&(!password.value.trim()||Array.from(password.value).length<10)))return hint.textContent=tr('请输入完整的备份口令。');
-   if(!reading&&password.value!==again.value)return hint.textContent=tr('两次输入的口令不同。');
+ else modal(tr('加密备份收藏'),phraseHost?phraseText('导出收藏和心情，不含回收站、草稿和未收藏的对话。请单独保管备份口令，留灯无法找回。','Exports Saved and moods. Trash, drafts and unsaved chats stay out. Keep your backup passphrase separately. Liudeng cannot recover it.'):tr('导出全部收藏，包含心情记录，不含回收站、草稿和未收藏的对话。请选择独立的长口令。留灯不保存口令，忘记后无法代为恢复。'),password,again,hint);
+ const go=button(verify?checkLabel:reading?tr('读取备份'):tr('导出加密文件'),async(value,cached,ticket)=>{
+   if(!cached&&(!value||(!reading&&(!value.trim()||Array.from(value).length<10))))return hint.textContent=tr('请输入完整的备份口令。');
+   if(!reading&&value!==again.value)return hint.textContent=tr('两次输入的口令不同。');
    if(reading&&(!file.files[0]||file.files[0].size>2700000))return hint.textContent=tr('请选择有效的留灯备份。');
    go.disabled=file.disabled=password.disabled=again.disabled=true;
    hint.textContent=reading?tr('正在本机解密…'):tr('正在本机加密…');
@@ -129,15 +129,17 @@ function backupDialog(mode){
      if(reading){
        const contents=await file.files[0].text();
        if(!active())return;
-       const records=await unseal(contents,password.value);
+       const {items:records,salt}=await readSealed(contents,value,{cached});
+       if(ticket&&active())await rememberPhrase(ticket,salt);
        if(!active())return;
        password.value='';
        if(verify)showBackupCheck(records);
        else reviewImport(records);
      } else {
-       const data=await seal(collection.read().filter(r=>!r.expires),password.value);
+       const data=await seal(collection.read().filter(r=>!r.expires),value);
        if(active()){
          const status=await downloadBackup(data);
+         if(ticket&&status==='saved'&&active())await rememberPhrase(ticket,sealedParts(data).salt);
          if(status==='saved'||status==='pending'){
            lastRequested=Date.now();
            if(status==='saved'&&!ios)lastSaved=lastRequested;
@@ -154,6 +156,11 @@ function backupDialog(mode){
        :reading?tr('未导入。请检查口令、文件和本机容量。'):tr('导出失败。请检查浏览器是否允许本地存储和下载。');
    }finally{go.disabled=file.disabled=password.disabled=again.disabled=false}
  },'primary');
+ bindPhrase('backup',password,go,reading?async()=>{
+   const f=file.files[0];
+   if(!f||f.size>2700000)return null;
+   try{return sealedParts(await f.text()).salt}catch{return null}
+ }:null,!verify);
  for(const input of [password,again])input.onkeydown=event=>{
    if(event.key!=='Enter'||event.isComposing||event.repeat)return;
    event.preventDefault();

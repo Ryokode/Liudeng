@@ -18,9 +18,15 @@ async function importSyncKey(bytes){
 }
 // Derive the same cloud key as a manual sync. Keep only the non-extractable
 // live key and a sealed copy, never the sync passphrase or raw bytes.
-async function prepareAuto(localKey,config,password,salt){
- const seed=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
- const bytes=new Uint8Array(await crypto.subtle.deriveBits(backupParams(salt),seed,256));
+async function prepareAuto(localKey,config,password,salt,cached=null){
+ let bytes;
+ if(cached){
+   if(to64(cached.salt)!==to64(salt)||cached.bytes?.length!==32)throw Error('keyChanged');
+   bytes=cached.bytes.slice();
+ }else{
+   const seed=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
+   bytes=new Uint8Array(await crypto.subtle.deriveBits(backupParams(salt),seed,256));
+ }
  try{
    const iv=crypto.getRandomValues(new Uint8Array(12));
    const sealed=await crypto.subtle.encrypt(autoCipher(iv,'key'),localKey,bytes);

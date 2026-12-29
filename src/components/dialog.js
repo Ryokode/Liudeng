@@ -13,11 +13,13 @@ function toast(msg){
 }
 let onDismiss=null;
 function dismiss(){
+ cancelPhrase();
  const cleanup=onDismiss;onDismiss=null;cleanup?.();
  for(const field of all('#content input[type=password]'))field.value='';
  $('modal').close();$('content').replaceChildren();$('modalActions').replaceChildren();
 }
 function modal(title,...items){
+ cancelPhrase();
  $('dialogTitle').textContent=title;
  $('content').replaceChildren(...items.map(x=>typeof x==='string'?el('p','',x):x));
  $('modalActions').replaceChildren();

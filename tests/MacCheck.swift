@@ -112,7 +112,7 @@ extension RoomController {
                 check(ldWindow.quitState()==='empty','clean quit state');
                 check(performance.getEntriesByType('resource').length===0,'not standalone');
                 const phrase='自测用字句 · 雨停了🌙';
-                const password=crypto.randomUUID();
+                const password='虚构口令-'+crypto.randomUUID();
                 type('#message',phrase);
                 check(ldWindow.quitState()==='draft','unsent draft');
                 tap('#say');check($('#entries').textContent.includes(phrase),'input');
@@ -123,6 +123,8 @@ extension RoomController {
                 tap('.entry.user button');
                 await until(()=>document.querySelectorAll('#content input[type=password]').length===2,'create');
                 const enter=p=>document.querySelectorAll('#content input[type=password]').forEach(el=>el.value=p);
+                check(!$('#rememberKeychain').checked&&!$('#useKeychain'),'opt-in before saving');
+                tap('#rememberKeychain');
                 enter(password);ok();
                 await until(()=>$('#dialogTitle').textContent==='加入加密收藏？','account');
                 ok();await until(()=>$('.entry.user button').disabled,'save');
@@ -134,7 +136,7 @@ extension RoomController {
                 enter(password+'x');ok();
                 await until(()=>$('#content [role=alert]')?.textContent.includes('不匹配'),'bad password rejected');
                 check(!$('.kept'),'plaintext must stay hidden');
-                enter(password);ok();await until(()=>$('.kept .body')?.textContent===phrase,'after unlock');
+                tap('#useKeychain');await until(()=>$('.kept .body')?.textContent===phrase,'native PBKDF2 to browser unlock');
                 tap('#backup');enter(password);ok();
                 await until(()=>!$('#modal').open&&$('#toast').textContent.includes('备份已保存'),'encrypted export');
                 const encrypted=await webkit.messageHandlers.ldShelf.postMessage({action:'read',box:''});
@@ -167,7 +169,7 @@ extension RoomController {
                 type('#davURL','https://dav.example.invalid/room/');type('#davAccount','fixture');
                 type('#davPassword','app-password-only');tap('#davRemember');ok();
                 await until(()=>$('#davAgain'),'new WebDAV file');
-                enter('cloud-phrase-fixture');ok();
+                tap('#rememberKeychain');enter('cloud-phrase-fixture');ok();
                 await until(()=>$('#syncConfirm'),'cloud preview');
                 check($('#syncSend')?.checked&&!$('#syncReceive'),'only send additions');
                 ok();await until(()=>$('.syncOutcome'),'upload');
@@ -177,7 +179,8 @@ extension RoomController {
                 ok();tap('#autoSync');
                 check($('#autoConsent')?.textContent.includes('加密保存')&&!$('#autoSync').checked,'missing local storage notice');
                 ok();await until(()=>$('#davKey'),'auto sync key');
-                enter('cloud-phrase-fixture');ok();
+                check(!$('#davKey').value,'no silent Keychain fill');
+                tap('#useKeychain');
                 await until(()=>$('#syncConfirm'),'enable without changes');
                 ok();await until(()=>$('.syncOutcome'),'enable sync');ok();
                 check($('#autoSync').checked,'automatic sync not enabled');
@@ -193,6 +196,12 @@ extension RoomController {
                 tap('#cloudForget');await until(()=>!$('#autoSync').checked,'auto disconnect');
                 check((await webkit.messageHandlers.ldShelf.postMessage({action:'autoRead',box:''}))==='','profile still on disk');
                 check(!$('#cloudForget')&&localStorage.length===0,'browser store must be unused');
+                tap('#manageKeychain');tap('[data-phrase=saved]');ok();await until(()=>!$('#modal').open,'forget saved passphrase');
+                tap('[data-page=keeps]');tap('#lockShelf');tap('#list .primary');
+                await until(()=>$('#useKeychain'),'keychain after removal');tap('#useKeychain');
+                await until(()=>$('#phraseStatus').textContent.includes('没有匹配'),'keychain entry removed');
+                check(!$('.kept')&&!$('#content input[type=password]').value,'removal must leave Saved locked');
+                enter(password);ok();await until(()=>!!$('.kept'),'manual fallback after removal');
                 tap('[data-page=now]');tap('#end');ok();
                 check(ldWindow.quitState()==='empty','cleared state');
                 tap('#noWords');tap('#content button:nth-child(3)');tap('.quickGrid button');
@@ -210,7 +219,13 @@ extension RoomController {
                     try{await webkit.messageHandlers.ldShelf.postMessage(o)}catch{blocked++}
                 }
                 check(blocked===7,'bridge accepted invalid input');
-                return 'OK file load, Unicode, local snippets, drafts, curtain, lock, wrong password, unlock, export, import, consent, practice, weather, bridge, offline WebDAV round trip, encrypted auto-sync and disconnect';
+                let invalidPhrases=0;
+                const invalid={action:'unlock',slot:'saved',id:crypto.randomUUID(),salt:btoa('1234567890123456'),value:''};
+                for(const input of [{slot:'api'},{service:'other'},{value:'injected'},{salt:'invalid'},{id:'bad'},{action:'list'}]){
+                   try{await webkit.messageHandlers.ldPassphrase.postMessage({...invalid,...input})}catch{invalidPhrases++}
+                }
+                check(invalidPhrases===6,'unexpected passphrase scope or operation');
+                return 'OK file load, Unicode, local snippets, drafts, curtain, lock, wrong password, unlock, export, import, consent, practice, weather, bridge, offline WebDAV round trip, encrypted auto-sync, mock Keychain, native key derivation, disconnect';
                 """#,arguments:["otherArchive":input],in:nil,contentWorld:.page)
                 let live=try Data(contentsOf:shelf.file)
                 let backup=try Data(contentsOf:ephemeral.appendingPathComponent("backup.liudeng"))

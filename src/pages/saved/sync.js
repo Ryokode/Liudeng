@@ -9,6 +9,7 @@ function forgetCloud(){
  if(activeCloud)dismiss();
 }
 function pauseCloud(){
+ cancelPhrase();
  autoSession?.queue.pause();
  if(activeCloud?.connected)dismiss();
  else if($('davPassword'))$('davPassword').value='';
@@ -67,12 +68,15 @@ function openCloud(setup=false){
  autoSession?.queue.pause();
  const owner=shelf,task=new AbortController(),{signal}=task;
  const run=activeCloud={connected:false};
- let config,client,prepared,keep=false;
+ let config,client,prepared,phraseTicket=null,keep=false;
  const live=()=>activeCloud===run&&!signal.aborted&&shelf===owner&&$('modal').open&&!veil.open;
  const guard=()=>{
    if(!live()||shelfBusy||Date.now()>=idleDeadline)throw Error('relocked');
  };
- onDismiss=()=>{activeCloud=null;task.abort()};
+ onDismiss=()=>{
+   if(phraseTicket)phraseTicket.value='';
+   phraseTicket=null;activeCloud=null;task.abort();
+ };
  const cancel=()=>button(tr('取消'),dismiss);
  function outcome(title,message){
    if(!live())return;
@@ -164,10 +168,9 @@ function openCloud(setup=false){
    if(create)pane.append(again);
    pane.append(syncHint('同步口令不发给网盘，忘记后无法找回。请与应用密码、本机收藏口令分开设置。',
      'The sync passphrase stays on your device and cannot be recovered. Use one distinct from both your app password and local passphrase.'),hint);
-   const go=button(syncLabel('预览同步','Preview sync'),async()=>{
+   const go=button(syncLabel('预览同步','Preview sync'),async(value,cached,ticket)=>{
      if(!live()||go.disabled)return;
-     const value=password.value;
-     if(!value.trim()||Array.from(value).length<10)return hint.textContent=syncLabel('同步口令至少需要 10 个字符。','Use at least 10 characters.');
+     if(!cached&&(!value.trim()||Array.from(value).length<10))return hint.textContent=syncLabel('同步口令至少需要 10 个字符。','Use at least 10 characters.');
      if(create&&value!==again.value)return hint.textContent=tr('两次口令不一致。');
      if(new TextDecoder().decode(from64(config.auth)).split(':').slice(1).join(':')===value)
        return hint.textContent=syncLabel('同步口令需与应用密码不同。','Use a different passphrase from the app password.');
@@ -177,12 +180,17 @@ function openCloud(setup=false){
        let opened;
        if(setup){
          const salt=create?crypto.getRandomValues(new Uint8Array(16)):sealedParts(snapshot.box,true).salt;
-         prepared=await prepareAuto(owner.key,config,value,salt);
+         prepared=await prepareAuto(owner.key,config,value,salt,cached);
          opened=create?{items:[],...prepared.keys}:await readSealed(snapshot.box,null,{strict:true,cached:prepared.keys});
        }else if(create){
          const salt=crypto.getRandomValues(new Uint8Array(16));
          opened={items:[],salt,key:await backupKey(value,salt)};
-       }else opened=await readSealed(snapshot.box,value,{strict:true});
+       }else opened=await readSealed(snapshot.box,value,{strict:true,cached});
+       guard();
+       if(ticket){
+         if(create)phraseTicket=ticket;
+         else await rememberPhrase(ticket,opened.salt);
+       }
        guard();review(snapshot,opened);
      }catch(error){
        if(!live())return;
@@ -195,6 +203,7 @@ function openCloud(setup=false){
      if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();if(create&&f===password)again.focus();else go.click()}
    };
    modal(create?syncLabel('设置同步口令','Create sync passphrase'):syncLabel('打开云端文件','Unlock cloud file'),pane);
+   bindPhrase('sync',password,go,create?null:()=>sealedParts(snapshot.box,true).salt);
    bottom(cancel(),go);password.focus();
  }
  function review(snapshot,{items,key,salt}){
@@ -235,6 +244,10 @@ function openCloud(setup=false){
        if(receive)await collection.save(result.local,()=>{if(!live())throw Error('relocked')});
        if(!live())return;
        applied=true;
+       if(phraseTicket){
+         await rememberPhrase(phraseTicket,salt);phraseTicket=null;
+         if(!live())return;
+       }
        if(automatic){
          if(!verified.tag)throw Error('autoReadonly');
          const link=prepared||autoSession.link,seen=syncBaseline(result.local,result.remote);

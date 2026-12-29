@@ -17,12 +17,12 @@ FILES = {
     "android": "AndroidManifest.xml RoomActivity.java WebDAV.java build.py",
     "android/res/drawable": "lamp.xml",
     "android/res/values": "themes.xml",
-    "mac": "Icon.swift Info.plist Privacy.entitlements ShelfFile.swift WebDAV.swift Window.swift build.zsh dmg.zsh main.swift",
+    "mac": "Icon.swift Info.plist Privacy.entitlements ShelfFile.swift WebDAV.swift Passphrases.swift Window.swift build.zsh dmg.zsh main.swift",
     "win": "README.txt build.py",
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
     "tests": ("FileCheck.swift MacCheck.swift CloudCheck.swift ios.cjs ambience.cjs android.cjs architecture.cjs appearance.cjs scroll.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
               "features.cjs gallery.cjs home.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
-              "options.cjs smoke.cjs storage.cjs sync.cjs cloud.cjs davfixture.cjs autosync.cjs WebDAVCheck.java windows.cjs"),
+              "options.cjs smoke.cjs storage.cjs sync.cjs cloud.cjs davfixture.cjs autosync.cjs keychain.cjs WebDAVCheck.java windows.cjs"),
 }
 for module in json.loads((ROOT/'src/modules.json').read_text(encoding='utf8')):
     if not re.fullmatch(r'[a-z_/]+[.]js',module):

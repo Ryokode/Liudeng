@@ -30,13 +30,13 @@ async function unlockShelf(then){
  again.placeholder=tr('再次输入口令');
  password.setAttribute('aria-label',password.placeholder);again.setAttribute('aria-label',again.placeholder);
  const status=el('p','muted');status.setAttribute('role','alert');
- if(create)modal(tr('启用本机加密收藏'),english?'Only saved items and mood entries go into this collection. Use a separate long passphrase. It cannot be recovered.':'收藏和心情共用本机加密库。请设置独立的长口令。留灯不会保存口令，忘记后无法找回。',password,again,status);
+ if(create)modal(tr('启用本机加密收藏'),english?'Only saved items and mood entries go into this collection. Use a separate long passphrase. It cannot be recovered.':'收藏和心情共用本机加密库。请设置独立的长口令并妥善保管，忘记后留灯无法找回。',password,again,status);
  else modal(tr('打开加密收藏'),autoStored
    ?syncLabel('解锁后将恢复自动同步。可在「设置 → 数据与备份」中关闭。','Unlocking resumes auto-sync. Turn it off in Settings → Data & backups.')
    :tr('口令只用于在这台设备上解锁。'),password,status);
- const go=button(create?tr('启用收藏'):tr('解锁'),async()=>{
-   if(!password.value||(create&&(Array.from(password.value).length<10||!password.value.trim())))return status.textContent=tr('请填写完整的口令。');
-   if(create&&password.value!==again.value)return status.textContent=tr('两次口令不一致。');
+ const go=button(create?tr('启用收藏'):tr('解锁'),async(value,cached,ticket)=>{
+   if(!cached&&(!value||(create&&(Array.from(value).length<10||!value.trim()))))return status.textContent=tr('请填写完整的口令。');
+   if(create&&value!==again.value)return status.textContent=tr('两次口令不一致。');
    const valid=()=>go.isConnected&&$('modal').open&&!veil.open;
    if(!valid())return;
    go.disabled=true;status.textContent=tr('正在本机处理…');
@@ -44,12 +44,13 @@ async function unlockShelf(then){
      let fresh;
      if(create){
        const salt=crypto.getRandomValues(new Uint8Array(16));
-       const key=await backupKey(password.value,salt);
+       const key=await backupKey(value,salt);
        fresh={key,salt,items:[]};
        const data=await sealWithKey([],key,salt);
        if(!valid())return;
        if(await nativeRequest('commit',data)!=='saved')throw Error('create failed');
-     }else fresh=await readSealed(envelope,password.value);
+     }else fresh=await readSealed(envelope,value,{cached});
+     if(valid()&&ticket)await rememberPhrase(ticket,fresh.salt);
      if(!valid())return;
      shelf=fresh;resetIdleLock();
      const live=fresh.items.filter(r=>!r.expires||r.expires>Date.now());
@@ -67,6 +68,7 @@ async function unlockShelf(then){
      if(valid())password.focus();
    }finally{go.disabled=false}
  },'primary');
+ bindPhrase('saved',password,go,create?null:()=>sealedParts(envelope).salt);
  bottom(button(tr('取消'),dismiss),go);
  password.focus();
 }

@@ -12,6 +12,7 @@
   "services/autoprofile.js",
   "services/autoqueue.js",
   "platform/webdav.js",
+  "platform/passphrases.js",
   "platform/browser.js",
   "platform/storage.js",
   "repositories/collection.js",

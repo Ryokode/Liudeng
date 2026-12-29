@@ -18,7 +18,7 @@ function queueDraft(){
 function flushDraft(){
  if(draftTimer!==null)writeDraft(false);
 }
-async function writeDraft(clear){
+async function writeDraft(clear,ticket=null){
  const session=draftSession;
  if(!session||session.clearing)return;
  clearTimeout(draftTimer);draftTimer=null;
@@ -39,6 +39,7 @@ async function writeDraft(clear){
      if(macHost){
        if(await nativeRequest('draftWrite',box)!=='saved')throw Error('write');
        session.raw=box;
+       if(ticket&&session===draftSession){await rememberPhrase(ticket,session.salt);ticket=null}
        continue;
      }
      const commit=()=>{
@@ -71,19 +72,22 @@ click('draft',async()=>{
  catch{return toast(tr('无法读取草稿，未覆盖原内容'))}
  const pass=field(tr('草稿口令，至少 10 个字符'),'password'),again=field(tr('再次输入口令'),'password'),hint=el('p','muted');
  modal(raw?tr('解锁加密草稿'):tr('开启加密暂存'),tr('清除副本后保留口令。仅暂存这一封信，编辑会覆盖上一版。退出后需重新解锁。独立口令无法找回，草稿不随收藏备份。'),pass,...(raw?[]:[again]),hint);
- const go=button(raw?tr('解锁'):tr('开始暂存'),async()=>{
-   if(pass.value.length<10||(!raw&&pass.value!==again.value))return hint.textContent=tr('请检查口令长度和两次输入。');
+ const go=button(raw?tr('解锁'):tr('开始暂存'),async(value,cached,ticket)=>{
+   if(!cached&&(value.length<10||(!raw&&value!==again.value)))return hint.textContent=tr('请检查口令长度和两次输入。');
    go.disabled=true;
    try{
      const salt=crypto.getRandomValues(new Uint8Array(16));
-     const session=raw?await readSealed(raw,pass.value):{key:await backupKey(pass.value,salt),salt,items:[]};
-     if(!go.isConnected)return;
+     const session=raw?await readSealed(raw,value,{cached}):{key:await backupKey(value,salt),salt,items:[]};
+     if(!go.isConnected||veil.open)return;
      const [body,name]=session.items;
      if(body&&(!['self','them','reach'].includes(body.kind)||!body.text.startsWith('>')||!name?.text.startsWith('>')||body.text.length>9001||name.text.length>65))throw Error();
+     pass.value=again.value='';
+     if(raw&&ticket)await rememberPhrase(ticket,session.salt);
+     if(!go.isConnected||veil.open)return;
      const start=restore=>{
        dismiss();
        if(restore)replaceLetter(name.text.slice(1),body.text.slice(1),body.kind);
-       draftSession={key:session.key,salt:session.salt,raw};writeDraft(false);
+       draftSession={key:session.key,salt:session.salt,raw};writeDraft(false,raw?null:ticket);
      };
      if(!body)return start(false);
      modal(tr('恢复这封信？'),el('p','copy',name.text.slice(1)+'\n'+body.text.slice(1)),tr('恢复会替换当前信纸，并继续加密暂存。'));
@@ -93,5 +97,6 @@ click('draft',async()=>{
    }catch{hint.textContent=tr('请检查口令、草稿文件和浏览器加密支持。')}
    finally{go.disabled=false}
  },'primary');
+ bindPhrase('letter',pass,go,raw?()=>sealedParts(raw).salt:null);
  bottom(button(tr('取消'),dismiss),go);
 });

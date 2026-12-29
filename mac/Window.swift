@@ -9,6 +9,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     private var page: URL!
     var shelf: ShelfFile!
     private var cloud: WebDAVTransfer?
+    private let passphrases=PassphraseController()
     private lazy var noteFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("WriteCopy"))
     private lazy var draftFile = ShelfFile(directory:shelf.file.deletingLastPathComponent().appendingPathComponent("Draft"))
     private lazy var autoFile = ShelfFile(directory:shelf.file.deletingLastPathComponent(),autoProfile:true)
@@ -80,6 +81,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
         config.mediaTypesRequiringUserActionForPlayback = .all
         config.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"ldShelf")
         config.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"ldSync")
+        config.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"ldPassphrase")
         let usable=NSScreen.main?.visibleFrame.size ?? NSSize(width:1300,height:920)
         let w=min(1320,max(820,usable.width-90)), h=min(850,max(550,usable.height-85))
         let rect=NSRect(x:0,y:0,width:w,height:h)
@@ -159,6 +161,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     }
     func webViewWebContentProcessDidTerminate(_ webView:WKWebView){
         cloud?.cancel()
+        passphrases.cancel()
         fatalNotice(tr("窗口进程已停止。已收藏的内容仍保存在本机，未收藏的文字可能已丢失。请重新打开留灯。","The window stopped. Saved entries remain on this device. Please reopen Liudeng."))
     }
     func userContentController(_ userContentController:WKUserContentController,
@@ -167,6 +170,10 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
               isOurPage(web.url), isOurPage(message.frameInfo.request.url),
               let obj=message.body as? [String:String] else {
             replyHandler(nil,"source refused");return
+        }
+        if message.name=="ldPassphrase" {
+            passphrases.receive(obj,english:english,reply:replyHandler)
+            return
         }
         if message.name=="ldSync" {
             if obj.count==1,let id=obj["id"] {
@@ -316,6 +323,7 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     func applicationDidResignActive(_ notification:Notification){
         #if !LD_CHECK
         cloud?.cancel()
+        passphrases.cancel()
         if ready && !isSheet {web.evaluateJavaScript("window.ldWindow?.blur();void 0")}
         #endif
     }
@@ -324,12 +332,13 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     }
     func windowWillMiniaturize(_ notification:Notification){
         cloud?.cancel()
+        passphrases.cancel()
         if ready {web.evaluateJavaScript("window.ldWindow?.blur();void 0")}
     }
     func windowDidDeminiaturize(_ notification:Notification){
         if ready {web.evaluateJavaScript("window.ldWindow?.wake();void 0")}
     }
-    @objc func shield(){web.evaluateJavaScript("window.ldWindow?.curtain();void 0")}
+    @objc func shield(){passphrases.cancel();web.evaluateJavaScript("window.ldWindow?.curtain();void 0")}
     func windowShouldClose(_ sender:NSWindow)->Bool {
         if permitQuit{return true}
         NSApp.terminate(nil);return false

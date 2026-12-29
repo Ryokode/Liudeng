@@ -25,6 +25,15 @@
 #autoConsent .ico{width:27px;height:27px;padding:5px;border-radius:9px}
 #autoConsent p{font-size:14px;line-height:1.65}
 #autoConsent small{border-top:1px solid var(--line);padding-top:10px}
+.phraseOptions,.phraseList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.phraseOptions{border-top:1px solid var(--line);padding-top:12px}
+.phraseOptions small,.phraseList p,.phraseNotice{font-size:13px;line-height:1.65;margin:0}
+#phraseStatus:empty{display:none}
+#content .phraseOptions .switchRow{font-size:14px;min-height:36px;flex-wrap:nowrap;cursor:pointer}
+#content .phraseOptions .switchRow input{flex:none;cursor:pointer;width:19px;height:19px;accent-color:var(--blue)}
+#content .phraseOptions .switchRow input:before{display:none}
+.phraseList .between{border-top:1px solid var(--line);padding-top:6px;font-size:14px}
+.phraseList .between button{color:var(--blue2)}
 .syncPane :is(.switchRow,label,summary){cursor:pointer}
 .syncPane .switchRow{justify-content:flex-start;gap:8px}
 .syncPane .segmented{background:var(--tint);width:100%;flex-wrap:wrap}
