@@ -42,7 +42,7 @@ function languageButton(){
    promptMode(mode);chooseLetter(letterType);
    $('length').textContent=Array.from(letter.value).length+tr(' 字');
    draftStatus($('draftState').dataset.state==='saved');
-   draftLabel();
+   draftLabel();refreshMailbox();
    for(const entry of log){
      entry.meta.firstChild.textContent=tr(labelOf(entry.type));
      entry.save.textContent=tr(entry.save.disabled?'已收藏':'收藏');

@@ -76,7 +76,7 @@ function letterChanged(){
  if(!letter.value)addedToLetter=new WeakSet();
  queueDraft();draftStatus();
  $('length').textContent=Array.from(letter.value).length+tr(' 字');
- $('copyLetter').disabled=$('storeLetter').disabled=!letter.value.trim();
+ $('sealLetter').disabled=$('copyLetter').disabled=$('storeLetter').disabled=!letter.value.trim();
  $('shred').disabled=!(letter.value||to.value);
 }
 letter.oninput=to.oninput=letterChanged;letterChanged();

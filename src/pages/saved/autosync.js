@@ -103,8 +103,8 @@ function chooseAuto(on){
      syncLabel('用收藏夹密钥加密保存网盘地址、账号、应用密码和同步密钥。能解锁本机收藏夹的人也能使用此连接。',
        'Your Saved key protects the server address, account, app password and sync key. Anyone who can unlock Saved here can use the connection.')),
    section('cloud',syncLabel('解锁后同步新增记录','Sync new entries after unlock'),
-     syncLabel('首次由你核对。以后在前台自动收发新收藏、心情和日历补记。草稿和回收站不上传，删除和版本差异由你处理。',
-       'Review the first sync. Then new entries, moods and notes sync in the foreground. Drafts and trash stay local. You handle deletions and conflicts.')),
+     syncLabel('首次由你核对。以后在前台自动收发新收藏（含时光信）、心情和日历补记。草稿和回收站不上传，删除和版本差异由你处理。',
+       'Review the first sync. Then new entries, time letters, moods and notes sync in the foreground. Drafts and trash stay local. You handle deletions and conflicts.')),
    syncHint('锁定或离开应用时暂停。关闭开关会清除本机连接，保留两端数据。已发出的请求可能完成。',
      'Locking or leaving pauses sync. Turning off removes the connection and keeps both copies. Requests already sent may finish.'));
  confirmAction(syncLabel('开启自动同步？','Enable auto-sync?'),details,syncLabel('继续设置','Continue setup'),()=>{

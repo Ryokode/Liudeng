@@ -3,6 +3,7 @@ const dateLabel=(day,options)=>noon(day).toLocaleDateString(english?'en-US':'zh-
 const feelingName=index=>feelings[index][english?1:0];
 
 function entryText(record){
+ if(record.kind===timeKind)return envelopeLabel(record);
  const detail=moodDetails(record);
  if(!detail)return record.text;
  return detail.day+' · '+feelingName(detail.index)+(detail.label?' · '+detail.label:'')+(detail.note?'\n'+detail.note:'');

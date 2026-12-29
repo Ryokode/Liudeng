@@ -6,7 +6,7 @@ The app starts in Chinese and offline. Local preferences remember language, pale
 
 - [WebDAV sync](SYNC.md) is off by default. **Connect & read** sends the login and app password to the selected HTTPS service and requests a single file. The service sees the account, IP address, path, transfer sizes and timing. The sync passphrase and local key stay on the device. The provider may retain prior versions and access logs.
 - Manual sync requires confirmation for each transfer. You can keep the WebDAV login and sync key in memory until disconnect, lock or exit.
-- **Auto-sync** requires a separate opt-in on each device. After the first review, new saved entries, imports, moods and calendar notes can upload without another prompt while Saved is unlocked and the app is in front. The app also checks for new cloud entries. Locking, covering the screen and backgrounding pause automatic checks. Requests already sent may complete.
+- **Auto-sync** requires a separate opt-in on each device. After the first review, new saved entries (including time letters), imports, moods and calendar notes can upload without another prompt while Saved is unlocked and the app is in front. The app also checks for new cloud entries. Locking, covering the screen and backgrounding pause automatic checks. Requests already sent may complete.
 - An opted-in device uses the collection key to encrypt a separate local profile containing the server address, account, app password, sealed sync key, salt and up to 4,000 entry creation times. Mac stores it in `auto-sync.ldprofile` next to the collection. Other clients use the collection storage key with `.auto.1` appended. Anyone who unlocks the local collection can use this connection. It is excluded from sync files and backups. Turn off auto-sync or disconnect to remove this profile, even while locked. To revoke a credential, use the provider's account settings. Local removal leaves server copies intact. Keep a separate backup.
 
 - Online chat sends a submitted message and up to six completed online exchanges. Ask API sends one message after a separate preview. Neither automatically reads saved entries, earlier offline messages or letters. The chosen service receives your IP address, model name and bearer credential. It may bill you and retain requests.
@@ -52,7 +52,7 @@ Android uses system authentication for optional app lock and the system file pic
 
 手动同步每次都要核对确认。可选择在内存中暂留登录凭据和同步密钥，断开、锁定或退出后清除。
 
-「自动同步」需要每台设备单独开启。确认首次同步后，留灯在前台且收藏夹已解锁时会自动接收新增记录，也会上传新增的收藏、导入记录、心情和日历补记，此后不再逐次询问。锁定、遮挡或离开应用会暂停检查。已发出的请求可能完成。
+「自动同步」需要每台设备单独开启。确认首次同步后，留灯在前台且收藏夹已解锁时会自动接收新增记录，也会上传新增的收藏（含时光信）、导入记录、心情和日历补记，此后不再逐次询问。锁定、遮挡或离开应用会暂停检查。已发出的请求可能完成。
 
 开启后，网盘地址、账号、应用密码、封装后的同步密钥、盐值和记录创建时间会用本机收藏密钥单独加密保存。Mac 放在收藏文件旁的 `auto-sync.ldprofile`，其他端的存储键在收藏键后追加 `.auto.1`。能解锁本机收藏夹的人也能使用该连接。配置不随收藏备份或同步。关闭开关或断开连接会清除本机配置，收藏锁定时也可关闭。需要撤销应用密码时请到网盘操作。本机移除不会删除云端副本，请另存备份并检查服务端的保留规则。
 

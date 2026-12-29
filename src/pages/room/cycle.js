@@ -55,6 +55,7 @@ function refreshClock(){
  $('roomDate').textContent=greeting+'  ·  '+dateLabel(today,{weekday:'short',month:'short',day:'numeric'});
  if(oldDay&&oldDay!==today){
    if(selectedDay===oldDay)selectedDay=today;
+   if(shelf)renderKeeps({preserve:true});
    if(current==='calendar')renderCalendar();
  }
  if(!oldDay||$('scene').dataset.view!==activeView().id)landscape(activeView());

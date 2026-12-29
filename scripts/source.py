@@ -21,7 +21,7 @@ FILES = {
     "win": "README.txt build.py",
     "win/launcher": "go.mod main_windows.go path.go path_test.go",
     "tests": ("FileCheck.swift MacCheck.swift CloudCheck.swift ios.cjs ambience.cjs android.cjs architecture.cjs appearance.cjs scroll.cjs seasons.cjs mood.cjs language.cjs backup.cjs browser.cjs exchange.cjs exchange.zsh "
-              "features.cjs gallery.cjs layout.cjs home.cjs interaction.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
+              "features.cjs gallery.cjs layout.cjs home.cjs interaction.cjs mailbox.cjs long.cjs practice.cjs replies.cjs rest.cjs restart.zsh "
               "options.cjs smoke.cjs storage.cjs sync.cjs cloud.cjs davfixture.cjs autosync.cjs keychain.cjs WebDAVCheck.java windows.cjs"),
 }
 for module in json.loads((ROOT/'src/modules.json').read_text(encoding='utf8')):

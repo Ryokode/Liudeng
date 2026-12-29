@@ -114,6 +114,7 @@ function renderKeeps({preserve=false}={}){
  if(list.contains($('import')))$('archiveActions').append($('import'));
  list.replaceChildren();
  const locked=!shelf;
+ refreshMailbox();
  $('organize').replaceChildren();$('organize').hidden=locked;
  if(locked){savedView='all';batchMode=false;savedTag=''}
  $('filters').hidden=$('searchBox').hidden=$('archiveActions').hidden=locked;
@@ -174,7 +175,7 @@ function renderKeeps({preserve=false}={}){
      const mood=moodDetails(record),calendar=mood||dayNoteDetails(record);
      const day=(calendar?noon(calendar.day):new Date(record.time)).toLocaleDateString(english?'en':'zh-CN');
      const info=el('span','tiny',tr(record.kind)+' · '+day);
-     info.prepend(mood?face(mood.index):glyph(record.kind==='未寄信'?'mail':'bookmark'));meta.append(info);
+     info.prepend(mood?face(mood.index):glyph(record.kind==='未寄信'||record.kind===timeKind?'mail':'bookmark'));meta.append(info);
      if(record.tag)meta.append(rowTags(record.tag));
      if(batchMode){
        const check=el('input');check.type='checkbox';check.setAttribute('aria-label',english?'Select '+day:'选择 '+day);
@@ -187,7 +188,9 @@ function renderKeeps({preserve=false}={}){
          button(english?'Delete permanently':'彻底删除',()=>removeSaved([record]),'textBtn deleteNote'));
      }else{
      if(calendar)tools.append(button(english?'Calendar':'看这一天',()=>openDay(calendar.day)));
-     tools.append(button(tr('复制'),()=>copyText(entryText(record))),button(record.tag?tr('改标签'):tr('加标签'),e=>tagKept(record,followSavedEdit(e.currentTarget,'.tagNote')),'textBtn tagNote'));
+     if(record.kind===timeKind)tools.append(readMailButton(record));
+     else tools.append(button(tr('复制'),()=>copyText(entryText(record))));
+     tools.append(button(record.tag?tr('改标签'):tr('加标签'),e=>tagKept(record,followSavedEdit(e.currentTarget,'.tagNote')),'textBtn tagNote'));
      if(record.kind==='未寄信')tools.append(button(tr('继续写'),()=>continueLetter(record),'textBtn resumeLetter'));
      tools.append(button(record.pinned?(english?'Unpin':'取消置顶'):(english?'Pin':'置顶'),e=>changeSaved([record],'pin',followSavedEdit(e.currentTarget,'.pinNote')),'textBtn pinNote'),
        button(record.archived?(english?'Unarchive':'取消归档'):(english?'Archive':'归档'),e=>changeSaved([record],'archive',followSavedEdit(e.currentTarget,'.archiveNote')),'textBtn archiveNote'),

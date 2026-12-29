@@ -46,6 +46,14 @@ On a phone, start writing just below the window or greeting. Tap **Write** above
 - The provider must accept JSON POST requests with an Authorization header and allow CORS for the app origin. Android uses https://appassets.androidplatform.net as its bundled page origin. Replies must use a non-streaming Chat Completions response. Requests time out after 30 seconds with no automatic retries. Avoid disabling browser protection. See [Privacy](docs/PRIVACY.md).
 - **Copy for chat** prepares an editable preview for your clipboard. Nothing is sent by that action.
 
+### Send a letter to your future self
+
+In **Letters**, write a letter, choose **Seal for later** and unlock Saved. Pick tomorrow or a later date and confirm. Month and year shortcuts use the last day if the target month is shorter. After a successful save, the page clears and draft saving pauses. Copies you saved earlier, including private drafts, remain separate.
+
+Open **Time mailbox** and choose **Ready** to read a letter on or after the selected date. Waiting letters show their date and countdown. Nothing is sent to a recipient. Time letters are part of your encrypted collection and its backups. They can sync through WebDAV if you opt in. Manage, delete or restore them in Saved.
+
+The opening date follows the local calendar on each device. Anyone who unlocks the collection can see the text early by changing the clock or using an older app. Use the same version on all your devices if you want to keep the surprise.
+
 ## Take a break
 
 When the room scrolls completely out of view, its animations stop. Sounds you chose keep playing. A cover or a backgrounded app mutes them and pauses the room clock until you return. At zero volume the mixer fades out and stops the affected loops. Raising the level starts them again if playback is still on.

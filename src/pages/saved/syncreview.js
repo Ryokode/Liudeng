@@ -119,7 +119,7 @@ function showSyncReview(plan,target,snapshot,apply,{setup=false,selection=null}=
  if(uploads.length&&writable)pane.append(syncSelection(syncLabel('上传本机新增','Send to cloud'),'syncSend',uploads,send,update));
  if(conflicts.length)pane.append(syncConflicts(conflicts,choices,writable,update));
  if(changed){
-   if(!automatic)pane.append(syncHint('仅同步所选收藏、心情和日历补记，不含草稿和回收站。删除不同步，已彻底删除的记录可能再次出现。','Only selected entries, moods and calendar notes sync. Drafts and trash stay local. Deletions do not sync, so removed entries may return.'));
+   if(!automatic)pane.append(syncHint('仅同步所选收藏（含时光信）、心情和日历补记，不含草稿和回收站。删除不同步，已彻底删除的记录可能再次出现。','Only selected entries, including time letters, moods and calendar notes, sync. Drafts and trash stay local. Deletions do not sync, so removed entries may return.'));
    pane.append(status);
    update();
  }else{

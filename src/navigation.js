@@ -1,6 +1,6 @@
 const routes=new Map([
  ['now',bottomOfLog],
- ['write',()=>{}],
+ ['write',refreshMailbox],
  ['calendar',renderCalendar],
  ['keeps',renderKeeps],
  ['preferences',renderSettings]

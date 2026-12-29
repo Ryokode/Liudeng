@@ -29,6 +29,10 @@ extension RoomController {
                       tap('.entry.user button');await wait(()=>document.querySelectorAll('[type=password]').length===2);
                       enter();ok();await wait(()=>$('#dialogTitle').textContent.includes('加入加密收藏'));ok();
                       await wait(()=>$('.entry.user button').disabled);
+                      tap('[data-page=write]');
+                      $('#letter').value='FutureLetterFixture';$('#letter').oninput();
+                      tap('#sealLetter');tap('.sealPresets button:last-child');tap('#confirmSeal');
+                      await wait(()=>!$('#modal').open&&!$('#letter').value);
                       $('#letter').value='临时草稿不随收藏恢复';$('#letter').oninput();
                       tap('[data-page=write]');tap('#draft');await wait(()=>!!$('[type=password]'));
                       enter();ok();await wait(()=>$('#draft').textContent==='已加密暂存');
@@ -71,8 +75,11 @@ extension RoomController {
                     if($('.kept')||document.body.textContent.includes(phrase))throw Error('Not locked');
                     tap('#list .primary');await wait(()=>!!document.querySelector('[type=password]'));
                     if(document.querySelectorAll('[type=password]').length!==1)throw Error('No prior collection');
-                    enter();ok();await wait(()=>$('.kept .body')?.textContent===phrase);
-                    if(document.querySelectorAll('.kept').length!==1)throw Error('More than authorised');
+                    enter();ok();await wait(()=>Array.from(document.querySelectorAll('.kept .body')).some(b=>b.textContent===phrase));
+                    if(document.querySelectorAll('.kept').length!==2)throw Error('Unexpected collection size');
+                    tap('[data-page=write]');tap('#timeMailbox');
+                    if(!$('.mailRow .readTime')?.disabled||document.body.textContent.includes('FutureLetterFixture'))throw Error('Lost or exposed a time letter');
+                    tap('#x');
                     tap('#settings');ldWindow.wake();
                     await wait(()=>$('#autoStatus').textContent.includes('上次检查'));
                     tap('[data-page=write]');tap('#draft');await wait(()=>!!$('[type=password]'));

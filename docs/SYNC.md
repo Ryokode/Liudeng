@@ -29,7 +29,7 @@ On Mac, **Save this passphrase to Keychain** remembers one sync passphrase for a
 
 ## How changes are handled
 
-- Saved writing, saved letters, mood entries and calendar notes include their tags, pin and archive flags. Current drafts, unsaved chat, trash, model credentials, settings and backup reminders stay out of the file.
+- Saved writing, saved letters (including time letters), mood entries and calendar notes include their tags, pin and archive flags. Current drafts, unsaved chat, trash, model credentials, settings and backup reminders stay out of the file.
 - Shared entries are matched before possible edits. Differences in tags, pins or archive state and possible edits to a mood or day note start on **Skip for now**. You may select one version for both devices. Distinct texts can also be kept as two entries. Both mood entries then count toward the calendar.
 - Deletions stay local. A matching entry still in local Trash is skipped. After permanent removal or expiry, deselect an unwanted cloud entry during review to keep it from returning. To retire a cloud copy, disconnect devices and manage the file and any retained versions with the provider.
 - Each side must fit 2,000 items and 1,800,000 serialized UTF-8 bytes. Select fewer entries if either limit would be exceeded. A sync file is a current snapshot. Keep dated backups separately. You can open a downloaded sync file with **Verify backup** using its sync passphrase.
@@ -80,7 +80,7 @@ Mac 可勾选「将输入的口令存入本机钥匙串」。验证或创建成�
 
 ### 核对记录
 
-- 同步收藏、已收藏的信、心情和日历补记，包括标签、置顶和归档。未收藏的对话、两类草稿、回收站、模型密钥、偏好与备份提醒都留在本机。
+- 同步收藏、已收藏的信（含时光信）、心情和日历补记，包括标签、置顶和归档。未收藏的对话、两类草稿、回收站、模型密钥、偏好与备份提醒都留在本机。
 - 相同记录先去重。标签、置顶或归档不同，以及可能是同一次心情或补记的不同版本，默认「先跳过」。可以明确选择用一边替换另一边。正文不同还可以两边都保留两份，心情统计会分别计数。
 - 删除只在本机生效。本机回收站有对应记录时会跳过接收。彻底移除或到期后，云端旧记录可能再次出现在新增列表，取消勾选即可。需要删除云端副本时，先断开各设备，再到网盘管理该文件和历史版本。
 - 两端都需符合 2,000 条和序列化后 1,800,000 字节的容量限制，超出时可以少选几条。请另存有日期的独立备份。下载同步文件后，也能用「验证备份」和同步口令核对。
