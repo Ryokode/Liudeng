@@ -23,7 +23,7 @@ function browserShelf(action,box){
 if(windows){
  addEventListener('storage',ev=>{
    if((ev.key===browserKey||ev.key===null)&&!shelfBusy&&shelf){
-      closeShelf();toast('其他窗口修改了收藏，请重新解锁。');
+      closeShelf();toast(english?'Another window changed Saved. Unlock it again.':'其他窗口修改了收藏，请重新解锁。');
    }
  });
  addEventListener('beforeunload',e=>{

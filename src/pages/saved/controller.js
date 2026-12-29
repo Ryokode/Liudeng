@@ -1,13 +1,62 @@
+function capacityText(items,bytes=collectionBytes(items)){
+ return items.length+' / '+countMax+(english?' entries':' 条')+' · '+Math.ceil(bytes/1000)+' / '+sizeMax/1000+' KB';
+}
+function collectionError(error,fallback=tr('未保存。请检查本机存储权限或剩余空间')){
+ switch(error?.message){
+   case 'length':return english?'The collection has reached its 2,000-entry limit.':'收藏已达 2000 条上限。';
+   case 'capacity':return english?'This would exceed the 1,800 KB collection limit.':'收藏夹容量不足，保存后会超过 1800 KB。';
+   case 'changed':case 'moved':return english?'Collection changed. Lock and reopen it before trying again.':'收藏已发生变化，请锁定后重新打开再试。';
+   case 'locked':case 'relocked':case 'not unlocked':return english?'Collection locked or busy. Please try again.':'收藏夹已锁定或正在保存，请稍后再试。';
+   default:return fallback;
+ }
+}
+function capacityDialog(item,items,planned,reason){
+ const writing=item.kind==='未寄信';
+ const advice=writing
+   ?(english?'Your letter is still on the page. You can save a private draft before backing up and organizing Saved.':'这封信还在信纸上。可以先用「加密草稿」暂存，再备份并整理收藏。')
+   :(english?'Your entries are unchanged. Back up and organize Saved before trying again.':'原收藏保持不变，可以先备份并整理收藏。');
+ const usage=el('div','copy');
+ const trash=items.filter(r=>r.expires);
+ usage.append(el('p','',(english?'In use: ':'当前占用 ')+capacityText(items)),
+   el('p','',(english?'After saving: ':'预计保存后 ')+capacityText(planned)),
+   el('small','muted',english?'Trash uses capacity and is excluded from backups.':'回收站也占容量，不随备份导出。'));
+ if(trash.length)usage.append(el('p','',(english?'Trash: ':'其中回收站 ')+trash.length+(english?' entries':' 条')+' · '+Math.ceil(collectionBytes(trash)/1000)+' KB'));
+ usage.hidden=true;usage.id='capacityDetails';
+ const view=button('',()=>{
+   usage.hidden=!usage.hidden;label();
+   if(!usage.hidden)usage.scrollIntoView({block:'nearest'});
+ });
+ function label(){
+   view.textContent=usage.hidden?(english?'View usage':'查看容量'):(english?'Hide usage':'收起容量');
+   view.setAttribute('aria-expanded',String(!usage.hidden));
+ }
+ label();view.setAttribute('aria-controls',usage.id);
+ modal(english?'Could not save':'未能收藏',collectionError(reason),advice,usage);
+ bottom(view,button(writing?(english?'Back to letter':'回到信纸'):(english?'Go back':'返回'),dismiss,'primary'));
+}
 function keep(item){
  if(!shelf)return unlockShelf(()=>keep(item));
- const details=tr('只把选中的这段文字放进本机的加密收藏。其他内容不保存。');
+ const record={...item,time:Date.now()};
+ const duplicate=items=>items.some(x=>!x.expires&&sameContent(x,record));
+ let snapshot;
+ try{snapshot=collection.read()}catch(error){return toast(collectionError(error))}
+ const planned=duplicate(snapshot)?snapshot:[record,...snapshot];
+ const bytes=collectionBytes(planned);
+ if(planned.length>countMax||bytes>sizeMax)
+   return capacityDialog(item,snapshot,planned,Error(planned.length>countMax?'length':'capacity'));
+ const details=el('div');
+ details.append(el('p','',tr('只把选中的这段文字放进本机的加密收藏。其他内容不保存。')),
+   el('small','muted',(english?'After saving: ':'预计保存后 ')+capacityText(planned,bytes)));
  confirmAction(tr('加入加密收藏？'),details,tr('确认收藏'),async()=>{
+   let items;
    try{
-     const items=collection.read();
-     if(items.some(x=>!x.expires&&sameContent(x,item))){renderKeeps();return toast(tr('已经收藏了这一段'))}
-     if(items.length>=countMax)return toast(english?"Collection full. Back up and remove some entries.":"收藏已满，请先备份并整理。");
-     items.unshift({...item,time:Date.now()});await collection.save(items);toast(tr('已收藏这一段'));
-   }catch{toast(tr('未保存。请检查本机存储权限或剩余空间'))}
+     items=collection.read();
+     if(duplicate(items)){renderKeeps();return toast(tr('已经收藏了这一段'))}
+     await collection.save([record,...items]);toast(tr('已收藏这一段'));
+   }catch(error){
+     if(items&&['capacity','length'].includes(error?.message))return capacityDialog(item,items,[record,...items],error);
+     toast(collectionError(error));
+   }
  });
 }
 function renderKeeps(){
@@ -101,7 +150,8 @@ function renderKeeps(){
 function tagKept(r){
  const field=el('input');field.type='text';field.maxLength=32;field.autocomplete='off';field.spellcheck=false;
  field.setAttribute('aria-label',tr('给这条收藏加标签'));field.placeholder=tr('比如  散步、想记得的话');field.value=r.tag||'';
- modal(tr('给这一条加个标签'),tr('标签会和这条收藏一起保存在本机、随备份导出。留空就能移除标签。'),field);
+ const hint=el('small','muted');hint.role='alert';
+ modal(tr('给这一条加个标签'),tr('标签会和这条收藏一起保存在本机、随备份导出。留空就能移除标签。'),field,hint);
  const save=button(tr('保存标签'),async()=>{
     save.disabled=true;
     try{
@@ -110,7 +160,7 @@ function tagKept(r){
      const text=field.value.trim();
      if(text)target.tag=text;else delete target.tag;
      await collection.save(a);if(save.isConnected)dismiss();toast(text?tr('已保存标签'):tr('已移除标签'));
-    }catch{if(save.isConnected)dismiss();toast(tr('未能更新，请重新打开收藏夹后再试'))}
+    }catch(error){save.disabled=false;hint.textContent=collectionError(error)}
  },'primary');
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save.click()}};
  bottom(button(tr('取消'),dismiss),save);field.focus();
@@ -146,16 +196,16 @@ click('undo',async()=>{
    if(!items.some(x=>!x.expires&&sameContent(x,record)))await collection.save([...items,record].sort((a,b)=>b.time-a.time));
    if(removed===record)forgetRemoval();
    toast(tr('已恢复收藏'));
- }catch{toast(tr('恢复失败，请检查容量和锁定状态'))}
+ }catch(error){toast(collectionError(error,tr('恢复失败，请检查容量和锁定状态')))}
  finally{$('undo').disabled=false}
 });
 
 let savedView='active',oldestFirst=false,batchMode=false,binDays=0;
 function organizeSaved(items,selected){
  const panel=$('organize'),tabs=el('div','libraryRow'),bar=el('div','libraryRow');
- const bytes=encoder.encode(JSON.stringify(items)).length;
+ const bytes=collectionBytes(items);
  const meter=el('progress');meter.max=1;meter.value=Math.max(items.length/countMax,bytes/sizeMax);
- const capacity=items.length+' / '+countMax+(english?' entries':' 条')+' · '+Math.ceil(bytes/1000)+' / 1800 KB';
+ const capacity=capacityText(items,bytes);
  meter.setAttribute('aria-label',capacity);
  panel.append(el('small','',capacity),meter,tabs,bar);
  const labels=english?['Inbox','All','Pinned','Archive','Trash']:['未归档','全部','置顶','已归档','回收站'];
@@ -212,7 +262,7 @@ async function changeSaved(rows,action){
    if(action==='delete'&&!rows[0].expires&&rows.length===1){
      offerUndo(rows[0]);toast(tr('已移除，30 秒内可撤销'));
    }
- }catch{toast(tr('未能更新，请重新打开收藏夹后再试'))}
+ }catch(error){toast(collectionError(error,tr('未能更新，请重新打开收藏夹后再试')))}
 }
 function removeSaved(rows){
  const trash=!rows[0].expires&&binDays;

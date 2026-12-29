@@ -59,9 +59,6 @@ function editMood(day,initial,original=null){
    saving=true;save.disabled=true;editor.inert=true;
    try{
      const items=collection.read();
-     if(items.length>=countMax&&!original){
-       error.textContent=english?'Collection full (2000). Back up and remove a few entries first.':'收藏已满 2000 条，请先备份并整理。';return;
-     }
      let time=original?.time??Date.now();
      if(!original)while(items.some(r=>r.kind===moodKind&&r.time===time))time++;
      const fresh=moodRecord(day,index,label.value,note.value,tags.value,time);
@@ -76,8 +73,8 @@ function editMood(day,initial,original=null){
        if(current==='calendar')renderCalendar();
        toast(english?'Check-in saved':'已记在心情日历里');
      }
-   }catch{
-     error.textContent=english?'Could not save. Reopen the calendar and check storage.':'未保存，请重新打开日历并检查存储空间。';
+   }catch(reason){
+     error.textContent=collectionError(reason);
    }finally{saving=false;save.disabled=false;editor.inert=false}
  },'primary');
  save.id='saveMood';save.disabled=index===null;

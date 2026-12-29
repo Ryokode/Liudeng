@@ -188,8 +188,12 @@ final class RoomController: NSObject, NSApplicationDelegate, NSWindowDelegate, W
                 guard box.isEmpty else {throw ShelfFailure.malformed}
                 replyHandler(try shelf.read(),nil)
             case "commit":
-                try shelf.commit(box)
-                replyHandler("saved",nil)
+                do {
+                    try shelf.commit(box)
+                    replyHandler("saved",nil)
+                } catch ShelfFailure.conflict {
+                    replyHandler("changed",nil)
+                }
             case "export":
                 let bytes=Data(box.utf8)
                 try ShelfEnvelope.validate(bytes)

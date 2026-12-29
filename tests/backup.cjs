@@ -44,13 +44,16 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    await hit('#import');await upload(g);await enter(pwd);await ok();
    await check(()=>ev('!document.querySelector("#modal").open'));assert.equal(await count(),1);
    // A synthetic liudeng-1 file generated independently of the client.
-   const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12);
-   const key=crypto.pbkdf2Sync(pwd,salt,600000,32,'sha256');
-   const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+   const fixture=rows=>{
+     const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12);
+     const key=crypto.pbkdf2Sync(pwd,salt,600000,32,'sha256');
+     const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+     const bytes=Buffer.concat([cipher.update(JSON.stringify(rows)),cipher.final(),cipher.getAuthTag()]);
+     return JSON.stringify({format:'liudeng-1',salt:salt.toString('base64'),iv:iv.toString('base64'),data:bytes.toString('base64')});
+   };
    const rows=Array.from({length:401},(_,time)=>({time,kind:'你',text:'fixture-'+time+'!'}));
-   const bytes=Buffer.concat([cipher.update(JSON.stringify(rows)),cipher.final(),cipher.getAuthTag()]);
    const large=path.join(dir,'saved-large.liudeng');
-   fs.writeFileSync(large,JSON.stringify({format:'liudeng-1',salt:salt.toString('base64'),iv:iv.toString('base64'),data:bytes.toString('base64')}));
+   fs.writeFileSync(large,fixture(rows));
    await hit('#import');await upload(large);await enter(pwd);await ok();
    await waitFor('dialogTitle.textContent.includes("401")');await ok();
    await waitFor('document.querySelectorAll(".kept").length===50');
@@ -100,6 +103,32 @@ browser(async({openCollection,waitFor,call,ev,load,wait,errors})=>{
    await edit();await review();await ev('moodVersion.value="both";moodVersion.onchange()');await ok();
    await waitFor('list.textContent.includes("傍晚散步")&&list.textContent.includes("天放晴了")');await checkins(2);
    await hit('#import');await upload(checkin);await enter(pwd);await ok();await waitFor('!modal.open');await checkins(2);
+   const seed=async records=>{
+     await hit('[data-page=keeps]');await hit('#lockShelf');
+     await ev('window.beforeSave='+JSON.stringify(fixture(records))+';localStorage.setItem("liudeng.win.shelf.1",beforeSave)');
+     await openCollection(pwd);await hit('[data-page=write]');
+   };
+   const unchanged=()=>ev('letter.value==="星".repeat(9000)&&beforeSave===localStorage.getItem("liudeng.win.shelf.1")');
+   const long=Array.from({length:66},(_,i)=>({kind:'未寄信',addr:0,text:'星'.repeat(8996)+String(i).padStart(4,'0'),time:1800000000000+i}));
+   assert.equal(Buffer.byteLength(JSON.stringify(long)),1785499);
+   await seed(long);await ev('letter.value="星".repeat(9000);letter.oninput()');
+   await hit('#storeLetter');
+   assert.ok(await ev('content.innerText.includes("容量不足")&&content.innerText.includes("信纸")'));
+   await hit('#modalActions button');
+   assert.ok(await ev('capacityDetails.innerText.includes("66 / 2000")&&capacityDetails.innerText.includes("1813 / 1800 KB")'));
+   await ok();assert.ok(await unchanged());
+   await seed(Array.from({length:2000},(_,time)=>({kind:'你',text:'test-'+time,time})));
+   await hit('#storeLetter');assert.ok(await ev('content.innerText.includes("2000 条上限")'));await ok();
+   await hit('[data-page=now]');await hit('#homeFaces button');await ev('moodNote.value="没有消失"');await hit('#saveMood');
+   await waitFor('document.querySelector(".moodError").textContent.includes("2000 条上限")');
+   assert.equal(await ev('moodNote.value'),'没有消失');await hit('#x');assert.ok(await unchanged());
+   await seed(rows.slice(0,400));await hit('#storeLetter');
+   assert.ok(await ev('content.textContent.includes("预计保存后 401 / 2000")'));await hit('#x');
+   await hit('#storeLetter');await ev('localStorage.setItem("liudeng.win.shelf.1",'+JSON.stringify(data)+')');await ok();
+   await waitFor('toast.textContent.includes("收藏已发生变化")');
+   assert.equal(await ev('localStorage.getItem("liudeng.win.shelf.1")'),data);
+   assert.equal(await ev('letter.value.length'),9000);
+   console.log('OK byte limit at letter 67, count limit at 2000, retained text and concurrent changes');
    assert.deepEqual(errors,[]);
    console.log('OK edited check-ins, cancel, keep local, replace, keep both and repeat import');
    console.log('OK two exports, local browser download, different files, incorrect password, invalid backup, confirmed merge, exact Unicode, deduplication');

@@ -30,6 +30,11 @@ async function test(){
  await assert.rejects(records.save([...many,row]),/length/);
  await assert.rejects(records.save(many.map(r=>({...r,text:'x'.repeat(1000)}))),/capacity/);
  assert.equal(records.read().length,2000);
+ const exact=Array.from({length:200},(_,time)=>({...row,time,text:'星'.repeat(2980)}));
+ exact.push({...row,text:'x'});
+ exact.at(-1).text+='x'.repeat(1800000-Buffer.byteLength(JSON.stringify(exact)));
+ await records.save(exact);assert.equal(Buffer.byteLength(JSON.stringify(records.read())),1800000);
+ exact.at(-1).text+='x';await assert.rejects(records.save(exact),/capacity/);
  await records.save([]);
  assert.equal(events,1);
 

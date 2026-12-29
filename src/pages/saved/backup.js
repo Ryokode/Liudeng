@@ -13,22 +13,19 @@ function reviewImport(records){
      const result=await plan.commit(choices);
      toast(result.count||result.replaced?tr('已合并收藏'):(english?'Kept local entries':'已保留本机记录'));
    }catch(error){
-     toast(error.message==='changed'
-       ?(english?'Collection changed. Reopen it and review the backup again.':'收藏已变化，请重新打开收藏夹并核对备份。')
-       :tr('未导入，原收藏保持不变'));
+     toast(collectionError(error,tr('未导入，原收藏保持不变')));
    }
  },'primary');
  function update(){
    try{
      const {items,count:added,replaced}=plan.resolve(choices);
-     const bytes=encoder.encode(JSON.stringify(items)).length;
      status.textContent=(english?'Add '+added+' · Replace '+replaced:'将新增 '+added+' 条，替换 '+replaced+' 条')+
-       ' · '+items.length+' / '+countMax+' · '+Math.ceil(bytes/1000)+' / '+sizeMax/1000+' KB';
+       ' · '+capacityText(items);
      confirm.textContent=replaced?(english?'Merge and replace '+replaced:'合并并替换 '+replaced+' 条')
        :added?tr('合并收藏'):(english?'Keep local':'保留本机');
      confirm.disabled=false;
-   }catch{
-     status.textContent=english?'Not enough collection capacity. No changes made.':'合并后超出容量，未修改原收藏。';
+   }catch(error){
+     status.textContent=collectionError(error,tr('未导入，原收藏保持不变'));
      confirm.textContent=tr('合并收藏');confirm.disabled=true;
    }
  }
@@ -143,8 +140,8 @@ function backupCenter(){
      }));
  }
  if(shelf){
-   const items=collection.read(),bytes=encoder.encode(JSON.stringify(items)).length;
-   card.append(el('p','preferenceHint',items.length+' / '+countMax+' · '+Math.ceil(bytes/1000)+' / 1800 KB'));
+   const items=collection.read();
+   card.append(el('p','preferenceHint',capacityText(items)));
    if(backupDue())card.append(el('p','preferenceHint',english?'Time for a local backup.':'可以备份一次本机收藏了。'));
    const controls=el('div','libraryRow'),save=button(tr('加密备份'),()=>backupDialog(false),'secondary');
    save.disabled=!items.some(r=>!r.expires);

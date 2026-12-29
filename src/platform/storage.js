@@ -14,6 +14,7 @@ async function persistShelf(items){
    const current=shelf,blob=await sealWithKey(items,current.key,current.salt);
    if(shelf!==current)throw Error('relocked');
    const ok=await nativeRequest('commit',blob);
+   if(ok==='changed')throw Error('changed');
    if(ok!=='saved')throw Error('not saved');
    current.items=items;
  }finally{shelfBusy=false}

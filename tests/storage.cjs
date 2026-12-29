@@ -71,6 +71,10 @@ run(async({load,ev,waitFor,openCollection,wait})=>{
  const store=async text=>{
    await edit(text);await tap('#storeLetter');await ok();await waitFor('draftState.dataset.state==="saved"');
  };
+ await edit('存储异常时保留原文');await failWrites();await tap('#storeLetter');await ok();
+ await waitFor('toast.textContent.includes("存储权限")');await allowWrites();
+ assert.equal(await ev('letter.value'),'存储异常时保留原文');
+ assert.equal(await ev('document.querySelectorAll(".kept").length'),0);
  await ev('to.value="A🐈";to.oninput()');await store('正文');
  await saved();await tap('.tagNote');
  await ev('document.querySelector("#content input").value="原始标签"');await ok();await waitFor('!!document.querySelector(".tag")');

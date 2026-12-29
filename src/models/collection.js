@@ -1,5 +1,6 @@
 // Only confirmed selections enter storage. No messages, drafts or searches are saved automatically.
 const sizeMax=1800000,countMax=2000,encoder=new TextEncoder();
+function collectionBytes(items){return encoder.encode(JSON.stringify(items)).length}
 function checked(a){
  if(!Array.isArray(a)||a.length>countMax)throw Error('length');
  for(const v of a){
@@ -21,7 +22,7 @@ function checked(a){
    if(kind==='未寄信'&&Number.isInteger(addr)&&addr>=0&&addr<=64)row.addr=addr;
    return row;
  });
- if(encoder.encode(JSON.stringify(clean)).length>sizeMax)throw Error('capacity');
+ if(collectionBytes(clean)>sizeMax)throw Error('capacity');
  return clean;
 }
 function same(a,b){return a.text===b.text&&a.kind===b.kind&&(a.kind!==moodKind||a.time===b.time)}

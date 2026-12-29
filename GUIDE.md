@@ -69,7 +69,7 @@ On Android, optional app lock accepts system authentication. Collection and draf
 
 Use **Private copy** before submitting to keep the input. Unlock it there to restore, replace or clear it. Wait for the encrypted confirmation. Submission leaves the copy intact. Letter drafts and backups are separate.
 
-After 15 idle minutes Saved and Mood lock. Open text editors defer locking and use the dismissible cover. Finish editing and lock manually on shared devices. The collection still has a 1,800,000-byte ceiling. Before upgrading, keep a backup. Versions through 1.1.1 cannot open collections or backups over 400 entries.
+After 15 idle minutes Saved and Mood lock. Open text editors defer locking and use the dismissible cover. Finish editing and lock manually on shared devices. The collection holds up to 2,000 entries or 1,800,000 bytes, whichever comes first. Check the projected usage before saving. If a letter would exceed a limit, it stays on the page. Save a private draft before closing. Before upgrading, keep a backup. Versions through 1.1.1 cannot open collections or backups over 400 entries.
 
 ### Organize Saved
 
